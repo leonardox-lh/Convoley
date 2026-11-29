@@ -7,8 +7,10 @@ import {
   InvalidCapacityError,
   InvalidCourtCostError,
   InvalidMapsUrlError,
+  InvalidPlanCreditCostError,
   InvalidPriceError,
 } from "./errors";
+import { type TeamStructure, validateTeamStructure } from "./team-structure";
 
 export const EVENT_STATUSES = ["draft", "published", "full", "closed", "cancelled"] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];
@@ -54,7 +56,11 @@ export interface EventDetailsProps {
   category: EventCategory;
   /** Players' names are public on the event page; false when left out. */
   showRoster?: boolean;
+  /** Plan dates a sign-up paid with a plan uses up (a 3-hour court can cost 3); 1 if left out. */
+  planCreditCost?: number;
   rules: string | null;
+  /** When set, players must sign up in a position with free spots; null or left out = any. */
+  teamStructure?: TeamStructure | null;
 }
 
 export interface NewEventProps extends EventDetailsProps {
@@ -81,8 +87,19 @@ export function validateEventDetails(props: EventDetailsProps, now: Date): void 
   if (!Number.isInteger(props.priceCents) || props.priceCents < 0) {
     throw new InvalidPriceError(props.priceCents);
   }
+  if (props.planCreditCost !== undefined) validatePlanCreditCost(props.planCreditCost);
   if (props.mapsUrl !== null && !isGoogleMapsUrl(props.mapsUrl)) {
     throw new InvalidMapsUrlError(props.mapsUrl);
+  }
+  if (props.teamStructure) validateTeamStructure(props.teamStructure, props.capacity);
+}
+
+/** Keeps the cost of a long event to a plan within what any real plan has. */
+export const MAX_PLAN_CREDIT_COST = 10;
+
+export function validatePlanCreditCost(cost: number): void {
+  if (!Number.isInteger(cost) || cost < 1 || cost > MAX_PLAN_CREDIT_COST) {
+    throw new InvalidPlanCreditCostError(cost);
   }
 }
 

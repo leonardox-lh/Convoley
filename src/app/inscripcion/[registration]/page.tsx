@@ -94,7 +94,7 @@ async function RegistrationContent({ params, searchParams }: Props) {
   const credits =
     awaitingPayment && ownerId
       ? await getCreditBalance({ player: { clubId: event.clubId, userId: ownerId }, event })
-      : 0;
+      : { remaining: 0, enough: false };
   // HU-30: balance kept from a cancellation pays only the whole price.
   const balanceCents =
     awaitingPayment && ownerId && event.priceCents > 0
@@ -198,18 +198,29 @@ async function RegistrationContent({ params, searchParams }: Props) {
           </Button>
         </form>
       )}
-      {credits !== 0 && (
+      {credits.remaining !== 0 && (
         <section className="flex flex-col gap-3 rounded-lg border border-emerald-200 p-4 dark:border-emerald-900">
           <p className="text-sm">
-            {credits === null
+            {credits.remaining === null
               ? "Tu plan te da fechas ilimitadas."
-              : `Tienes ${credits} ${credits === 1 ? "fecha" : "fechas"} de tu plan.`}
+              : `Tienes ${datesText(credits.remaining)} de tu plan.`}
           </p>
-          <PayWithCreditForm
-            registrationId={registration.id}
-            action={payWithCreditAction}
-            label="Usar una fecha de mi plan"
-          />
+          {credits.enough ? (
+            <PayWithCreditForm
+              registrationId={registration.id}
+              action={payWithCreditAction}
+              label={
+                event.planCreditCost === 1
+                  ? "Usar una fecha de mi plan"
+                  : `Usar ${datesText(event.planCreditCost)} de mi plan`
+              }
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Esta convocatoria descuenta {datesText(event.planCreditCost)} de tu plan y no te
+              alcanzan, así que págala abajo como siempre.
+            </p>
+          )}
         </section>
       )}
       {balanceCents >= event.priceCents && balanceCents > 0 && (
@@ -330,3 +341,5 @@ async function RejectionNotice({ registrationId }: { registrationId: string }) {
   if (!reason) return null;
   return <FormMessage tone="error">{`Tu captura anterior fue rechazada: ${reason}`}</FormMessage>;
 }
+
+const datesText = (count: number) => `${count} ${count === 1 ? "fecha" : "fechas"}`;

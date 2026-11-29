@@ -66,6 +66,7 @@ const logos = s3LogoStorage();
 export const createClub = makeCreateClub({ clubs, logos });
 export const updateClubProfile = makeUpdateClubProfile({ clubs, logos });
 export const getClubProfile = (slug: string) => clubs.findProfile(slug);
+export const findRenamedClubSlug = (oldSlug: string) => clubs.findRenamedSlug(oldSlug);
 const communities = prismaCommunityRepository(db);
 export const listCommunities = makeListCommunities({ communities });
 export const createCommunity = makeCreateCommunity({ communities });

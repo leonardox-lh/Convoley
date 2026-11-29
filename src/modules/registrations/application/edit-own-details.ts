@@ -1,4 +1,9 @@
 import { PlayerDetailsLockedError, RegistrationNotFoundError } from "../domain/errors";
+import {
+  assertPositionAllowed,
+  positionAvailability,
+  type PositionAvailability,
+} from "../domain/positions";
 import { canEditPlayerDetails, holdsSeat } from "../domain/registration";
 import type {
   EventSeats,
@@ -9,7 +14,14 @@ import type {
   TransactionRunner,
 } from "./ports";
 
-export type EditablePlayerDetails = Required<Pick<PlayerDetails, "position" | "level" | "gender">>;
+export type EditablePlayerDetails = Required<
+  Pick<PlayerDetails, "position" | "level" | "gender">
+> & {
+  /** The event's line-up with its free spots; null when any position goes. */
+  positions: PositionAvailability[] | null;
+  /** A seated player moves only to a position with a free spot; the waitlist to any of them. */
+  holdsSeat: boolean;
+};
 
 type Deps = {
   events: EventSeats;
@@ -31,13 +43,29 @@ async function evaluate(deps: Deps, registrationId: string, tx: TransactionConte
     now: deps.now(),
   });
   const own = rows.find((row) => row.id === registration.id);
-  return editable && own ? { position: own.position, level: own.level, gender: own.gender } : null;
+  if (!editable || !own) return null;
+  return {
+    details: { position: own.position, level: own.level, gender: own.gender },
+    event,
+    holdsSeat: holdsSeat(registration.status),
+  };
 }
 
 /** The player's current details, or null once they can't change them anymore. */
 export function makeGetEditableOwnDetails(deps: Deps) {
   return (registrationId: string): Promise<EditablePlayerDetails | null> =>
-    deps.transactions.run((tx) => evaluate(deps, registrationId, tx));
+    deps.transactions.run(async (tx) => {
+      const current = await evaluate(deps, registrationId, tx);
+      if (!current) return null;
+      const { positionSlots, id: eventId } = current.event;
+      const positions = positionSlots
+        ? positionAvailability(
+            positionSlots,
+            await deps.registrations.countConfirmedByPosition(eventId, tx),
+          )
+        : null;
+      return { ...current.details, positions, holdsSeat: current.holdsSeat };
+    });
 }
 
 /** From their private link, the player fixes or adds their position, level and gender. */
@@ -48,8 +76,19 @@ export function makeEditOwnDetails(deps: Deps) {
     details: Pick<PlayerDetails, "position" | "level" | "gender">;
   }) =>
     deps.transactions.run(async (tx) => {
-      if (!(await evaluate(deps, input.registrationId, tx)))
-        throw new PlayerDetailsLockedError(input.registrationId);
+      const current = await evaluate(deps, input.registrationId, tx);
+      if (!current) throw new PlayerDetailsLockedError(input.registrationId);
+      const { positionSlots } = current.event;
+      // Keeping the same position is always fine, even one taken before the line-up was set.
+      if (positionSlots && input.details.position !== current.details.position) {
+        assertPositionAllowed({
+          eventId: current.event.id,
+          slots: positionSlots,
+          taken: await deps.registrations.countConfirmedByPosition(current.event.id, tx),
+          position: input.details.position,
+          takesSeat: current.holdsSeat,
+        });
+      }
       await deps.registrations.updateDetails(input.registrationId, input.details, tx);
     });
 }

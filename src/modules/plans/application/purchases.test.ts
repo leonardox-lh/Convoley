@@ -43,7 +43,7 @@ interface Row extends CreditSource {
   clubId: string;
   phone: string;
   userId: string;
-  uses: string[];
+  uses: { registrationId: string; credits: number }[];
 }
 
 function fakePurchases(initial: Partial<Row>[] = []) {
@@ -100,16 +100,17 @@ function fakePurchases(initial: Partial<Row>[] = []) {
       rows.filter((row) => row.clubId === player.clubId && row.userId === player.userId),
     listForPlayer: async (player) =>
       rows.filter((row) => row.clubId === player.clubId && row.userId === player.userId),
-    useCredit: async (id, registrationId) => {
-      const row = rows.find((candidate) => candidate.id === id)!;
-      if (row.creditsRemaining !== null) row.creditsRemaining -= 1;
-      row.uses.push(registrationId);
+    useCredit: async ({ purchaseId, registrationId, credits }) => {
+      const row = rows.find((candidate) => candidate.id === purchaseId)!;
+      if (row.creditsRemaining !== null) row.creditsRemaining -= credits;
+      row.uses.push({ registrationId, credits });
     },
     returnCredits: async (registrationIds) => {
       for (const row of rows) {
-        const returned = row.uses.filter((use) => registrationIds.includes(use));
-        row.uses = row.uses.filter((use) => !registrationIds.includes(use));
-        if (row.creditsRemaining !== null) row.creditsRemaining += returned.length;
+        const returned = row.uses.filter((use) => registrationIds.includes(use.registrationId));
+        row.uses = row.uses.filter((use) => !registrationIds.includes(use.registrationId));
+        const credits = returned.reduce((total, use) => total + use.credits, 0);
+        if (row.creditsRemaining !== null) row.creditsRemaining += credits;
       }
     },
   };
@@ -327,8 +328,14 @@ describe("HU-27: el plan es de la cuenta de Google, no del celular", () => {
       { status: "active", creditsRemaining: 2, phone: "+51911111111", userId: "user-1" },
     ]);
     const balance = makeGetCreditBalance({ purchases });
-    expect(await balance({ player: { clubId: "club-1", userId: "user-1" }, event })).toBe(2);
-    expect(await balance({ player: { clubId: "club-1", userId: "user-2" }, event })).toBe(0);
+    expect(await balance({ player: { clubId: "club-1", userId: "user-1" }, event })).toEqual({
+      remaining: 2,
+      enough: true,
+    });
+    expect(await balance({ player: { clubId: "club-1", userId: "user-2" }, event })).toEqual({
+      remaining: 0,
+      enough: false,
+    });
   });
 });
 
@@ -345,6 +352,25 @@ describe("HU-27: usar créditos al inscribirse", () => {
     );
     await makeReturnCredits({ purchases })(["reg-1"], TX);
     expect(rows[0]!.creditsRemaining).toBe(1);
+  });
+
+  test("una convocatoria larga descuenta sus fechas y las devuelve igual", async () => {
+    const { purchases, rows } = fakePurchases([{ status: "active", creditsRemaining: 3 }]);
+    const longEvent = { ...event, planCreditCost: 2 };
+    await makeConsumeCredit({ purchases })(
+      { player, event: longEvent, registrationId: "reg-1" },
+      TX,
+    );
+    expect(rows[0]!.creditsRemaining).toBe(1);
+    expect(await makeGetCreditBalance({ purchases })({ player, event: longEvent })).toEqual({
+      remaining: 1,
+      enough: false,
+    });
+    await expect(
+      makeConsumeCredit({ purchases })({ player, event: longEvent, registrationId: "reg-2" }, TX),
+    ).rejects.toBeInstanceOf(NoCreditAvailableError);
+    await makeReturnCredits({ purchases })(["reg-1"], TX);
+    expect(rows[0]!.creditsRemaining).toBe(3);
   });
 
   test("un plan de otra comunidad no sirve", async () => {

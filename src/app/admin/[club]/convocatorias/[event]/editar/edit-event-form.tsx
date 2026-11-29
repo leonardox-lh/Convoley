@@ -21,6 +21,7 @@ export function EditEventForm(props: {
   confirmedCount: number;
   defaults: EventFieldValues;
   savedVenues: SavedVenue[];
+  hasPlans: boolean;
 }) {
   const [state, formAction, pending] = useActionState<UpdateEventState, FormData>(
     updateEventAction,
@@ -38,6 +39,7 @@ export function EditEventForm(props: {
         minCapacity={Math.max(1, props.confirmedCount)}
         defaults={props.defaults}
         savedVenues={props.savedVenues}
+        hasPlans={props.hasPlans}
       />
       {props.confirmedCount > 0 && (
         <p className="-mt-2 text-sm text-zinc-500">

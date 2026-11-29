@@ -6,6 +6,7 @@ import { PanelIntro } from "../panel-hero";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { findClubBySlug } from "@/modules/clubs";
+import { listPlans } from "@/modules/plans";
 import { listRecurringEvents, MAX_PUBLISH_DAYS_BEFORE, listClubVenues } from "@/modules/events";
 import { requireOrganizer } from "../require-organizer";
 import { NewRecurringEventForm, PauseForm } from "./recurring-forms";
@@ -104,6 +105,7 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
           communities={club.communities}
           savedVenues={await listClubVenues(club.slug)}
           maxPublishDaysBefore={MAX_PUBLISH_DAYS_BEFORE}
+          hasPlans={(await listPlans(club.id, { onlyActive: true })).length > 0}
         />
       </SectionCard>
     </div>

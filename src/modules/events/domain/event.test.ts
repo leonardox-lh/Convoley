@@ -7,6 +7,7 @@ import {
   EventNotEditableError,
   InvalidCapacityError,
   InvalidMapsUrlError,
+  InvalidPlanCreditCostError,
   InvalidPriceError,
 } from "./errors";
 import {
@@ -15,6 +16,7 @@ import {
   assertCapacityCoversConfirmed,
   assertEditable,
   eventSharePath,
+  MAX_PLAN_CREDIT_COST,
   newEvent,
   remainingSpots,
   spotsLevel,
@@ -223,5 +225,17 @@ describe("spotsLevel", () => {
     [0, 0, "almost"],
   ])("%i libres de %i → %s", (free, capacity, expected) => {
     expect(spotsLevel(free, capacity)).toBe(expected);
+  });
+});
+
+describe("Fechas del plan que descuenta una convocatoria", () => {
+  it("por defecto descuenta 1 y acepta de 1 a MAX_PLAN_CREDIT_COST", () => {
+    expect(() => newEvent(valid(), NOW)).not.toThrow();
+    expect(() => newEvent(valid({ planCreditCost: 3 }), NOW)).not.toThrow();
+    expect(() => newEvent(valid({ planCreditCost: MAX_PLAN_CREDIT_COST }), NOW)).not.toThrow();
+  });
+
+  it.each([0, -1, 1.5, MAX_PLAN_CREDIT_COST + 1])("rechaza %s", (planCreditCost) => {
+    expect(() => newEvent(valid({ planCreditCost }), NOW)).toThrow(InvalidPlanCreditCostError);
   });
 });

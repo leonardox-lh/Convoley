@@ -10,7 +10,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 config({ path: ".env.local", quiet: true });
 
 const BASE = "http://localhost:3000";
-const CLUB = "club-mania";
+const CLUB = "clubmania";
 const OUT = process.argv[2] ?? "D:/convoley-promo/public/shots";
 // Test-only credentials of the demo organizer, created by prisma/seed-demo.ts.
 const ORGANIZER = { email: "carlos@demo.convoley.test", password: "convoley-demo-1234" };

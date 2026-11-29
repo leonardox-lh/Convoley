@@ -7,6 +7,7 @@ import type {
   NewEvent,
 } from "../domain/event";
 import { toPrismaTx } from "./prisma-transactions";
+import { fromTeamStructureColumn, toTeamStructureColumn } from "./team-structure-column";
 
 // Older events may have no end time: then their start counts as the end.
 const endingAfter = (moment: Date) => ({
@@ -17,7 +18,10 @@ export class PrismaEventRepository implements EventRepository {
   constructor(private readonly db: PrismaClient) {}
 
   async create(event: NewEvent): Promise<{ id: string }> {
-    return this.db.event.create({ data: event, select: { id: true } });
+    return this.db.event.create({
+      data: { ...event, teamStructure: toTeamStructureColumn(event.teamStructure) },
+      select: { id: true },
+    });
   }
 
   async findInClub(clubId: string, eventId: string): Promise<EventDetails | null> {
@@ -68,7 +72,10 @@ export class PrismaEventRepository implements EventRepository {
     changes: EventDetailsProps & { status: EventStatus },
     tx: TransactionContext,
   ): Promise<void> {
-    await toPrismaTx(tx).event.update({ where: { id: eventId }, data: changes });
+    await toPrismaTx(tx).event.update({
+      where: { id: eventId },
+      data: { ...changes, teamStructure: toTeamStructureColumn(changes.teamStructure) },
+    });
   }
 
   async markCancelled(
@@ -118,7 +125,9 @@ function toEventDetails(
     capacity: row.capacity,
     category: row.category,
     showRoster: row.showRoster,
+    planCreditCost: row.planCreditCost,
     rules: row.rules,
+    teamStructure: fromTeamStructureColumn(row.teamStructure),
     status: row.status,
     cancellationOutcome: row.cancellationOutcome,
   };

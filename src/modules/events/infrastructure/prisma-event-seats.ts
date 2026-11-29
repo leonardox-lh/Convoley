@@ -1,4 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { positionSlots } from "../domain/team-structure";
+import { fromTeamStructureColumn } from "./team-structure-column";
 
 /**
  * Seat access for the `registrations` module, inside its transaction. Locks the same row
@@ -6,7 +8,7 @@ import type { Prisma } from "@/generated/prisma/client";
  */
 export async function lockEventForRegistration(eventId: string, tx: Prisma.TransactionClient) {
   await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR UPDATE`;
-  return tx.event.findUnique({
+  const event = await tx.event.findUnique({
     where: { id: eventId },
     select: {
       id: true,
@@ -15,9 +17,18 @@ export async function lockEventForRegistration(eventId: string, tx: Prisma.Trans
       status: true,
       capacity: true,
       priceCents: true,
+      planCreditCost: true,
       startsAt: true,
+      teamStructure: true,
     },
   });
+  if (!event) return null;
+  const { teamStructure, ...seatInfo } = event;
+  const structure = fromTeamStructureColumn(teamStructure);
+  return {
+    ...seatInfo,
+    positionSlots: structure ? positionSlots(structure, event.capacity) : null,
+  };
 }
 
 export async function markEventFull(eventId: string, tx: Prisma.TransactionClient) {

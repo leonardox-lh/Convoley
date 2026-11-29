@@ -4,10 +4,12 @@ import Link from "next/link";
 import { Toast } from "@/components/toast";
 import { useActionState } from "react";
 import { FormMessage, OptionalSelect, submitKeepingValues, TextField } from "@/components/form";
+import type { PositionAvailability } from "@/modules/registrations";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { PlayerProfile } from "@/modules/identity";
 import { GenderSelect } from "../../../gender-select";
-import { LEVEL_LABELS, POSITION_LABELS } from "../../../player-labels";
+import { LEVEL_LABELS } from "../../../player-labels";
+import { PositionSelect } from "../../../position-select";
 import { PaymentInstructions, type PaymentInfo } from "./payment-instructions";
 import { continueWithGoogleAction, registerAction, type RegisterState } from "./actions";
 
@@ -21,7 +23,10 @@ export function RegistrationForm({
   paymentInfo,
   isMixed,
   lastChoices,
+  positions,
 }: {
+  /** The organizer's line-up with free spots per position; null when any position goes. */
+  positions: PositionAvailability[] | null;
   /** HU-31: mixed events ask the gender, for the minimum of women per team. */
   isMixed: boolean;
   paymentInfo: PaymentInfo;
@@ -172,12 +177,12 @@ export function RegistrationForm({
             placeholder="987654321"
           />
         )}
-        <div className="grid grid-cols-2 gap-3">
-          <OptionalSelect
-            label="Posición"
-            name="position"
-            options={POSITION_LABELS}
+        {/* The line-up's hint needs the full width; without it both fit side by side. */}
+        <div className={positions ? "flex flex-col gap-3" : "grid grid-cols-2 gap-3"}>
+          <PositionSelect
+            positions={positions}
             defaultValue={lastChoices?.position}
+            takesSeat={!waitlistOnly}
           />
           <OptionalSelect
             label="Nivel"

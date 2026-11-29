@@ -17,6 +17,7 @@ export function NewRecurringEventForm(props: {
   communities: { id: string; name: string }[];
   savedVenues: SavedVenue[];
   maxPublishDaysBefore: number;
+  hasPlans: boolean;
 }) {
   const [state, formAction, pending] = useActionState<RecurringEventState, FormData>(
     createRecurringEventAction,
@@ -58,6 +59,7 @@ export function NewRecurringEventForm(props: {
         savedVenues={props.savedVenues}
         minDate=""
         schedule={schedule}
+        hasPlans={props.hasPlans}
       />
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       {state.status === "created" && (

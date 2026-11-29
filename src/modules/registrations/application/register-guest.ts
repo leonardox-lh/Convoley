@@ -5,6 +5,7 @@ import {
 } from "../domain/errors";
 import { isNameTaken } from "../domain/player-name";
 import { PhoneNumber } from "../domain/phone-number";
+import { assertPositionAllowed } from "../domain/positions";
 import {
   assertSpotAvailable,
   reservationDeadline,
@@ -77,6 +78,15 @@ export async function registerPlayer(
   let status: SignUpStatus = "pending_payment";
   if (input.allowWaitlist) status = signUpStatus(event, confirmed, deps.now());
   else assertSpotAvailable(event, confirmed, deps.now());
+  if (event.positionSlots) {
+    assertPositionAllowed({
+      eventId: event.id,
+      slots: event.positionSlots,
+      taken: await deps.registrations.countConfirmedByPosition(event.id, tx),
+      position: player.position,
+      takesSeat: status === "pending_payment",
+    });
+  }
 
   let id: string;
   if (existing) {

@@ -16,6 +16,11 @@ export const optionalNameField = z
 
 export const PHONE_FORMAT_MESSAGE = "Escribe un celular peruano de 9 dígitos que empiece con 9.";
 
+/** The organizer set a line-up: sign-ups pick one of its positions with free spots. */
+export const POSITION_REQUIRED_MESSAGE = "Elige una de las posiciones libres.";
+export const POSITION_FULL_MESSAGE =
+  "Esa posición ya se llenó mientras elegías. Recarga y elige otra de las libres.";
+
 // An empty <select> sends "": that means "no answer", not an invalid value.
 const emptyAsUndefined = (value: unknown) => (value === "" ? undefined : value);
 

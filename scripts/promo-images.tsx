@@ -6,7 +6,7 @@ import { config } from "dotenv";
 
 config({ path: ".env.local", quiet: true });
 
-const CLUB = "club-mania";
+const CLUB = "clubmania";
 const OUT = process.argv[2] ?? "D:/convoley-promo/public/shots";
 
 async function main() {

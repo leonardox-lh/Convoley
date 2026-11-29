@@ -5,6 +5,7 @@ import type {
   NewEvent,
 } from "../domain/event";
 import type { RecurrenceProps } from "../domain/recurrence";
+import type { TeamStructure } from "../domain/team-structure";
 
 export interface ClubSummary {
   id: string;
@@ -82,8 +83,16 @@ export interface VenueBook {
 export interface RegistrationsReader {
   countConfirmed(eventId: string, tx?: TransactionContext): Promise<number>;
   listIds(eventId: string, tx: TransactionContext): Promise<string[]>;
-  /** Gives up to `seats` new seats to the waitlist, first come first served (HU-12). */
-  promoteWaitlisted(eventId: string, seats: number, tx: TransactionContext): Promise<number>;
+  /**
+   * Gives up to `seats` new seats to the waitlist, first come first served (HU-12); with
+   * `slots`, only to players whose position still has a free spot.
+   */
+  promoteWaitlisted(
+    eventId: string,
+    seats: number,
+    tx: TransactionContext,
+    slots?: TeamStructure | null,
+  ): Promise<number>;
 }
 
 /** Confirmed counts of many events in one read, keyed by event id (missing = 0). */

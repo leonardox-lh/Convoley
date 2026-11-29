@@ -1,4 +1,5 @@
-import type { Roster } from "@/modules/registrations";
+import type { PositionSlots, Roster } from "@/modules/registrations";
+import { POSITION_LABELS } from "../../../../../player-labels";
 import { ImageFooter, ImageHeader, type ImageBrand } from "./image-header";
 import type { listImageLayout } from "./image-layout";
 import { heavy, NIGHT, posterBackground } from "./poster-style";
@@ -18,6 +19,73 @@ interface Line {
   /** An open seat: drawn dimmed so players see how many are left. */
   free?: boolean;
   heading?: boolean;
+  /** Only with a line-up: the player's position, or the position of an open seat. */
+  position?: string;
+}
+
+type RosterPlayer = Roster["players"][number] | Roster["waitlist"][number];
+const positionOf = (player: RosterPlayer) =>
+  player.position ? POSITION_LABELS[player.position] : "—";
+
+/**
+ * The rows of the list image. With the organizer's line-up they're grouped by position, each
+ * position followed by its open seats; players outside the line-up (signed up before it was
+ * set) go last. Without one, players in sign-up order and then the open seats.
+ */
+export function rosterLines(roster: Roster, capacity: number, slots?: PositionSlots | null) {
+  const withPositions = Boolean(slots);
+  const seated: Omit<Line, "label">[] = [];
+  if (slots) {
+    const lineUp = Object.entries(slots) as [keyof PositionSlots, number][];
+    for (const [position, count] of lineUp) {
+      const label = POSITION_LABELS[position];
+      const players = roster.players.filter((p) => p.position === position);
+      seated.push(
+        ...players.map((p) => ({ name: p.name, paid: p.paid, waitlist: false, position: label })),
+        ...Array.from({ length: Math.max(0, count - players.length) }, () => ({
+          name: "Cupo libre",
+          paid: false,
+          waitlist: false,
+          free: true,
+          position: label,
+        })),
+      );
+    }
+    const outside = roster.players.filter((p) => !p.position || !slots[p.position]);
+    seated.push(
+      ...outside.map((p) => ({
+        name: p.name,
+        paid: p.paid,
+        waitlist: false,
+        position: positionOf(p),
+      })),
+    );
+  } else {
+    seated.push(...roster.players.map((p) => ({ name: p.name, paid: p.paid, waitlist: false })));
+    seated.push(
+      ...Array.from({ length: Math.max(0, capacity - roster.players.length) }, () => ({
+        name: "Cupo libre",
+        paid: false,
+        waitlist: false,
+        free: true,
+      })),
+    );
+  }
+  const lines: Line[] = [
+    // Grouped rows are counted in the order shown; otherwise the number is the sign-up order.
+    ...seated.map((line, index) => ({ ...line, label: String(index + 1) })),
+    ...(roster.waitlist.length > 0
+      ? [{ label: "", name: "EN ESPERA", paid: false, waitlist: true, heading: true }]
+      : []),
+    ...roster.waitlist.map((p) => ({
+      label: `E${p.number}`,
+      name: p.name,
+      paid: false,
+      waitlist: true,
+      ...(withPositions && { position: positionOf(p) }),
+    })),
+  ];
+  return lines;
 }
 
 type Layout = ReturnType<typeof listImageLayout>;
@@ -27,34 +95,16 @@ type Layout = ReturnType<typeof listImageLayout>;
  * uses display flex, and columns are explicit, since Satori has no grid.
  */
 export function ListImage(
-  props: ImageBrand & { roster: Roster; capacity: number; layout: Layout },
+  props: ImageBrand & {
+    roster: Roster;
+    capacity: number;
+    layout: Layout;
+    /** The organizer's line-up: rows grouped by position, with a position column. */
+    positionSlots?: PositionSlots | null;
+  },
 ) {
   const { layout, roster } = props;
-  const freeSeats = Math.max(0, props.capacity - roster.players.length);
-  const lines: Line[] = [
-    ...roster.players.map((p) => ({
-      label: String(p.number),
-      name: p.name,
-      paid: p.paid,
-      waitlist: false,
-    })),
-    ...Array.from({ length: freeSeats }, (_, index) => ({
-      label: String(roster.players.length + index + 1),
-      name: "Cupo libre",
-      paid: false,
-      waitlist: false,
-      free: true,
-    })),
-    ...(roster.waitlist.length > 0
-      ? [{ label: "", name: "EN ESPERA", paid: false, waitlist: true, heading: true }]
-      : []),
-    ...roster.waitlist.map((p) => ({
-      label: `E${p.number}`,
-      name: p.name,
-      paid: false,
-      waitlist: true,
-    })),
-  ];
+  const lines = rosterLines(roster, props.capacity, props.positionSlots);
   const perColumn = Math.ceil(lines.length / layout.columns) || 1;
   const columns = Array.from({ length: layout.columns }, (_, index) =>
     lines.slice(index * perColumn, (index + 1) * perColumn),
@@ -168,19 +218,46 @@ function ListLine(props: { line: Line; layout: Layout; primary: string; secondar
         >
           {line.name}
         </span>
-        {line.paid && (
+        {line.position && (
           <span
             style={{
               display: "flex",
-              padding: "2px 12px",
-              borderRadius: 999,
-              background: PAID_GREEN,
-              color: NIGHT,
+              width: Math.round(layout.fontPx * 3.9),
+              flexShrink: 0,
               fontSize: Math.round(layout.fontPx * 0.55),
-              letterSpacing: 2,
+              letterSpacing: 1.5,
+              color: line.free ? FREE_TEXT : props.secondary,
             }}
           >
-            PAGÓ
+            {line.position.toUpperCase()}
+          </span>
+        )}
+        {/* With positions, the PAGÓ slot is kept on every row so the position column lines up. */}
+        {(line.paid || line.position) && (
+          <span
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              flexShrink: 0,
+              // Satori breaks on undefined style values, so the width is only set when needed.
+              ...(line.position && { width: Math.round(layout.fontPx * 2.8) }),
+            }}
+          >
+            {line.paid && (
+              <span
+                style={{
+                  display: "flex",
+                  padding: "2px 12px",
+                  borderRadius: 999,
+                  background: PAID_GREEN,
+                  color: NIGHT,
+                  fontSize: Math.round(layout.fontPx * 0.55),
+                  letterSpacing: 2,
+                }}
+              >
+                PAGÓ
+              </span>
+            )}
           </span>
         )}
       </div>

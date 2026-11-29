@@ -9,7 +9,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { cn } from "@/lib/utils";
 import { can, clubLogoPath, getClubProfile } from "@/modules/clubs";
-import { getOrganizerEvent } from "@/modules/events";
+import { getOrganizerEvent, teamSize } from "@/modules/events";
 import { listVouchersInReview, signVoucherPath } from "@/modules/payments";
 import {
   REJECTION_REASON_MAX_LENGTH,
@@ -23,6 +23,8 @@ import { REGISTRATION_STATUS_BADGE_CLASSES } from "../../../../registration-stat
 import { requireOrganizer } from "../../require-organizer";
 import { EventHero } from "../../../../event-hero";
 import { AddPlayerForm } from "./add-player-form";
+import { loadPositionAvailability } from "../../../../position-availability";
+import { PositionSummary } from "../../../../position-summary";
 import { CheckInButton } from "./check-in-button";
 import { RegistrationActions } from "./registration-actions";
 import { ShareImageSection } from "./share-image-section";
@@ -101,7 +103,11 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
   const present = seated.filter((r) => r.checkedInAt !== null).length;
 
   const canManage = can(organizer.role, "manage_club");
-  const [clubProfile, origin] = await Promise.all([getClubProfile(clubSlug), appUrl()]);
+  const [clubProfile, origin, positions] = await Promise.all([
+    getClubProfile(clubSlug),
+    appUrl(),
+    loadPositionAvailability(event),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -139,11 +145,19 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
         }
       />
 
+      {positions && event.teamStructure && (
+        <PositionSummary
+          positions={positions}
+          teams={event.capacity / teamSize(event.teamStructure)}
+        />
+      )}
+
       {event.status === "published" && (
         <AddPlayerForm
           clubSlug={clubSlug}
           eventId={event.id}
           isMixed={event.category === "mixed"}
+          positions={positions}
         />
       )}
 

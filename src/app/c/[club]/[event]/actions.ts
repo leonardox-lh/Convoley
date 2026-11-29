@@ -17,6 +17,8 @@ import {
   InvalidPhoneNumberError,
   linkGuestRegistrations,
   PhoneNumber,
+  PositionFullError,
+  PositionRequiredError,
   registerGuest,
 } from "@/modules/registrations";
 import {
@@ -25,6 +27,8 @@ import {
   nameField,
   optionalNameField,
   PHONE_FORMAT_MESSAGE,
+  POSITION_FULL_MESSAGE,
+  POSITION_REQUIRED_MESSAGE,
   positionField,
 } from "../../../player-schema";
 
@@ -58,6 +62,8 @@ const ERROR_MESSAGES: [new (...args: never[]) => Error, string][] = [
   ],
   [EventFullError, "Lo sentimos, ya no quedan cupos."],
   [EventNotOpenError, "Esta convocatoria ya no recibe inscripciones."],
+  [PositionRequiredError, POSITION_REQUIRED_MESSAGE],
+  [PositionFullError, POSITION_FULL_MESSAGE],
 ];
 
 export async function registerAction(

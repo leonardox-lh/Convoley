@@ -26,21 +26,34 @@ export interface CreditSource {
   communityIds: string[];
 }
 
+export interface CreditEvent {
+  communityId: string;
+  startsAt: Date;
+  /** Plan dates the event uses up (a long court can cost more than one); 1 if left out. */
+  planCreditCost?: number;
+}
+
+const covers = (purchase: CreditSource, event: CreditEvent) =>
+  purchase.status === "active" &&
+  purchase.communityIds.includes(event.communityId) &&
+  (purchase.expiresAt === null || event.startsAt < purchase.expiresAt);
+
+/** Plan dates a sign-up to this event uses up. */
+export const creditCost = (event: CreditEvent) => event.planCreditCost ?? 1;
+
 /**
  * HU-27: the purchase that pays a registration: active, valid for the event's community, still
- * valid on the event's date and with credits left. The one that ends first goes first, so no
- * credit is wasted.
+ * valid on the event's date and with enough credits left for the event's cost (one purchase
+ * pays it whole). The one that ends first goes first, so no credit is wasted.
  */
 export function pickPurchaseForCredit<T extends CreditSource>(
   purchases: T[],
-  event: { communityId: string; startsAt: Date },
+  event: CreditEvent,
 ): T | null {
   const usable = purchases.filter(
     (purchase) =>
-      purchase.status === "active" &&
-      purchase.communityIds.includes(event.communityId) &&
-      (purchase.expiresAt === null || event.startsAt < purchase.expiresAt) &&
-      (purchase.creditsRemaining === null || purchase.creditsRemaining > 0),
+      covers(purchase, event) &&
+      (purchase.creditsRemaining === null || purchase.creditsRemaining >= creditCost(event)),
   );
   const endsAt = (purchase: T) => purchase.expiresAt?.getTime() ?? Number.POSITIVE_INFINITY;
   return usable.sort((a, b) => endsAt(a) - endsAt(b))[0] ?? null;
@@ -62,12 +75,13 @@ export function blocksNewPurchase(
   );
 }
 
-/** Credits the player can use for an event; null = unlimited, 0 = none. */
-export function availableCredits(
-  purchases: CreditSource[],
-  event: { communityId: string; startsAt: Date },
-) {
-  const usable = purchases.filter((purchase) => pickPurchaseForCredit([purchase], event));
+/** Credits left in the plans valid for an event, whatever it costs; null = unlimited, 0 = none. */
+export function availableCredits(purchases: CreditSource[], event: CreditEvent) {
+  const usable = purchases.filter(
+    (purchase) =>
+      covers(purchase, event) &&
+      (purchase.creditsRemaining === null || purchase.creditsRemaining > 0),
+  );
   if (usable.some((purchase) => purchase.creditsRemaining === null)) return null;
   return usable.reduce((total, purchase) => total + purchase.creditsRemaining!, 0);
 }

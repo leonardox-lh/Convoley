@@ -5,10 +5,12 @@ import { Field, floatingFieldClass } from "@/components/form";
 import { LocationPicker, type SavedVenue } from "@/components/location-picker";
 import { useState } from "react";
 import { suggestedEndTime } from "./event-time";
+import { MAX_PLAN_CREDIT_COST } from "./plan-credit-cost";
 import { removeVenueAction } from "./venue-actions";
 // Type only: this is a client component and the module index pulls in server code.
-import type { EventCategory } from "@/modules/events";
+import type { EventCategory, TeamStructure } from "@/modules/events";
 import { EVENT_CATEGORY_LABELS } from "../../../event-category";
+import { TeamStructureField } from "./team-structure-field";
 
 export { fieldClass, FormMessage, submitKeepingValues } from "@/components/form";
 
@@ -25,7 +27,11 @@ export interface EventFieldValues {
   capacity: string;
   category: EventCategory;
   showRoster: boolean;
+  /** Plan dates a sign-up paid with a plan uses up; "1" when left out. */
+  planCreditCost?: string;
   rules: string;
+  /** Null when players sign up in any position. */
+  teamStructure: TeamStructure | null;
 }
 
 export function EventFields(props: {
@@ -37,11 +43,14 @@ export function EventFields(props: {
   savedVenues?: SavedVenue[];
   minCapacity?: number;
   defaults?: EventFieldValues;
+  /** The club sells plans: ask how many plan dates the event costs. */
+  hasPlans?: boolean;
   /** HU-28: the recurring form asks for a weekday and time instead (`schedule`). */
   schedule?: React.ReactNode;
 }) {
   const { defaults, minCapacity = 1 } = props;
   const [endTime, setEndTime] = useState(defaults?.endTime);
+  const [capacity, setCapacity] = useState(Number(defaults?.capacity) || 0);
   return (
     <>
       <input type="hidden" name="clubSlug" value={props.clubSlug} />
@@ -119,10 +128,33 @@ export function EventFields(props: {
             inputMode="numeric"
             placeholder="18"
             defaultValue={defaults?.capacity}
+            onChange={(event) => setCapacity(Number(event.target.value) || 0)}
             className={floatingFieldClass}
           />
         </Field>
       </div>
+      {props.hasPlans ? (
+        <Field
+          label="Fechas del plan que descuenta"
+          hint="Súbelo si la cancha es larga: por ejemplo, 3 horas pueden valer 3 fechas."
+        >
+          <input
+            type="number"
+            name="planCreditCost"
+            required
+            min={1}
+            max={MAX_PLAN_CREDIT_COST}
+            step={1}
+            inputMode="numeric"
+            placeholder=" "
+            defaultValue={defaults?.planCreditCost ?? "1"}
+            className={floatingFieldClass}
+          />
+        </Field>
+      ) : (
+        // Keeps what was set while the club still sold plans.
+        <input type="hidden" name="planCreditCost" value={defaults?.planCreditCost ?? "1"} />
+      )}
       <div className="flex flex-col gap-2">
         <ToggleField
           name="showRoster"
@@ -130,6 +162,7 @@ export function EventFields(props: {
           text="Cualquiera con el link ve quiénes se van inscribiendo."
           defaultChecked={defaults?.showRoster}
         />
+        <TeamStructureField defaultValue={defaults?.teamStructure ?? null} capacity={capacity} />
       </div>
       <Field label="Reglas (opcional)">
         <textarea
@@ -151,6 +184,7 @@ export function ToggleField(props: {
   title: string;
   text: string;
   defaultChecked?: boolean;
+  onChange?: (checked: boolean) => void;
 }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-primary/40 has-checked:border-primary/50 has-checked:bg-secondary/50">
@@ -162,6 +196,7 @@ export function ToggleField(props: {
         type="checkbox"
         name={props.name}
         defaultChecked={props.defaultChecked}
+        onChange={(event) => props.onChange?.(event.target.checked)}
         className="peer sr-only"
       />
       <span

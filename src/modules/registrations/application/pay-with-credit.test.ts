@@ -35,7 +35,7 @@ function setup(
       ...options.registration,
     },
   ]);
-  const { credits, used, returned } = fakeCredits({ available: options.available });
+  const { credits, used, returned, creditCosts } = fakeCredits({ available: options.available });
   const deps = {
     events: seats,
     registrations: repository,
@@ -48,6 +48,7 @@ function setup(
     rows,
     used,
     returned,
+    creditCosts,
   };
 }
 
@@ -57,6 +58,12 @@ describe("HU-27: la inscripción con crédito queda pagada", () => {
     await payWithCredit(ANA);
     expect(rows[0]!.status).toBe("paid");
     expect(used).toEqual(["reg-1"]);
+  });
+
+  it("pide al plan las fechas que descuenta la convocatoria", async () => {
+    const { payWithCredit, creditCosts } = setup({ event: seatInfo({ planCreditCost: 3 }) });
+    await payWithCredit(ANA);
+    expect(creditCosts).toEqual([3]);
   });
 
   it("sin crédito disponible la inscripción sigue pendiente de pago", async () => {

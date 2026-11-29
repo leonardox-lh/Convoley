@@ -1,10 +1,15 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import type { RecurringEventRepository } from "../application/ports";
 import { occurrenceEndsAt } from "../domain/recurrence";
+import { fromTeamStructureColumn, toTeamStructureColumn } from "./team-structure-column";
 
 export function prismaRecurringEventRepository(db: PrismaClient): RecurringEventRepository {
   return {
-    create: (template) => db.recurringEvent.create({ data: template, select: { id: true } }),
+    create: (template) =>
+      db.recurringEvent.create({
+        data: { ...template, teamStructure: toTeamStructureColumn(template.teamStructure) },
+        select: { id: true },
+      }),
 
     async listInClub(clubId) {
       const rows = await db.recurringEvent.findMany({
@@ -15,6 +20,7 @@ export function prismaRecurringEventRepository(db: PrismaClient): RecurringEvent
       });
       return rows.map(({ community, ...template }) => ({
         ...template,
+        teamStructure: fromTeamStructureColumn(template.teamStructure),
         communityName: community.name,
       }));
     },
@@ -41,7 +47,9 @@ export function prismaRecurringEventRepository(db: PrismaClient): RecurringEvent
           capacity: template.capacity,
           category: template.category,
           showRoster: template.showRoster,
+          planCreditCost: template.planCreditCost,
           rules: template.rules,
+          teamStructure: toTeamStructureColumn(template.teamStructure),
           startsAt: slot,
           endsAt: occurrenceEndsAt(template, slot),
           status: "published" as const,

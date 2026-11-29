@@ -1,4 +1,5 @@
 import type { Match, Pairing } from "../domain/game-day";
+import type { PositionCounts, PositionSlots } from "../domain/positions";
 import type {
   EventSeatInfo,
   PlayerGender,
@@ -71,8 +72,18 @@ export interface RegistrationRepository {
     status: SignUpStatus,
     tx: TransactionContext,
   ): Promise<void>;
-  /** Moves the first `seats` waitlisted registrations, by arrival, to pending payment. */
-  promoteWaitlisted(eventId: string, seats: number, tx: TransactionContext): Promise<number>;
+  /** Seat-holding registrations per position. */
+  countConfirmedByPosition(eventId: string, tx: TransactionContext): Promise<PositionCounts>;
+  /**
+   * Moves up to `seats` waitlisted registrations, by arrival, to pending payment; with `slots`
+   * only those whose position has a free spot (see pickPromotions).
+   */
+  promoteWaitlisted(
+    eventId: string,
+    seats: number,
+    tx: TransactionContext,
+    slots?: PositionSlots | null,
+  ): Promise<number>;
   /** 1-based place in the event's waitlist, or null if the registration isn't waiting. */
   waitlistPosition(id: string, tx: TransactionContext): Promise<number | null>;
   findInEvent(
@@ -106,11 +117,11 @@ export interface RegistrationRepository {
 
 /** HU-27: plan credits, owned by the `plans` module; they run in our transaction. */
 export interface Credits {
-  /** Spends one credit for this registration; throws NoCreditError when there is none. */
+  /** Spends the event's credits for this registration; throws NoCreditError if one plan lacks them. */
   consume(
     input: {
       player: { clubId: string; userId: string };
-      event: { communityId: string; startsAt: Date };
+      event: { communityId: string; startsAt: Date; planCreditCost: number };
       registrationId: string;
     },
     tx: TransactionContext,

@@ -229,6 +229,16 @@ model Club {
 
   mercadoPagoConnection MercadoPagoConnection?
   subscription          Subscription?
+  slugRedirects         ClubSlugRedirect[]
+}
+
+// A link the club had before a rename: old links shared on WhatsApp redirect to the current one.
+model ClubSlugRedirect {
+  slug   String @id
+  clubId String
+  club   Club   @relation(fields: [clubId], references: [id], onDelete: Cascade)
+
+  @@index([clubId])
 }
 
 // Single-use link to set a new password (HU-01). Only the sha256 of the token is stored.
@@ -308,6 +318,8 @@ model Event {
   category            EventCategory        @default(mixed)
   // Anyone with the link sees who signed up (names only).
   showRoster          Boolean              @default(false)
+  // Plan dates a sign-up paid with a plan uses up; a 3-hour court can cost 3.
+  planCreditCost      Int                  @default(1)
   rules               String?
   status              EventStatus          @default(draft)
   cancelledAt         DateTime?
@@ -319,6 +331,9 @@ model Event {
   recurringSlot       DateTime?
   // HU-34: what the court cost the organizer; null = not recorded yet.
   courtCostCents      Int?
+  // Players per position in one team ({"setter":1,"middle_blocker":2,...}); when set, sign-ups
+  // must pick a position with free spots. Null = any position goes.
+  teamStructure       Json?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 
@@ -369,7 +384,10 @@ model RecurringEvent {
   capacity          Int
   category          EventCategory @default(mixed)
   showRoster        Boolean  @default(false)
+  planCreditCost    Int      @default(1)
   rules             String?
+  // Copied to each date; see Event.teamStructure.
+  teamStructure     Json?
   publishDaysBefore Int
   isPaused          Boolean  @default(false)
   createdAt         DateTime @default(now())
@@ -652,6 +670,8 @@ model CreditUse {
   id             String   @id @default(cuid())
   planPurchaseId String
   registrationId String   @unique
+  // Plan dates this sign-up used: what goes back if it is removed, even if the event's cost changed.
+  credits        Int      @default(1)
   createdAt      DateTime @default(now())
 
   planPurchase PlanPurchase @relation(fields: [planPurchaseId], references: [id], onDelete: Restrict)

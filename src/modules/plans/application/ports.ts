@@ -72,8 +72,11 @@ export interface PurchaseRepository {
   listOpenForPlayer(player: PlayerKey): Promise<CreditSource[]>;
   /** The player's purchases in the club; with `tx`, their rows stay locked. */
   listForPlayer(player: PlayerKey, tx?: TransactionContext): Promise<CreditSource[]>;
-  /** Spends one credit (none to count when unlimited) and records which registration used it. */
-  useCredit(purchaseId: string, registrationId: string, tx: TransactionContext): Promise<void>;
+  /** Spends credits (none to count when unlimited) and records which registration used them. */
+  useCredit(
+    use: { purchaseId: string; registrationId: string; credits: number },
+    tx: TransactionContext,
+  ): Promise<void>;
   /** Gives back the credits these registrations used, if any. */
   returnCredits(registrationIds: string[], tx: TransactionContext): Promise<void>;
 }

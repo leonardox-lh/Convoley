@@ -21,10 +21,16 @@ export interface ClubRepository {
   }): Promise<void>;
   ownsClub(userId: string): Promise<boolean>;
   findProfile(slug: string): Promise<ClubProfile | null>;
+  /**
+   * A new `slug` moves the club to that link and keeps the old one redirecting to it.
+   * Throws ClubSlugTakenError if another club has it (also under races).
+   */
   updateProfile(
     slug: string,
-    changes: Partial<ClubProfileProps & { logoKey: string }>,
+    changes: Partial<ClubProfileProps & { logoKey: string; slug: string }>,
   ): Promise<void>;
+  /** The club's current slug for a link it had before a rename, or null. */
+  findRenamedSlug(oldSlug: string): Promise<string | null>;
 }
 
 /** Public files: logos are shown to anyone, unlike payment vouchers. */

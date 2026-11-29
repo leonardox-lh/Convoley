@@ -27,7 +27,11 @@ export interface EventSeatInfo {
   status: string;
   capacity: number;
   priceCents: number;
+  /** HU-27: plan dates a sign-up paid with a plan uses up. */
+  planCreditCost: number;
   startsAt: Date;
+  /** Spots per position when the organizer asks for a team line-up; null = any position. */
+  positionSlots: Partial<Record<PlayerPosition, number>> | null;
 }
 
 /** HU-21: how long a seat waits for a Mercado Pago payment before it frees up. */

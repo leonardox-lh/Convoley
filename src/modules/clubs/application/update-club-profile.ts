@@ -1,4 +1,5 @@
 import { validateClubProfile, type ClubProfileProps } from "../domain/club-profile";
+import { ClubSlug } from "../domain/club-slug";
 import { ClubNotFoundError } from "../domain/errors";
 import type { LogoUpload } from "../domain/logo";
 import type { ClubRepository, LogoStorage } from "./ports";
@@ -12,8 +13,12 @@ export interface UpdateClubProfileInput {
 }
 
 export function makeUpdateClubProfile(deps: { clubs: ClubRepository; logos: LogoStorage }) {
-  return async function updateClubProfile(input: UpdateClubProfileInput): Promise<void> {
+  /** Returns the club's slug, which changes along with its name. */
+  return async function updateClubProfile(
+    input: UpdateClubProfileInput,
+  ): Promise<{ slug: string }> {
     const profile = validateClubProfile(input.profile);
+    const slug = ClubSlug.create(profile.name).value;
     if (!(await deps.clubs.findProfile(input.clubSlug))) {
       throw new ClubNotFoundError(input.clubSlug);
     }
@@ -21,6 +26,11 @@ export function makeUpdateClubProfile(deps: { clubs: ClubRepository; logos: Logo
     const logoKey = input.logo
       ? await uploadLogo(deps.logos, input.clubSlug, input.logo)
       : undefined;
-    await deps.clubs.updateProfile(input.clubSlug, { ...profile, ...(logoKey && { logoKey }) });
+    await deps.clubs.updateProfile(input.clubSlug, {
+      ...profile,
+      ...(logoKey && { logoKey }),
+      ...(slug !== input.clubSlug && { slug }),
+    });
+    return { slug };
   };
 }

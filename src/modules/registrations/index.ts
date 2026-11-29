@@ -207,6 +207,8 @@ export {
   NothingToReviewError,
   PaymentNotExpectedError,
   PlayerDetailsLockedError,
+  PositionFullError,
+  PositionRequiredError,
   RegistrationNotFoundError,
   RegistrationNotPaidError,
 } from "./domain/errors";
@@ -214,11 +216,18 @@ export {
   findLastPlayerChoices,
   findRegistrationOverview,
   promoteWaitlisted,
+  countConfirmedByPosition,
   countConfirmedRegistrations,
   countConfirmedRegistrationsByEvent,
   listRegistrationEventIds,
   listEventRegistrationIds,
 } from "./infrastructure/prisma-registration-reader";
+
+export {
+  positionAvailability,
+  type PositionAvailability,
+  type PositionSlots,
+} from "./domain/positions";
 
 // HU-31: teams.
 const teamDeps = {

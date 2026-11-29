@@ -13,6 +13,7 @@ export async function listEventSummaries(eventIds: string[]) {
       endsAt: true,
       status: true,
       priceCents: true,
+      planCreditCost: true,
       clubId: true,
       communityId: true,
       category: true,

@@ -108,6 +108,7 @@ export {
   type EventCategory,
   type EventStatus,
   type InitialEventStatus,
+  MAX_PLAN_CREDIT_COST,
   spotsLevel,
   type SpotsLevel,
 } from "./domain/event";
@@ -122,11 +123,21 @@ export {
   EventNotFoundError,
   InvalidCapacityError,
   InvalidMapsUrlError,
+  InvalidPlanCreditCostError,
   InvalidCourtCostError,
   InvalidPriceError,
   InvalidRecurrenceError,
+  InvalidTeamStructureError,
   RecurringEventNotFoundError,
+  TeamStructureCapacityMismatchError,
 } from "./domain/errors";
+export {
+  TEAM_POSITIONS,
+  positionSlots,
+  teamSize,
+  type TeamPosition,
+  type TeamStructure,
+} from "./domain/team-structure";
 
 // The club's own list of courts.
 export const listClubVenues = makeListClubVenues({ clubs: clubsAdapter, venues });

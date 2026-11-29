@@ -205,3 +205,21 @@ export class PlayerDetailsLockedError extends Error {
     this.name = "PlayerDetailsLockedError";
   }
 }
+
+/** The event asks for positions and the player picked none, "any" or one it doesn't use. */
+export class PositionRequiredError extends Error {
+  constructor(readonly eventId: string) {
+    super(`Event ${eventId} needs one of its team positions`);
+    this.name = "PositionRequiredError";
+  }
+}
+
+export class PositionFullError extends Error {
+  constructor(
+    readonly eventId: string,
+    readonly position: string,
+  ) {
+    super(`No free spots for ${position} in event ${eventId}`);
+    this.name = "PositionFullError";
+  }
+}

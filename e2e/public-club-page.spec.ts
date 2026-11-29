@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const CLUB_SLUG = "voley-miraflores";
+const CLUB_SLUG = "voleymiraflores";
 const MOBILE_WIDTH = 375;
 
 // Mobile-first: players arrive from a WhatsApp link. No sign-in anywhere in this file.
@@ -46,8 +46,13 @@ test("HU-03: una convocatoria que no existe responde 404", async ({ page }) => {
   expect(response?.status()).toBe(404);
 });
 
-for (const path of ["/Voley-Miraflores", "/ab"]) {
-  test(`HU-03: un slug no normalizado o inválido (${path}) responde 404`, async ({ page }) => {
+test("un link con mayúsculas, tildes o guiones lleva al link del club", async ({ page }) => {
+  await page.goto("/Vóley-Miraflores");
+  await expect(page).toHaveURL(new RegExp(`/${CLUB_SLUG}$`));
+});
+
+for (const path of ["/ab"]) {
+  test(`HU-03: un slug inválido (${path}) responde 404`, async ({ page }) => {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
   });

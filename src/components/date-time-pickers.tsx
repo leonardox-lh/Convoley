@@ -370,7 +370,8 @@ export function TimePicker(props: {
 export function SelectPicker(props: {
   label: string;
   name: string;
-  options: { value: string; label: string }[];
+  /** A disabled option is shown but can't be picked (e.g. a position with no spots left). */
+  options: { value: string; label: React.ReactNode; disabled?: boolean }[];
   defaultValue?: string;
   /** False for an optional choice, e.g. one whose first option is "—". */
   required?: boolean;
@@ -417,9 +418,15 @@ export function SelectPicker(props: {
           {props.options.map((option) => {
             const isSelected = option.value === value;
             return (
-              <li key={option.value} role="option" aria-selected={isSelected}>
+              <li
+                key={option.value}
+                role="option"
+                aria-selected={isSelected}
+                aria-disabled={option.disabled}
+              >
                 <button
                   type="button"
+                  disabled={option.disabled}
                   onClick={() => {
                     setValue(option.value);
                     setOpen(false);
@@ -428,6 +435,8 @@ export function SelectPicker(props: {
                   className={cn(
                     "flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-secondary",
                     isSelected && "bg-secondary text-primary",
+                    option.disabled &&
+                      "cursor-not-allowed text-muted-foreground hover:bg-transparent",
                   )}
                 >
                   {option.label}

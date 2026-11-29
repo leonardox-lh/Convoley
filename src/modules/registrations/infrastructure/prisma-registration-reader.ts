@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import { pickPromotions, type PositionCounts, type PositionSlots } from "../domain/positions";
 import { SEAT_HOLDING_STATUSES } from "../domain/registration";
 import type {
   CheckIns,
@@ -109,18 +110,39 @@ export const prismaPlayerRegistrations: PlayerRegistrations = {
   },
 };
 
-/** First `seats` waitlisted registrations of the event, by arrival, move to pending payment. */
-export async function promoteWaitlisted(eventId: string, seats: number, tx: Client = db) {
+/** Seat-holding registrations of the event per position; players without one are left out. */
+export async function countConfirmedByPosition(
+  eventId: string,
+  tx: Client = db,
+): Promise<PositionCounts> {
+  const groups = await tx.registration.groupBy({
+    by: ["position"],
+    where: { eventId, ...holdingSeat(), position: { not: null } },
+    _count: { _all: true },
+  });
+  return Object.fromEntries(groups.map((group) => [group.position, group._count._all]));
+}
+
+/** Up to `seats` waitlisted registrations, by arrival, move to pending payment (pickPromotions). */
+export async function promoteWaitlisted(
+  eventId: string,
+  seats: number,
+  tx: Client = db,
+  slots: PositionSlots | null = null,
+) {
   if (seats <= 0) return 0;
-  const next = await tx.registration.findMany({
+  const waiting = await tx.registration.findMany({
     where: { eventId, status: "waitlisted" },
     orderBy: { createdAt: "asc" },
-    take: seats,
-    select: { id: true },
+    // Without a line-up only the first ones can move up; with one, anyone might.
+    take: slots ? undefined : seats,
+    select: { id: true, position: true },
   });
-  if (next.length === 0) return 0;
+  const taken = slots ? await countConfirmedByPosition(eventId, tx) : {};
+  const ids = pickPromotions({ waiting, seats, slots, taken });
+  if (ids.length === 0) return 0;
   const { count } = await tx.registration.updateMany({
-    where: { id: { in: next.map((row) => row.id) }, status: "waitlisted" },
+    where: { id: { in: ids }, status: "waitlisted" },
     data: { status: "pending_payment" },
   });
   return count;

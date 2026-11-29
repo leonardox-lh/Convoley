@@ -4,7 +4,6 @@ import { useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, fieldClass, FormMessage, submitKeepingValues, TextField } from "@/components/form";
 import type { ClubFormState } from "./club-form-schema";
-import { cn } from "@/lib/utils";
 import { LogoCropper } from "./logo-cropper";
 
 const BYTES_PER_MB = 1024 * 1024;
@@ -24,7 +23,7 @@ export function ClubProfileForm(props: {
   maxLogoBytes: number;
   submitLabel: string;
   defaults?: ClubProfileDefaults;
-  /** Set when editing; without it the form asks for the club's link. */
+  /** Set when editing. */
   clubSlug?: string;
   /** The stored logo, shown until a new one is picked. */
   logoUrl?: string;
@@ -52,23 +51,26 @@ export function ClubProfileForm(props: {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       {props.clubSlug && <input type="hidden" name="clubSlug" value={props.clubSlug} />}
-      <TextField label="Nombre del club" name="name" maxLength={60} defaultValue={defaults?.name} />
-      {!props.clubSlug && (
-        <Field
-          label="Link de tu club (opcional)"
-          float="always"
-          hint="Si lo dejas vacío, lo armamos con el nombre. Luego no se puede cambiar."
-        >
-          <input
-            name="slug"
-            placeholder="voley-miraflores"
-            className={cn(fieldClass, "pl-[6.75rem]")}
-          />
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-base text-muted-foreground">
-            convoley.pe/
-          </span>
-        </Field>
-      )}
+      <div className="flex flex-col gap-1.5">
+        <TextField
+          label="Nombre del club"
+          name="name"
+          maxLength={60}
+          defaultValue={defaults?.name}
+        />
+        <p className="px-1 text-xs text-muted-foreground">
+          Es único: tu link sale del nombre, sin espacios ni símbolos (Vóley Sora →
+          convoley.pe/voleysora).
+          {props.clubSlug && (
+            <>
+              {" "}
+              Hoy es{" "}
+              <span className="font-medium text-foreground">convoley.pe/{props.clubSlug}</span>; si
+              cambias el nombre, el link anterior lleva al nuevo.
+            </>
+          )}
+        </p>
+      </div>
       <Field label="Descripción (opcional)" float="always">
         <textarea
           name="description"

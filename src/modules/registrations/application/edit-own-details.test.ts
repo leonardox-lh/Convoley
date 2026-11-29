@@ -54,7 +54,7 @@ describe("editOwnDetails", () => {
   it("changes the player's position, level and gender and keeps their place", async () => {
     const { rows, edit, get } = setup([stored("a"), stored("b")]);
     await edit({ registrationId: "a", details: NEW_DETAILS });
-    expect(await get("a")).toEqual(NEW_DETAILS);
+    expect(await get("a")).toEqual({ ...NEW_DETAILS, positions: null, holdsSeat: true });
     expect(rows.map((row) => row.id)).toEqual(["a", "b"]);
     expect(rows[0]!.status).toBe("pending_payment");
   });

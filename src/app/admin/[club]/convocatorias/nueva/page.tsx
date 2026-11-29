@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { defaultEventDateInLima, todayInLima } from "@/lib/lima-time";
 import { findClubBySlug } from "@/modules/clubs";
 import { listClubVenues } from "@/modules/events";
+import { listPlans } from "@/modules/plans";
 import { CreateEventForm } from "./create-event-form";
 import { requireOrganizer } from "../../require-organizer";
 
@@ -35,6 +36,7 @@ async function NewEventContent({ params }: { params: Params }) {
         minDate={todayInLima()}
         defaultDate={defaultEventDateInLima()}
         savedVenues={await listClubVenues(club.slug)}
+        hasPlans={(await listPlans(club.id, { onlyActive: true })).length > 0}
       />
     </div>
   );

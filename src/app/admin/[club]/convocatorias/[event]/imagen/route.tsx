@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
 import { z } from "zod";
-import { getOrganizerEvent } from "@/modules/events";
+import { getOrganizerEvent, positionSlots } from "@/modules/events";
 import { buildRoster, listEventRegistrations } from "@/modules/registrations";
 import { requireOrganizer } from "../../../require-organizer";
 import { loadImageBrand } from "./image-assets";
 import { LIST_IMAGE_FORMATS, listImageLayout, type ListImageFormat } from "./image-layout";
-import { ListImage } from "./list-image";
+import { ListImage, rosterLines } from "./list-image";
 import { loadImageFonts } from "./image-fonts";
 
 const formatSchema = z
@@ -26,13 +26,18 @@ export async function GET(
 
   const format = formatSchema.parse(new URL(request.url).searchParams.get("formato"));
   const roster = buildRoster(await listEventRegistrations({ eventId: event.id }));
+  const slots = event.teamStructure ? positionSlots(event.teamStructure, event.capacity) : null;
   // Open seats show as "Cupo libre" rows, so the list always runs up to the capacity.
-  const seatRows = Math.max(roster.players.length, event.capacity);
-  const rows = seatRows + (roster.waitlist.length ? roster.waitlist.length + 1 : 0);
-  const layout = listImageLayout(format, rows);
+  const layout = listImageLayout(format, rosterLines(roster, event.capacity, slots).length);
 
   const image = new ImageResponse(
-    <ListImage {...brand} roster={roster} capacity={event.capacity} layout={layout} />,
+    <ListImage
+      {...brand}
+      roster={roster}
+      capacity={event.capacity}
+      layout={layout}
+      positionSlots={slots}
+    />,
     {
       fonts: await loadImageFonts(),
       width: layout.width,

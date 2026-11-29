@@ -9,7 +9,7 @@ import { scryptPasswordHasher } from "../src/modules/identity/infrastructure/scr
 // Does not override an already-set DATABASE_URL (the integration test passes its own).
 config({ path: ".env.local", quiet: true });
 
-const SEED_CLUB_SLUG = "voley-miraflores";
+const SEED_CLUB_SLUG = "voleymiraflores";
 // Test-only password of organizer@convoley.test (local data and e2e). Never a real one.
 export const SEED_ORGANIZER_PASSWORD = "convoley-dev-1234";
 const EVENT_PRICE_CENTS = 1500;

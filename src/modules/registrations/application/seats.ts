@@ -17,7 +17,12 @@ export async function fillFreedSeats(
   tx: TransactionContext,
 ): Promise<EventSeatInfo> {
   if (freed <= 0) return event;
-  const promoted = await deps.registrations.promoteWaitlisted(event.id, freed, tx);
+  const promoted = await deps.registrations.promoteWaitlisted(
+    event.id,
+    freed,
+    tx,
+    event.positionSlots,
+  );
   if (promoted >= freed || event.status !== "full") return event;
   await deps.events.reopen(event.id, tx);
   return { ...event, status: "published" };

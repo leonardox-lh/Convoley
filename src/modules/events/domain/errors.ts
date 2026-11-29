@@ -26,6 +26,13 @@ export class InvalidPriceError extends Error {
   }
 }
 
+export class InvalidPlanCreditCostError extends Error {
+  constructor(readonly cost: number) {
+    super(`Plan credit cost must be an integer from 1 to 10, got ${cost}`);
+    this.name = "InvalidPlanCreditCostError";
+  }
+}
+
 export class InvalidMapsUrlError extends Error {
   constructor(readonly url: string) {
     super(`Not a Google Maps link: "${url}"`);
@@ -97,5 +104,22 @@ export class InvalidCourtCostError extends Error {
   constructor(readonly courtCostCents: number) {
     super(`Court cost must be a non-negative integer of cents, got ${courtCostCents}`);
     this.name = "InvalidCourtCostError";
+  }
+}
+
+export class InvalidTeamStructureError extends Error {
+  constructor() {
+    super("A team needs at least 2 players, up to 6 per position");
+    this.name = "InvalidTeamStructureError";
+  }
+}
+
+export class TeamStructureCapacityMismatchError extends Error {
+  constructor(
+    readonly teamSize: number,
+    capacity: number,
+  ) {
+    super(`Capacity ${capacity} is not a whole number of ${teamSize}-player teams`);
+    this.name = "TeamStructureCapacityMismatchError";
   }
 }

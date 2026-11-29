@@ -46,6 +46,18 @@ describe("HU-27: qué plan paga la inscripción", () => {
     ).toBeNull();
   });
 
+  test("una convocatoria que cuesta más fechas necesita un plan que las tenga todas", () => {
+    const costsTwo = { ...event, planCreditCost: 2 };
+    expect(pickPurchaseForCredit([purchase({ creditsRemaining: 1 })], costsTwo)).toBeNull();
+    expect(pickPurchaseForCredit([purchase({ creditsRemaining: 2 })], costsTwo)?.id).toBe("p1");
+    expect(pickPurchaseForCredit([purchase({ creditsRemaining: null })], costsTwo)?.id).toBe("p1");
+    // Two plans with one date each don't add up: one purchase pays the whole sign-up.
+    const split = [purchase({ creditsRemaining: 1 }), purchase({ id: "p2", creditsRemaining: 1 })];
+    expect(pickPurchaseForCredit(split, costsTwo)).toBeNull();
+    // What's left still shows, so the player knows why the plan doesn't cover it.
+    expect(availableCredits(split, costsTwo)).toBe(2);
+  });
+
   test("usa primero el que vence antes", () => {
     const later = purchase({ id: "later", expiresAt: new Date("2027-01-31T00:00:00Z") });
     const sooner = purchase({ id: "sooner", expiresAt: new Date("2026-12-20T00:00:00Z") });

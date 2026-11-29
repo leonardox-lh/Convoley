@@ -4,11 +4,19 @@ import { ChevronDown, UserPlus } from "lucide-react";
 import { useActionState } from "react";
 import { FormMessage, submitKeepingValues, TextField } from "@/components/form";
 import { Button } from "@/components/ui/button";
+import type { PositionAvailability } from "@/modules/registrations";
 import { GenderSelect } from "../../../../gender-select";
+import { PositionSelect } from "../../../../position-select";
 import { ToggleField } from "../event-fields";
 import { addPlayerAction, type RegistrationActionState } from "./actions";
 
-export function AddPlayerForm(props: { clubSlug: string; eventId: string; isMixed: boolean }) {
+export function AddPlayerForm(props: {
+  clubSlug: string;
+  eventId: string;
+  isMixed: boolean;
+  /** Asked only when the event has a line-up: the player takes a free spot of it. */
+  positions: PositionAvailability[] | null;
+}) {
   const [state, formAction, pending] = useActionState<RegistrationActionState, FormData>(
     addPlayerAction,
     { status: "idle" },
@@ -48,6 +56,7 @@ export function AddPlayerForm(props: { clubSlug: string; eventId: string; isMixe
           autoComplete="off"
           placeholder="987654321"
         />
+        {props.positions && <PositionSelect positions={props.positions} takesSeat />}
         {props.isMixed && <GenderSelect />}
         <ToggleField
           name="markPaid"

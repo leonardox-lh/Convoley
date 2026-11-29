@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Info } from "lucide-react";
 import { VolleyballLoader } from "@/components/volleyball";
 
-import { type CancellationOutcome, type EventStatus } from "@/modules/events";
+import { teamSize, type CancellationOutcome, type EventStatus } from "@/modules/events";
 import {
   currentUserId,
   getPlayerProfile,
@@ -29,6 +29,8 @@ import { RegistrationForm } from "./registration-form";
 import { PlayerDetailsTrigger, type PlayerDetails } from "../../../player-details";
 import { CANCELLED_MESSAGES, isCancellationResult } from "./cancellation-messages";
 import { CancelledToast } from "./cancelled-toast";
+import { loadPositionAvailability } from "../../../position-availability";
+import { PositionSummary } from "../../../position-summary";
 
 // No notice for "full": the seats badge already says so.
 const STATUS_NOTICES: Partial<Record<EventStatus, string>> = {
@@ -97,6 +99,7 @@ async function PublicEventContent({ params }: { params: Params }) {
     : [null, null, []];
   // Cancelled sign-ups are already left out: those players may sign up again.
   const myRegistration = ownRegistrations.find((row) => row.eventId === event.id) ?? null;
+  const positions = event.status === "cancelled" ? null : await loadPositionAvailability(event);
   // Mi perfil wins; the last sign-up fills what the profile leaves empty.
   const lastChoices = profile
     ? {
@@ -122,6 +125,12 @@ async function PublicEventContent({ params }: { params: Params }) {
           {cancellationNote && <p>{cancellationNote}</p>}
         </div>
       )}
+      {(event.planCreditCost ?? 1) > 1 && (
+        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          Si pagas con tu plan, esta convocatoria descuenta{" "}
+          <span className="font-semibold">{event.planCreditCost} fechas</span>.
+        </p>
+      )}
       {event.rules && (
         <section className="flex gap-3 rounded-2xl bg-primary/5 p-4 text-sm">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -130,6 +139,12 @@ async function PublicEventContent({ params }: { params: Params }) {
             <p className="whitespace-pre-line text-muted-foreground">{event.rules}</p>
           </div>
         </section>
+      )}
+      {positions && event.teamStructure && (
+        <PositionSummary
+          positions={positions}
+          teams={event.capacity / teamSize(event.teamStructure)}
+        />
       )}
       {event.showRoster && event.status !== "cancelled" && (
         <PublicRoster eventId={event.id} capacity={event.capacity} />
@@ -153,6 +168,7 @@ async function PublicEventContent({ params }: { params: Params }) {
             googleEnabled={isGoogleSignInEnabled}
             signInHref={`${SIGN_IN_PATH}?${new URLSearchParams({ [RETURN_PATH_PARAM]: `/c/${club}/${event.id}` })}`}
             isMixed={event.category === "mixed"}
+            positions={positions}
           />
         )
       )}

@@ -17,7 +17,7 @@ import { scryptPasswordHasher } from "../src/modules/identity/infrastructure/scr
 
 config({ path: ".env.local", quiet: true });
 
-const DEMO_SLUG = "club-mania";
+const DEMO_SLUG = "clubmania";
 const DEMO_EMAIL_DOMAIN = "@demo.convoley.test";
 // Test-only password for the demo organizer (local screenshots). Never a real one.
 const DEMO_PASSWORD = "convoley-demo-1234";

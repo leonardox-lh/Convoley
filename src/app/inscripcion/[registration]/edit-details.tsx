@@ -8,7 +8,8 @@ import { Toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import type { EditablePlayerDetails } from "@/modules/registrations";
 import { GenderSelect } from "../../gender-select";
-import { LEVEL_LABELS, POSITION_LABELS } from "../../player-labels";
+import { LEVEL_LABELS } from "../../player-labels";
+import { PositionSelect } from "../../position-select";
 import { editDetailsAction, type EditDetailsState } from "./edit-details-action";
 
 const BLUE_OUTLINE = "border-primary text-primary hover:bg-primary/10 hover:text-primary";
@@ -70,11 +71,11 @@ function EditDetailsModal(props: {
         <p className="text-sm text-muted-foreground">
           Puedes cambiarlos hasta que el organizador arme los equipos.
         </p>
-        <OptionalSelect
-          label="Posición"
-          name="position"
-          options={POSITION_LABELS}
+        <PositionSelect
+          positions={props.details.positions}
           defaultValue={props.details.position}
+          current={props.details.position}
+          takesSeat={props.details.holdsSeat}
         />
         <OptionalSelect
           label="Nivel"

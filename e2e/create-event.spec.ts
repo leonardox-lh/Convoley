@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await signInAsOrganizer(page);
 });
 
-const FORM_URL = "/admin/voley-miraflores/convocatorias/nueva";
+const FORM_URL = "/admin/voleymiraflores/convocatorias/nueva";
 
 async function fillForm(page: Page, title: string, capacity: string) {
   await page.goto(FORM_URL);
@@ -26,7 +26,7 @@ test("HU-04: publica una convocatoria y el link para compartir la muestra", asyn
   const link = page.getByLabel("Link para compartir");
   await expect(link).toBeVisible();
   const url = await link.inputValue();
-  expect(url).toMatch(/\/c\/voley-miraflores\/.+/);
+  expect(url).toMatch(/\/c\/voleymiraflores\/.+/);
 
   await page.goto(url);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();

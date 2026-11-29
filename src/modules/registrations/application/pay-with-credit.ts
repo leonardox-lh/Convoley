@@ -59,13 +59,17 @@ function makePayFromPlayerFunds(
   };
 }
 
-/** HU-27: one credit of the plan bought with the player's Google account. */
+/** HU-27: the event's credits from the plan bought with the player's Google account. */
 export function makePayWithCredit(deps: Deps) {
   return makePayFromPlayerFunds(deps, ({ registration, event, tx }) =>
     deps.credits.consume(
       {
         player: { clubId: event.clubId, userId: registration.userId },
-        event: { communityId: event.communityId, startsAt: event.startsAt },
+        event: {
+          communityId: event.communityId,
+          startsAt: event.startsAt,
+          planCreditCost: event.planCreditCost,
+        },
         registrationId: registration.id,
       },
       tx,

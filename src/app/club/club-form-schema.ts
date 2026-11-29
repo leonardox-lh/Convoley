@@ -59,9 +59,7 @@ export const clubProfileSchema = z.object({
     }),
 });
 
-export const newClubSchema = clubProfileSchema.extend({
-  slug: optionalText(LINK_MAX_LENGTH, "El link es demasiado largo."),
-});
+export const newClubSchema = clubProfileSchema;
 
 export const editClubSchema = clubProfileSchema.extend({ clubSlug: z.string().min(1) });
 
@@ -75,9 +73,9 @@ export async function logoFromForm(formData: FormData) {
 }
 
 const DOMAIN_ERROR_MESSAGES: [new (...args: never[]) => Error, string][] = [
-  [InvalidClubSlugError, "El link debe tener entre 3 y 40 letras o números."],
-  [ReservedClubSlugError, "Ese link está reservado. Prueba con otro."],
-  [ClubSlugTakenError, "Ese link ya lo usa otro club. Prueba con otro."],
+  [InvalidClubSlugError, "El nombre debe tener entre 3 y 40 letras o números."],
+  [ReservedClubSlugError, "Ese nombre no está disponible. Prueba con otro."],
+  [ClubSlugTakenError, "Ya existe un club con ese nombre. Prueba con otro."],
   [InvalidColorError, "Elige un color válido."],
   [InvalidContactPhoneError, PHONE_MESSAGE],
   [

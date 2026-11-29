@@ -23,12 +23,18 @@ export async function updateClubProfileAction(
     return { status: "error", message: NOT_ALLOWED_MESSAGE };
   }
 
+  let slug: string;
   try {
-    await updateClubProfile({ clubSlug, profile, logo: await logoFromForm(formData) });
+    ({ slug } = await updateClubProfile({
+      clubSlug,
+      profile,
+      logo: await logoFromForm(formData),
+    }));
   } catch (error) {
     const message = domainErrorMessage(error);
     if (message) return { status: "error", message };
     throw error;
   }
-  redirect(`/admin/${clubSlug}/perfil?guardado=1`);
+  // A new name moves the club to a new link.
+  redirect(`/admin/${slug}/perfil?guardado=1`);
 }

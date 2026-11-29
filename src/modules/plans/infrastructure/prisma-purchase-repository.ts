@@ -87,13 +87,16 @@ export function prismaPurchaseRepository(db: PrismaClient): PurchaseRepository {
       return rows.map(({ plan, ...row }) => ({ ...row, communityIds: plan.communityIds }));
     },
 
-    async useCredit(purchaseId, registrationId, tx) {
+    async useCredit({ purchaseId, registrationId, credits }, tx) {
       const client = toPrismaTx(tx);
-      await client.creditUse.create({ data: { planPurchaseId: purchaseId, registrationId } });
+      // Stored so a later change to the event's cost still gives back exactly what was spent.
+      await client.creditUse.create({
+        data: { planPurchaseId: purchaseId, registrationId, credits },
+      });
       // Unlimited plans (null) have nothing to count.
       await client.planPurchase.updateMany({
         where: { id: purchaseId, creditsRemaining: { not: null } },
-        data: { creditsRemaining: { decrement: 1 } },
+        data: { creditsRemaining: { decrement: credits } },
       });
     },
 
@@ -102,7 +105,7 @@ export function prismaPurchaseRepository(db: PrismaClient): PurchaseRepository {
       const client = toPrismaTx(tx);
       const uses = await client.creditUse.findMany({
         where: { registrationId: { in: registrationIds } },
-        select: { id: true, planPurchaseId: true },
+        select: { id: true, planPurchaseId: true, credits: true },
       });
       for (const use of uses) {
         // Two give-backs of the same use at once: only the one that deleted it returns the credit.
@@ -110,7 +113,7 @@ export function prismaPurchaseRepository(db: PrismaClient): PurchaseRepository {
         if (count === 0) continue;
         await client.planPurchase.updateMany({
           where: { id: use.planPurchaseId, creditsRemaining: { not: null } },
-          data: { creditsRemaining: { increment: 1 } },
+          data: { creditsRemaining: { increment: use.credits } },
         });
       }
     },

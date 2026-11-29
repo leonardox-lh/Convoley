@@ -2,8 +2,19 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { editOwnDetails, PlayerDetailsLockedError } from "@/modules/registrations";
-import { genderField, levelField, positionField } from "../../player-schema";
+import {
+  editOwnDetails,
+  PlayerDetailsLockedError,
+  PositionFullError,
+  PositionRequiredError,
+} from "@/modules/registrations";
+import {
+  genderField,
+  levelField,
+  POSITION_FULL_MESSAGE,
+  POSITION_REQUIRED_MESSAGE,
+  positionField,
+} from "../../player-schema";
 
 export type EditDetailsState = { status: "idle" | "saved" } | { status: "error"; message: string };
 
@@ -34,6 +45,10 @@ export async function editDetailsAction(
         status: "error",
         message: "Ya no puedes cambiar tus datos: los equipos están armados.",
       };
+    if (error instanceof PositionRequiredError)
+      return { status: "error", message: POSITION_REQUIRED_MESSAGE };
+    if (error instanceof PositionFullError)
+      return { status: "error", message: POSITION_FULL_MESSAGE };
     throw error;
   }
   revalidatePath("/", "layout");

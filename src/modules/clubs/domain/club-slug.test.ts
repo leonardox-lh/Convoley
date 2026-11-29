@@ -4,8 +4,10 @@ import { InvalidClubSlugError, ReservedClubSlugError } from "./errors";
 
 describe("HU-02: ClubSlug (link único del club)", () => {
   test.each([
-    ["Vóley Miraflores", "voley-miraflores"],
-    ["  Club__Ñaña!! ", "club-nana"],
+    ["Vóley Miraflores", "voleymiraflores"],
+    ["  Club__Ñaña!! ", "clubnana"],
+    ["Sora", "sora"],
+    ["Vóley / Sora-Lima", "voleysoralima"],
   ])("HU-02: normaliza %j a %j", (raw, expected) => {
     expect(ClubSlug.create(raw).value).toBe(expected);
   });
@@ -14,10 +16,14 @@ describe("HU-02: ClubSlug (link único del club)", () => {
     expect(() => ClubSlug.create(raw)).toThrow(InvalidClubSlugError);
   });
 
-  test.each([["admin"], ["ingresar"], ["Admin"], ["logos"]])(
-    "HU-02: el slug reservado %j no se puede usar",
-    (raw) => {
-      expect(() => ClubSlug.create(raw)).toThrow(ReservedClubSlugError);
-    },
-  );
+  test.each([
+    ["admin"],
+    ["ingresar"],
+    ["Admin"],
+    ["logos"],
+    ["Mis inscripciones"],
+    ["mis-pedidos"],
+  ])("HU-02: el slug reservado %j no se puede usar", (raw) => {
+    expect(() => ClubSlug.create(raw)).toThrow(ReservedClubSlugError);
+  });
 });

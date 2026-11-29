@@ -24,7 +24,8 @@ async function signUp(page: Page) {
 test("HU-02: crear club con logo, ver su página pública y editarlo después", async ({ page }) => {
   await signUp(page);
   const clubName = `Club ${Date.now().toString(36)}`;
-  const slug = clubName.toLowerCase().replace(/\s+/g, "-");
+  // The link is the name without spaces or symbols.
+  const slug = clubName.toLowerCase().replace(/\s+/g, "");
 
   await page.getByLabel("Nombre del club").fill(clubName);
   // The visible control is "Subir logo"; the file goes to its hidden input, then the cropper.
@@ -75,10 +76,33 @@ test("HU-02: un logo de más de 2 MB muestra el error y no se envía", async ({ 
   await expect(page).toHaveURL(/\/club\/nuevo/);
 });
 
-test("HU-02: un link que ya existe se rechaza", async ({ page }) => {
+test("HU-02: un nombre que ya existe se rechaza, aunque cambien mayúsculas o símbolos", async ({
+  page,
+}) => {
   await signUp(page);
-  await page.getByLabel("Nombre del club").fill("Vóley Miraflores");
+  await page.getByLabel("Nombre del club").fill("VOLEY - miraflores");
   await page.getByRole("button", { name: "Crear club" }).click();
-  await expect(page.locator("form [role=alert]")).toBeVisible();
+  await expect(page.getByText("Ya existe un club con ese nombre. Prueba con otro.")).toBeVisible();
   await expect(page).toHaveURL(/\/club\/nuevo/);
+});
+
+test("cambiar el nombre cambia el link y el link anterior lleva al nuevo", async ({ page }) => {
+  await signUp(page);
+  const suffix = Date.now().toString(36);
+  await page.getByLabel("Nombre del club").fill(`Club ${suffix}`);
+  await page.getByRole("button", { name: "Crear club" }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/club${suffix}/perfil`));
+
+  await page.getByRole("textbox", { name: "Nombre del club" }).fill(`Sora / Lima-${suffix}`);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/soralima${suffix}/perfil`));
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+
+  await page.goto(`/club${suffix}`);
+  await expect(page).toHaveURL(new RegExp(`/soralima${suffix}$`));
+  await expect(page.getByRole("heading", { name: `Sora / Lima-${suffix}` })).toBeVisible();
+
+  // Written with capitals it also finds the club.
+  await page.goto(`/SoraLima${suffix}`);
+  await expect(page).toHaveURL(new RegExp(`/soralima${suffix}$`));
 });

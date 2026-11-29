@@ -7,15 +7,14 @@ import { uploadLogo } from "./upload-logo";
 
 export interface CreateClubInput {
   adminUserId: string;
-  /** Wanted link; when empty the slug comes from the club name. */
-  slug: string | null;
   profile: ClubProfileProps;
   logo: LogoUpload | null;
 }
 
 export function makeCreateClub(deps: { clubs: ClubRepository; logos: LogoStorage }) {
   return async function createClub(input: CreateClubInput): Promise<{ slug: string }> {
-    const slug = ClubSlug.create(input.slug || input.profile.name).value;
+    // The link is the name: a name that maps to a taken link is a taken name.
+    const slug = ClubSlug.create(input.profile.name).value;
     const profile = validateClubProfile(input.profile);
     // Checked before the logo upload; the repository enforces it again for simultaneous requests.
     if (await deps.clubs.ownsClub(input.adminUserId)) {

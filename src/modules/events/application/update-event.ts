@@ -6,6 +6,7 @@ import {
   type EventDetailsProps,
 } from "../domain/event";
 import { EventNotFoundError } from "../domain/errors";
+import { positionSlots } from "../domain/team-structure";
 import type {
   ClubReader,
   EventRepository,
@@ -47,7 +48,10 @@ export function makeUpdateEvent(deps: {
 
       // New seats go to the waitlist before anyone else can take them (HU-12).
       const freeSeats = details.capacity - confirmed;
-      confirmed += await deps.registrations.promoteWaitlisted(eventId, freeSeats, tx);
+      const slots = details.teamStructure
+        ? positionSlots(details.teamStructure, details.capacity)
+        : null;
+      confirmed += await deps.registrations.promoteWaitlisted(eventId, freeSeats, tx, slots);
 
       const baseStatus = current.status === "draft" && publish ? "published" : current.status;
       const status = statusAfterCapacityChange(baseStatus, details.capacity, confirmed);

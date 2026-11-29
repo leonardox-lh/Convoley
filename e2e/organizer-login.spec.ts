@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SEED_ORGANIZER, signInAsOrganizer } from "./helpers/login";
 
-const NEW_EVENT_PATH = "/admin/voley-miraflores/convocatorias/nueva";
+const NEW_EVENT_PATH = "/admin/voleymiraflores/convocatorias/nueva";
 const PASSWORD = "clave-e2e-1234";
 
 async function signUp(page: Page) {

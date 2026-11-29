@@ -12,5 +12,6 @@ export const registrationsAdapter: RegistrationsReader & ConfirmedCountsReader =
     countConfirmedRegistrations(eventId, tx ? toPrismaTx(tx) : undefined),
   countConfirmedByEvent: (eventIds) => countConfirmedRegistrationsByEvent(eventIds),
   listIds: (eventId, tx) => listEventRegistrationIds(eventId, toPrismaTx(tx)),
-  promoteWaitlisted: (eventId, seats, tx) => promoteWaitlisted(eventId, seats, toPrismaTx(tx)),
+  promoteWaitlisted: (eventId, seats, tx, slots) =>
+    promoteWaitlisted(eventId, seats, toPrismaTx(tx), slots),
 };

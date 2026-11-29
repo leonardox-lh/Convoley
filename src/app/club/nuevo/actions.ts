@@ -19,13 +19,12 @@ export async function createClubAction(
   if (!userId) redirect(SIGN_IN_PATH);
   const parsed = newClubSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
-  const { slug: wantedSlug, ...profile } = parsed.data;
+  const profile = parsed.data;
 
   let slug: string;
   try {
     ({ slug } = await createClub({
       adminUserId: userId,
-      slug: wantedSlug,
       profile,
       logo: await logoFromForm(formData),
     }));

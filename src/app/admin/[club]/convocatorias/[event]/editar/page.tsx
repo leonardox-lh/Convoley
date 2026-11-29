@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { limaDateAndTime, todayInLima } from "@/lib/lima-time";
 import { centsToSolesText } from "@/lib/money";
 import { getOrganizerEvent, listClubVenues, type CancellationOutcome } from "@/modules/events";
+import { listPlans } from "@/modules/plans";
 import { requireOrganizer } from "../../../require-organizer";
 import { CancelEventForm } from "./cancel-event-form";
 import { EditEventForm } from "./edit-event-form";
@@ -85,6 +86,7 @@ async function EditEventContent({ params }: { params: Props["params"] }) {
           minDate={todayInLima()}
           confirmedCount={event.confirmedCount}
           savedVenues={savedVenues}
+          hasPlans={(await listPlans(event.clubId, { onlyActive: true })).length > 0}
           defaults={{
             communityId: event.communityId,
             title: event.title,
@@ -97,7 +99,9 @@ async function EditEventContent({ params }: { params: Props["params"] }) {
             capacity: String(event.capacity),
             category: event.category,
             showRoster: event.showRoster ?? false,
+            planCreditCost: String(event.planCreditCost ?? 1),
             rules: event.rules ?? "",
+            teamStructure: event.teamStructure ?? null,
           }}
         />
       )}

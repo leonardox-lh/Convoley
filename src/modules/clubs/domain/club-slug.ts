@@ -2,13 +2,13 @@ import { InvalidClubSlugError, ReservedClubSlugError } from "./errors";
 
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 40;
-const SLUG_FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SLUG_FORMAT = /^[a-z0-9]+$/;
 
 /**
  * Clubs live at the root (convoley.pe/<slug>), so a slug can't take the name of one of our own
  * routes, current or planned.
  */
-const RESERVED_SLUGS = new Set([
+const RESERVED_ROUTES = [
   "admin",
   "api",
   "app",
@@ -37,9 +37,16 @@ const RESERVED_SLUGS = new Set([
   "tienda",
   "vouchers",
   "www",
-]);
+];
+// Compared without hyphens, as slugs are: "mis-inscripciones" also blocks "misinscripciones",
+// and a request to /mis-inscripciones is recognized as our route.
+const RESERVED_SLUGS = new Set(RESERVED_ROUTES.map((route) => route.replaceAll("-", "")));
 
-/** URL identifier of a club, e.g. "voley-miraflores" in convoley.pe/voley-miraflores. */
+/**
+ * URL identifier of a club, made from its name: "Vóley Miraflores" lives at
+ * convoley.pe/voleymiraflores. Spaces, hyphens and symbols are dropped, so two names that only
+ * differ in them are the same club name.
+ */
 export class ClubSlug {
   private constructor(readonly value: string) {}
 
@@ -48,8 +55,7 @@ export class ClubSlug {
       .normalize("NFD")
       .replace(/\p{Diacritic}/gu, "")
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+      .replace(/[^a-z0-9]/g, "");
 
     if (slug.length < MIN_LENGTH || slug.length > MAX_LENGTH || !SLUG_FORMAT.test(slug)) {
       throw new InvalidClubSlugError(raw);

@@ -15,6 +15,8 @@ import {
   EventNotOpenError,
   InvalidPhoneNumberError,
   markPaidManually,
+  PositionFullError,
+  PositionRequiredError,
   RegistrationNotFoundError,
   RegistrationNotPaidError,
   removeRegistration,
@@ -26,6 +28,7 @@ import {
   nameField,
   optionalNameField,
   PHONE_FORMAT_MESSAGE,
+  positionField,
 } from "../../../../player-schema";
 import { NOT_ALLOWED_MESSAGE } from "../event-form-schema";
 import { requireOrganizerToEdit } from "../../require-organizer";
@@ -43,6 +46,7 @@ const addPlayerSchema = targetSchema.extend({
   lastName: optionalNameField,
   phone: z.string().trim().default(""),
   gender: genderField,
+  position: positionField,
   markPaid: z.literal("on").optional(),
 });
 
@@ -56,6 +60,8 @@ const ERROR_MESSAGES: [new (...args: never[]) => Error, string][] = [
     "Ya hay alguien inscrito con ese nombre. Agrega su apellido o un apodo para diferenciarlo.",
   ],
   [EventFullError, "Ya no quedan cupos."],
+  [PositionRequiredError, "Elige una de las posiciones libres."],
+  [PositionFullError, "Esa posición ya está completa. Elige otra de las libres."],
   [EventNotOpenError, "Esta convocatoria ya no acepta cambios en la lista."],
   [RegistrationNotFoundError, "No encontramos esa inscripción. Recarga la lista."],
   [NothingToReviewError, "Esa captura ya fue revisada. Recarga la lista."],

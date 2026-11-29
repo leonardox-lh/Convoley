@@ -7,6 +7,7 @@ import type {
 import { DuplicateRegistrationError } from "../domain/errors";
 import {
   countConfirmedRegistrations,
+  countConfirmedByPosition,
   promoteWaitlisted,
   waitlistPosition,
 } from "./prisma-registration-reader";
@@ -74,7 +75,10 @@ export const prismaRegistrationRepository: RegistrationRepository = {
     });
   },
 
-  promoteWaitlisted: (eventId, seats, tx) => promoteWaitlisted(eventId, seats, toPrismaTx(tx)),
+  countConfirmedByPosition: (eventId, tx) => countConfirmedByPosition(eventId, toPrismaTx(tx)),
+
+  promoteWaitlisted: (eventId, seats, tx, slots) =>
+    promoteWaitlisted(eventId, seats, toPrismaTx(tx), slots),
 
   waitlistPosition: (id, tx) => waitlistPosition(id, toPrismaTx(tx)),
 

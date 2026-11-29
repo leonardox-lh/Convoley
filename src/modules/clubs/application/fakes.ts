@@ -24,12 +24,15 @@ export const profileProps = (overrides: Partial<ClubProfileProps> = {}): ClubPro
 export function fakeClubRepository(existing: ClubProfile[] = []) {
   const clubs = new Map(existing.map((club) => [club.slug, { ...club }]));
   const admins = new Map<string, string>();
+  /** Old slug -> current slug. */
+  const redirects = new Map<string, string>();
   const repository: ClubRepository = {
     async createWithAdmin({ slug, profile, logoKey, adminUserId }) {
       if ([...admins.values()].includes(adminUserId)) throw new ClubAlreadyOwnedError(adminUserId);
       if (clubs.has(slug)) throw new ClubSlugTakenError(slug);
       clubs.set(slug, { slug, logoKey, ...profile });
       admins.set(slug, adminUserId);
+      redirects.delete(slug);
     },
     async ownsClub(userId) {
       return [...admins.values()].includes(userId);
@@ -39,10 +42,25 @@ export function fakeClubRepository(existing: ClubProfile[] = []) {
     },
     async updateProfile(slug, changes) {
       const club = clubs.get(slug);
-      if (club) clubs.set(slug, { ...club, ...changes });
+      if (!club) return;
+      const newSlug = changes.slug ?? slug;
+      if (newSlug !== slug) {
+        if (clubs.has(newSlug)) throw new ClubSlugTakenError(newSlug);
+        clubs.delete(slug);
+        const admin = admins.get(slug);
+        admins.delete(slug);
+        if (admin) admins.set(newSlug, admin);
+        for (const [old, current] of redirects) if (current === slug) redirects.set(old, newSlug);
+        redirects.set(slug, newSlug);
+        redirects.delete(newSlug);
+      }
+      clubs.set(newSlug, { ...club, ...changes, slug: newSlug });
+    },
+    async findRenamedSlug(oldSlug) {
+      return redirects.get(oldSlug) ?? null;
     },
   };
-  return { repository, clubs, admins };
+  return { repository, clubs, admins, redirects };
 }
 
 export function fakeLogoStorage() {

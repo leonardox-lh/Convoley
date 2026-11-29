@@ -1,5 +1,6 @@
 import { holdsSeat, type EventSeatInfo, type RegistrationStatus } from "../domain/registration";
 import { NoBalanceError, NoCreditError } from "../domain/errors";
+import { pickPromotions, type PositionCounts } from "../domain/positions";
 import type {
   ChargeReport,
   Credits,
@@ -33,7 +34,9 @@ export function seatInfo(overrides: Partial<EventSeatInfo> = {}): EventSeatInfo 
     status: "published",
     capacity: 18,
     priceCents: 1500,
+    planCreditCost: 1,
     startsAt: new Date("2026-12-05T00:00:00Z"),
+    positionSlots: null,
     ...overrides,
   };
 }
@@ -58,6 +61,15 @@ export interface StoredRegistration extends PlayerDetails {
   eventId: string;
   status: RegistrationStatus;
   reservedUntil?: Date | null;
+}
+
+function countByPosition(rows: StoredRegistration[], eventId: string): PositionCounts {
+  const counts: PositionCounts = {};
+  for (const row of rows) {
+    if (row.eventId !== eventId || !holdsSeat(row.status) || !row.position) continue;
+    counts[row.position] = (counts[row.position] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export function fakeRegistrationRepository(initial: StoredRegistration[] = []) {
@@ -86,10 +98,19 @@ export function fakeRegistrationRepository(initial: StoredRegistration[] = []) {
       const [row] = rows.splice(index, 1);
       rows.push(Object.assign(row!, player, { status, reservedUntil: null }));
     },
-    promoteWaitlisted: async (eventId, seats) => {
+    countConfirmedByPosition: async (eventId) => countByPosition(rows, eventId),
+    promoteWaitlisted: async (eventId, seats, _tx, slots = null) => {
       const waiting = rows.filter((row) => row.eventId === eventId && row.status === "waitlisted");
-      waiting.slice(0, seats).forEach((row) => (row.status = "pending_payment"));
-      return Math.min(seats, waiting.length);
+      const ids = pickPromotions({
+        waiting: waiting.map((row) => ({ id: row.id, position: row.position ?? null })),
+        seats,
+        slots,
+        taken: countByPosition(rows, eventId),
+      });
+      waiting
+        .filter((row) => ids.includes(row.id))
+        .forEach((row) => (row.status = "pending_payment"));
+      return ids.length;
     },
     waitlistPosition: async (id) => {
       const row = rows.find((candidate) => candidate.id === id);
@@ -134,6 +155,7 @@ export function fakeCredits(options: { available?: boolean; balanceCents?: numbe
   const used: string[] = [];
   const returned: string[] = [];
   const earned: number[] = [];
+  const creditCosts: number[] = [];
   let balanceCents = options.balanceCents ?? 0;
   const credits: Credits = {
     paidWithoutMoney: async (registrationId) => used.includes(registrationId),
@@ -145,15 +167,16 @@ export function fakeCredits(options: { available?: boolean; balanceCents?: numbe
       balanceCents -= amountCents;
       used.push(registrationId);
     },
-    consume: async ({ registrationId }) => {
+    consume: async ({ registrationId, event }) => {
       if (!(options.available ?? true)) throw new NoCreditError();
       used.push(registrationId);
+      creditCosts.push(event.planCreditCost);
     },
     giveBack: async (registrationIds) => {
       returned.push(...registrationIds);
     },
   };
-  return { credits, used, returned, earned, balance: () => balanceCents };
+  return { credits, used, returned, earned, creditCosts, balance: () => balanceCents };
 }
 
 export function fakeRegistrationListReader(items: RegistrationListItem[]): RegistrationListReader {
