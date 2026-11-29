@@ -70,7 +70,7 @@ export async function updatePaymentSettingsAction(
     if (known) return { status: "error", message: known[1] };
     throw error;
   }
-  redirect(`/admin/${clubSlug}/pagos?guardado=1`);
+  redirect(`/admin/${clubSlug}/pagos?guardado=${Date.now()}`);
 }
 
 function renameFile(formData: FormData, from: string, to: string) {
@@ -113,7 +113,7 @@ export async function updateServiceFeeAction(
     }
     throw error;
   }
-  redirect(`/admin/${clubSlug}/pagos?guardado=1`);
+  redirect(`/admin/${clubSlug}/pagos?guardado=${Date.now()}`);
 }
 
 const disconnectSchema = z.object({ clubSlug: z.string().min(1) });
@@ -158,5 +158,5 @@ export async function updateCancellationPolicyAction(
     }
     throw error;
   }
-  redirect(`/admin/${parsed.data.clubSlug}/pagos?guardado=1`);
+  redirect(`/admin/${parsed.data.clubSlug}/pagos?guardado=${Date.now()}`);
 }

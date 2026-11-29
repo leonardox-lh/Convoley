@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -100,7 +101,9 @@ export function RegistrationActions(props: {
         </Button>
       </div>
       {error?.status === "error" && <FormMessage tone="error">{error.message}</FormMessage>}
-      {revertState.status === "done" && <FormMessage tone="ok">{revertState.message}</FormMessage>}
+      {revertState.status === "done" && (
+        <Toast key={revertState.savedAt}>{revertState.message}</Toast>
+      )}
     </div>
   );
 }

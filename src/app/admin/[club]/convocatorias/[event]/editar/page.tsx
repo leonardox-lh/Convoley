@@ -1,5 +1,6 @@
 import { VolleyballLoader } from "@/components/volleyball";
-import { PanelIntro } from "../../../panel-hero";
+import { Link2, Users } from "lucide-react";
+import { BLUE_OUTLINE_BUTTON } from "../../../(panel)/panel-buttons";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -41,26 +42,18 @@ async function EditEventContent({ params }: { params: Props["params"] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PanelIntro
-        footer={
-          <div className="flex gap-4">
-            <Link
-              href={`/admin/${clubSlug}/convocatorias/${event.id}`}
-              className="font-semibold text-white underline-offset-4 hover:underline"
-            >
-              Ver inscritos
-            </Link>
-            {event.status !== "draft" && (
-              <Link
-                href={event.sharePath}
-                className="font-semibold text-white underline-offset-4 hover:underline"
-              >
-                Ver link público
-              </Link>
-            )}
-          </div>
-        }
-      />
+      <div className={event.status === "draft" ? "grid" : "grid grid-cols-2 gap-2"}>
+        <Link href={`/admin/${clubSlug}/convocatorias/${event.id}`} className={BLUE_OUTLINE_BUTTON}>
+          <Users aria-hidden />
+          Ver inscritos
+        </Link>
+        {event.status !== "draft" && (
+          <Link href={event.sharePath} className={BLUE_OUTLINE_BUTTON}>
+            <Link2 aria-hidden />
+            Ver link público
+          </Link>
+        )}
+      </div>
 
       {event.status === "cancelled" && (
         <p

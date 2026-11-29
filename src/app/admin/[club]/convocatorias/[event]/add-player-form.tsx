@@ -2,10 +2,12 @@
 
 import { ChevronDown, UserPlus } from "lucide-react";
 import { useActionState } from "react";
-import { FormMessage, submitKeepingValues, TextField } from "@/components/form";
+import { FormMessage, OptionalSelect, submitKeepingValues, TextField } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import type { PositionAvailability } from "@/modules/registrations";
 import { GenderSelect } from "../../../../gender-select";
+import { LEVEL_LABELS } from "../../../../player-labels";
 import { PositionSelect } from "../../../../position-select";
 import { ToggleField } from "../event-fields";
 import { addPlayerAction, type RegistrationActionState } from "./actions";
@@ -14,7 +16,7 @@ export function AddPlayerForm(props: {
   clubSlug: string;
   eventId: string;
   isMixed: boolean;
-  /** Asked only when the event has a line-up: the player takes a free spot of it. */
+  /** The event's line-up (required free spot), or null for an optional position. */
   positions: PositionAvailability[] | null;
 }) {
   const [state, formAction, pending] = useActionState<RegistrationActionState, FormData>(
@@ -56,7 +58,11 @@ export function AddPlayerForm(props: {
           autoComplete="off"
           placeholder="987654321"
         />
-        {props.positions && <PositionSelect positions={props.positions} takesSeat />}
+        {/* Required with the event's line-up; without it both are optional, side by side. */}
+        <div className={props.positions ? "flex flex-col gap-3" : "grid grid-cols-2 gap-3"}>
+          <PositionSelect positions={props.positions} takesSeat />
+          <OptionalSelect label="Nivel" name="level" options={LEVEL_LABELS} />
+        </div>
         {props.isMixed && <GenderSelect />}
         <ToggleField
           name="markPaid"
@@ -64,7 +70,7 @@ export function AddPlayerForm(props: {
           text="Ya te pagó en efectivo o por transferencia."
         />
         {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-        {state.status === "done" && <FormMessage tone="ok">{state.message}</FormMessage>}
+        {state.status === "done" && <Toast key={state.savedAt}>{state.message}</Toast>}
         <Button type="submit" size="lg" className="h-11" disabled={pending}>
           Agregar
         </Button>

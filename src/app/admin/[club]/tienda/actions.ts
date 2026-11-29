@@ -130,8 +130,8 @@ export async function saveProductAction(
     return errorState(error);
   }
   revalidatePath(`/admin/${clubSlug}/tienda`);
-  // A new product goes straight to its page, where more photos can be added.
-  if (!productId) redirect(`/admin/${clubSlug}/tienda/${id}`);
+  // A new product goes back to the store, where it now shows in the list.
+  if (!productId) redirect(`/admin/${clubSlug}/tienda`);
   return { status: "idle" };
 }
 
@@ -174,14 +174,19 @@ export async function addPhotoAction(
   _previous: ProductActionState,
   formData: FormData,
 ): Promise<ProductActionState> {
-  const file = formData.get("photo");
-  if (!(file instanceof File) || file.size === 0) {
-    return { status: "error", message: "Elige una foto." };
-  }
-  if (file.size > MAX_LOGO_BYTES)
+  const files = formData
+    .getAll("photo")
+    .filter((value): value is File => value instanceof File && value.size > 0);
+  if (files.length === 0) return { status: "error", message: "Elige una foto." };
+  if (files.some((file) => file.size > MAX_LOGO_BYTES))
     return { status: "error", message: "Cada foto puede pesar hasta 2 MB." };
-  const image = { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type };
-  return runOnProduct(formData, (input) => addProductPhoto({ ...input, image }));
+  return runOnProduct(formData, async (input) => {
+    // One by one: the store checks the photo limit on each add.
+    for (const file of files) {
+      const image = { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type };
+      await addProductPhoto({ ...input, image });
+    }
+  });
 }
 
 export async function removePhotoAction(

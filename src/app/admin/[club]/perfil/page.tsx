@@ -3,7 +3,7 @@ import { PanelIntro } from "../panel-hero";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CopyButton } from "@/components/copy-button";
-import { FormMessage } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { appUrl } from "@/lib/app-url";
 import { clubLogoPath, getClubProfile, MAX_LOGO_BYTES } from "@/modules/clubs";
 import { ClubProfileForm } from "@/app/club/club-profile-form";
@@ -33,8 +33,8 @@ async function ClubProfileContent({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro />
-      {query.creado && <FormMessage tone="ok">¡Tu club está listo!</FormMessage>}
-      {query.guardado && <FormMessage tone="ok">Cambios guardados.</FormMessage>}
+      {query.creado && <Toast>¡Tu club está listo!</Toast>}
+      {typeof query.guardado === "string" && <Toast key={query.guardado}>Cambios guardados.</Toast>}
       <div className="flex flex-col gap-0.5">
         <p className="text-sm font-medium">Link de tu club</p>
         <div className="flex items-center gap-1">

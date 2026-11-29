@@ -1,8 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
-import { useActionState, useRef, useState } from "react";
-import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useActionState } from "react";
 import {
   Field,
   fieldClass,
@@ -11,17 +9,12 @@ import {
   submitKeepingValues,
   TextField,
 } from "@/components/form";
-import { FileField } from "@/components/file-field";
+import { PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
-import {
-  addPhotoAction,
-  removePhotoAction,
-  saveProductAction,
-  toggleProductAction,
-  type ProductActionState,
-} from "./actions";
+import { saveProductAction, toggleProductAction, type ProductActionState } from "./actions";
 
 const IDLE: ProductActionState = { status: "idle" };
+const PHOTO_HINT = "Hasta 2 MB cada una, en JPG, PNG o WebP. La primera es la portada.";
 
 export interface ProductFormValues {
   productId?: string;
@@ -31,13 +24,30 @@ export interface ProductFormValues {
   stock: string;
 }
 
-export function ProductForm(props: { clubSlug: string; values?: ProductFormValues }) {
+/** Without `values` it creates a product, with up to `maxPhotos` photos picked up front. */
+export function ProductForm(props: {
+  clubSlug: string;
+  values?: ProductFormValues;
+  maxPhotos?: number;
+}) {
   const [state, action, pending] = useActionState(saveProductAction, IDLE);
   const values = props.values;
   return (
     <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-4">
       <input type="hidden" name="clubSlug" value={props.clubSlug} />
       {values?.productId && <input type="hidden" name="productId" value={values.productId} />}
+      {props.maxPhotos && (
+        <>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">Fotos</h2>
+            <PhotoPicker name="photos" max={props.maxPhotos} />
+            <p className="px-1 text-xs text-muted-foreground">
+              Hasta {props.maxPhotos} fotos. {PHOTO_HINT}
+            </p>
+          </section>
+          <h2 className="text-lg font-semibold">Datos</h2>
+        </>
+      )}
       <TextField
         label="Nombre"
         name="name"
@@ -78,15 +88,6 @@ export function ProductForm(props: { clubSlug: string; values?: ProductFormValue
           className={floatingFieldClass}
         />
       </Field>
-      {!values?.productId && (
-        <FileField
-          label="Fotos (opcional)"
-          name="photos"
-          multiple
-          accept="image/jpeg,image/png,image/webp"
-          hint="Hasta 5 fotos de 2 MB cada una. JPG, PNG o WebP."
-        />
-      )}
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
         {values?.productId ? "Guardar cambios" : "Crear producto"}
@@ -110,67 +111,6 @@ export function ToggleProductForm(props: {
         {props.isActive ? "Ocultar de la tienda" : "Publicar en la tienda"}
       </Button>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-    </form>
-  );
-}
-
-export function AddPhotoForm(props: { clubSlug: string; productId: string }) {
-  const [state, action, pending] = useActionState(addPhotoAction, IDLE);
-  return (
-    <form action={action} className="flex flex-col gap-2">
-      <input type="hidden" name="clubSlug" value={props.clubSlug} />
-      <input type="hidden" name="productId" value={props.productId} />
-      <FileField
-        label="Agregar foto (hasta 2 MB)"
-        name="photo"
-        accept="image/jpeg,image/png,image/webp"
-        required
-      />
-      {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      <Button type="submit" variant="outline" className="h-11" disabled={pending}>
-        {pending ? "Subiendo…" : "Subir foto"}
-      </Button>
-    </form>
-  );
-}
-
-export function RemovePhotoButton(props: {
-  clubSlug: string;
-  productId: string;
-  photoKey: string;
-}) {
-  const [state, action, pending] = useActionState(removePhotoAction, IDLE);
-  const form = useRef<HTMLFormElement>(null);
-  const [confirming, setConfirming] = useState(false);
-  return (
-    <form ref={form} action={action}>
-      <input type="hidden" name="clubSlug" value={props.clubSlug} />
-      <input type="hidden" name="productId" value={props.productId} />
-      <input type="hidden" name="key" value={props.photoKey} />
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        className="size-9 border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive"
-        disabled={pending}
-        aria-label="Quitar esta foto"
-        onClick={() => setConfirming(true)}
-      >
-        <Trash2 aria-hidden />
-      </Button>
-      {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      {confirming && (
-        <ConfirmDialog
-          title="¿Quitar esta foto?"
-          description="La foto dejará de verse en el producto. Esto no se puede deshacer."
-          confirmLabel="Quitar"
-          onConfirm={() => {
-            setConfirming(false);
-            form.current?.requestSubmit();
-          }}
-          onCancel={() => setConfirming(false)}
-        />
-      )}
     </form>
   );
 }

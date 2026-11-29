@@ -69,7 +69,8 @@ export function PanelIntro({
         >
           <span className="flex size-7 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">
             <ArrowLeft
-              className="size-4 transition-transform group-hover:-translate-x-0.5"
+              className="size-[18px] transition-transform group-hover:-translate-x-0.5"
+              strokeWidth={3}
               aria-hidden
             />
           </span>

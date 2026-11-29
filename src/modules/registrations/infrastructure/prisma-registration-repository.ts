@@ -85,7 +85,7 @@ export const prismaRegistrationRepository: RegistrationRepository = {
   findInEvent: (id, eventId, tx) =>
     toPrismaTx(tx).registration.findFirst({
       where: { id, eventId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, position: true },
     }),
 
   findById: (id, tx) =>

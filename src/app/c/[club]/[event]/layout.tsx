@@ -6,6 +6,7 @@ import { PageHeadingLoading } from "@/components/page-heading";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { appUrl } from "@/lib/app-url";
 import { loadEventPreview } from "./event-preview";
+import { STACKED_ACTION_CLASS } from "../../../event-hero";
 import { PublicEventHero, PublicEventSteps } from "./public-event-hero";
 
 type Props = LayoutProps<"/c/[club]/[event]">;
@@ -41,7 +42,7 @@ async function EventHeader({ params }: Pick<Props, "params">) {
             text={`${origin}/c/${club}/${event.id}`}
             label="Link convocatoria"
             showLabel
-            className="border-white/30 bg-white/15 text-white hover:bg-white/25 hover:text-white"
+            className={STACKED_ACTION_CLASS}
           />
         }
       />

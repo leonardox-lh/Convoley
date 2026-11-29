@@ -8,11 +8,13 @@ import {
   type LucideIcon,
   Package,
   Pencil,
+  ReceiptText,
   Repeat,
   ScanLine,
   ShoppingBag,
   Store,
   Swords,
+  Ticket,
   UserCog,
   Users,
   Wallet,
@@ -37,7 +39,11 @@ const SECTIONS: [RegExp, LucideIcon, string][] = [
   [/^\/convocatorias\/[^/]+\/equipos$/, Users, "Equipos"],
   [/^\/convocatorias\/[^/]+\/partidos$/, Swords, "Partidos"],
   [/^\/convocatorias\/[^/]+\/asistencia\/[^/]+$/, ScanLine, "Asistencia"],
+  [/^\/tienda\/nuevo$/, ShoppingBag, "Agregar producto"],
   [/^\/tienda\/[^/]+$/, ShoppingBag, "Editar producto"],
+  [/^\/planes\/nuevo$/, Ticket, "Agregar plan"],
+  [/^\/planes\/compras$/, ReceiptText, "Planes comprados"],
+  [/^\/planes\/[^/]+$/, Ticket, "Editar plan"],
 ];
 
 /** The path after /admin/<club>. */

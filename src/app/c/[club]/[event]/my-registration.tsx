@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { Banknote, CheckCircle2, Ticket } from "lucide-react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -55,23 +55,26 @@ export function MyRegistration(props: {
       )}
       {note && <p className="text-sm text-muted-foreground">{note}</p>}
       {pendingPayment && <PaymentInstructions info={props.paymentInfo} />}
-      {props.editableDetails && (
-        <EditDetailsButton
-          registrationId={registration.id}
-          details={props.editableDetails}
-          isMixed={props.isMixed}
-        />
-      )}
-      {/* One button: paying and cancelling both happen on the sign-up page. */}
-      <Link
-        href={path}
-        className={cn(
-          buttonVariants({ variant: "outline", size: "lg" }),
-          "h-11 border-primary text-primary hover:bg-primary/10 hover:text-primary",
+      <div className={cn("grid gap-2", props.editableDetails && "grid-cols-2")}>
+        {props.editableDetails && (
+          <EditDetailsButton
+            registrationId={registration.id}
+            details={props.editableDetails}
+            isMixed={props.isMixed}
+          />
         )}
-      >
-        {pendingPayment ? "Pagar o cancelar" : "Ver mi inscripción o cancelar"}
-      </Link>
+        {/* Paying and cancelling both happen on the sign-up page. */}
+        <Link
+          href={path}
+          className={cn(
+            buttonVariants({ variant: "outline", size: "lg" }),
+            "h-11 gap-1.5 border-primary text-primary hover:bg-primary/10 hover:text-primary",
+          )}
+        >
+          {pendingPayment ? <Banknote aria-hidden /> : <Ticket aria-hidden />}
+          {pendingPayment ? "Pagar" : "Ver inscripción"}
+        </Link>
+      </div>
     </section>
   );
 }

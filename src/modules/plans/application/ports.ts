@@ -18,12 +18,24 @@ export interface StoredPlan extends PlanInput {
   id: string;
   clubId: string;
   isActive: boolean;
+  imageKey: string | null;
 }
 
 export interface PlanRepository {
-  create(clubId: string, plan: PlanInput): Promise<{ id: string }>;
+  create(clubId: string, plan: PlanInput, imageKey: string | null): Promise<{ id: string }>;
   find(planId: string): Promise<StoredPlan | null>;
   setActive(planId: string, isActive: boolean): Promise<void>;
+  setImageKey(planId: string, imageKey: string | null): Promise<void>;
+}
+
+export interface PlanImage {
+  bytes: Uint8Array;
+  contentType: string;
+}
+
+/** Stores a plan's photo with the club's public images (owned by `clubs`); returns its key. */
+export interface PlanImages {
+  save(clubSlug: string, image: PlanImage): Promise<string>;
 }
 
 /** The club's communities (owned by `clubs`). */

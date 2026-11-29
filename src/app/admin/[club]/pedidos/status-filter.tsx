@@ -21,7 +21,9 @@ export function StatusFilter(props: {
       defaultValue={props.value ?? ALL}
       options={[{ value: ALL, label: "Todos" }, ...props.options]}
       onChange={(estado) =>
-        router.push(estado === ALL ? props.basePath : `${props.basePath}?estado=${estado}`)
+        router.push(estado === ALL ? props.basePath : `${props.basePath}?estado=${estado}`, {
+          scroll: false,
+        })
       }
     />
   );

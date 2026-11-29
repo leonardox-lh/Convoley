@@ -8,7 +8,7 @@ import { NOT_ALLOWED_MESSAGE } from "../convocatorias/event-form-schema";
 import { requireOrganizerToEdit } from "../require-organizer";
 
 export type CourtCostState =
-  { status: "idle" } | { status: "saved" } | { status: "error"; message: string };
+  { status: "idle" } | { status: "saved"; savedAt: number } | { status: "error"; message: string };
 
 const INVALID_COST_MESSAGE = "Escribe el costo en soles, por ejemplo 120 o 120.50.";
 
@@ -53,5 +53,5 @@ export async function setCourtCostAction(
     throw error;
   }
   revalidatePath(`/admin/${clubSlug}/finanzas`);
-  return { status: "saved" };
+  return { status: "saved", savedAt: Date.now() };
 }

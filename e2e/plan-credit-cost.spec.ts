@@ -3,7 +3,7 @@ import { config } from "dotenv";
 import { Client } from "pg";
 
 import { SEED_ORGANIZER, signInToNewEvent } from "./helpers/login";
-import { fillEventSchedule } from "./helpers/event-form";
+import { fillEventSchedule, createdEventShareUrl } from "./helpers/event-form";
 
 const MOBILE_WIDTH = 375;
 const CLUB_SLUG = "voleymiraflores";
@@ -69,7 +69,7 @@ test("una convocatoria larga descuenta más fechas del plan, y si no alcanzan se
   await expect(cost).toHaveValue("1");
   await cost.fill("3");
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
-  const shareUrl = await page.getByLabel("Link para compartir").inputValue();
+  const shareUrl = await createdEventShareUrl(page);
   const eventId = new URL(shareUrl).pathname.split("/").pop()!;
 
   await page.goto(shareUrl);

@@ -138,11 +138,11 @@ export function RegistrationForm({
         {profile?.firstName ? (
           <>
             <p className="text-sm">
-              Te inscribes como{" "}
+              Nombre:{" "}
               <span className="font-medium">
                 {`${profile.firstName} ${profile.lastName}`.trim()}
               </span>
-              {profile.phone && ` · ${profile.phone.replace(/^\+51/, "")}`}
+              {profile.phone && ` - ${profile.phone.replace(/^\+51/, "")}`}
             </p>
             <input type="hidden" name="firstName" value={profile.firstName} />
             <input type="hidden" name="lastName" value={profile.lastName} />

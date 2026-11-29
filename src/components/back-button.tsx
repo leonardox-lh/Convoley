@@ -30,7 +30,7 @@ export function BackButton({ className }: { className?: string }) {
         className,
       )}
     >
-      <ArrowLeft className="size-5" aria-hidden />
+      <ArrowLeft className="size-6" strokeWidth={3} aria-hidden />
     </button>
   );
 }

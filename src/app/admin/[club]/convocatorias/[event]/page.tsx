@@ -1,11 +1,11 @@
 import { VolleyballLoader } from "@/components/volleyball";
-import Link from "next/link";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { CopyButton } from "@/components/copy-button";
 import { GenderIcon } from "@/components/gender-icon";
 import { appUrl } from "@/lib/app-url";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Toast } from "@/components/toast";
 import { z } from "zod";
 import { cn } from "@/lib/utils";
 import { can, clubLogoPath, getClubProfile } from "@/modules/clubs";
@@ -21,12 +21,14 @@ import { LEVEL_LABELS, POSITION_LABELS } from "../../../../player-labels";
 import { PlayerDetailsTrigger } from "../../../../player-details";
 import { REGISTRATION_STATUS_BADGE_CLASSES } from "../../../../registration-status";
 import { requireOrganizer } from "../../require-organizer";
-import { EventHero } from "../../../../event-hero";
+import { EventHero, STACKED_ACTION_CLASS } from "../../../../event-hero";
 import { AddPlayerForm } from "./add-player-form";
 import { loadPositionAvailability } from "../../../../position-availability";
 import { PositionSummary } from "../../../../position-summary";
 import { CheckInButton } from "./check-in-button";
+import { EditPlayerForm } from "./edit-player-form";
 import { RegistrationActions } from "./registration-actions";
+import { RegistrationFilters } from "./registration-filters";
 import { ShareImageSection } from "./share-image-section";
 import { VoucherReview } from "./voucher-review";
 
@@ -62,7 +64,8 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
   const event = await getOrganizerEvent({ clubSlug, eventId });
   if (!event) notFound();
 
-  const status = statusFilterSchema.parse((await searchParams).estado);
+  const query = await searchParams;
+  const status = statusFilterSchema.parse(query.estado);
   const [active, cancelled] = await Promise.all([
     listEventRegistrations({ eventId: event.id }),
     listEventRegistrations({ eventId: event.id, status: "cancelled" }),
@@ -112,6 +115,8 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
   return (
     <div className="flex flex-col gap-6">
       <AutoRefresh />
+      {query.creada === "publicada" && <Toast>¡Convocatoria publicada!</Toast>}
+      {query.creada === "borrador" && <Toast>Borrador guardado.</Toast>}
       <EventHero
         event={{
           ...event,
@@ -127,6 +132,7 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
             text={`${origin}/c/${clubSlug}/${event.id}`}
             label="Link convocatoria"
             showLabel
+            className={STACKED_ACTION_CLASS}
           />
         }
         showSeatsBar
@@ -181,136 +187,128 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Inscritos ({active.length})</h2>
-        <nav
-          aria-label="Filtrar por estado de pago"
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]"
+        <RegistrationFilters
+          tabs={[
+            { href: basePath, active: !status, label: `Todos (${active.length})` },
+            ...(Object.keys(STATUS_LABELS) as RegistrationStatus[]).map((value) => ({
+              href: `${basePath}?estado=${value}`,
+              active: status === value,
+              label: `${STATUS_LABELS[value]} (${countOf(value)})`,
+            })),
+          ]}
         >
-          <FilterLink href={basePath} active={!status} label={`Todos (${active.length})`} />
-          {(Object.keys(STATUS_LABELS) as RegistrationStatus[]).map((value) => (
-            <FilterLink
-              key={value}
-              href={`${basePath}?estado=${value}`}
-              active={status === value}
-              label={`${STATUS_LABELS[value]} (${countOf(value)})`}
-            />
-          ))}
-        </nav>
-
-        {registrations.length === 0 ? (
-          <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            {status ? "No hay inscritos con este estado." : "Todavía no hay inscritos."}
-          </p>
-        ) : (
-          <ol aria-label="Inscritos" className="flex flex-col gap-2">
-            {registrations.map((registration, index) => (
-              <li
-                key={registration.id}
-                className="flex flex-col gap-2 rounded-2xl border bg-card px-3 py-2 shadow-xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
-                    {registration.status === "waitlisted"
-                      ? `E${index - waitlistStart + 1}`
-                      : index + 1}
-                  </span>
-                  <PlayerDetailsTrigger
-                    player={{
-                      name: `${registration.firstName} ${registration.lastName}`.trim(),
-                      gender: registration.gender,
-                      position: registration.position,
-                      level: registration.level,
-                      phone: registration.phone,
-                    }}
-                    className="min-w-0 flex-1"
-                  >
-                    <p className="flex items-center gap-1.5 font-medium">
-                      <span className="truncate">
-                        {registration.firstName} {registration.lastName}
-                      </span>
-                      <GenderIcon gender={registration.gender} />
-                    </p>
-                    {(registration.position || registration.level) && (
-                      <p className="text-xs text-muted-foreground">
-                        {[
-                          registration.position && POSITION_LABELS[registration.position],
-                          registration.level && LEVEL_LABELS[registration.level],
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                      </p>
-                    )}
-                  </PlayerDetailsTrigger>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-medium",
-                        REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
-                      )}
-                    >
-                      {STATUS_LABELS[registration.status]}
+          {registrations.length === 0 ? (
+            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+              {status ? "No hay inscritos con este estado." : "Todavía no hay inscritos."}
+            </p>
+          ) : (
+            <ol aria-label="Inscritos" className="flex flex-col gap-2">
+              {registrations.map((registration, index) => (
+                <li
+                  key={registration.id}
+                  className="flex flex-col gap-2 rounded-2xl border bg-card px-3 py-2 shadow-xs"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                      {registration.status === "waitlisted"
+                        ? `E${index - waitlistStart + 1}`
+                        : index + 1}
                     </span>
-                    {registration.checkedInAt && (
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                        Asistió
+                    <PlayerDetailsTrigger
+                      player={{
+                        name: `${registration.firstName} ${registration.lastName}`.trim(),
+                        gender: registration.gender,
+                        position: registration.position,
+                        level: registration.level,
+                        phone: registration.phone,
+                      }}
+                      editor={
+                        listEditable && registration.status !== "cancelled" ? (
+                          <EditPlayerForm
+                            clubSlug={clubSlug}
+                            eventId={event.id}
+                            registrationId={registration.id}
+                            position={registration.position}
+                            level={registration.level}
+                            positions={positions}
+                            takesSeat={registration.status !== "waitlisted"}
+                          />
+                        ) : undefined
+                      }
+                      className="min-w-0 flex-1"
+                    >
+                      <p className="flex items-center gap-1.5 font-medium">
+                        <span className="truncate">
+                          {registration.firstName} {registration.lastName}
+                        </span>
+                        <GenderIcon gender={registration.gender} />
+                      </p>
+                      {(registration.position || registration.level) && (
+                        <p className="text-xs text-muted-foreground">
+                          {[
+                            registration.position && POSITION_LABELS[registration.position],
+                            registration.level && LEVEL_LABELS[registration.level],
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      )}
+                    </PlayerDetailsTrigger>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-xs font-medium",
+                          REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
+                        )}
+                      >
+                        {STATUS_LABELS[registration.status]}
                       </span>
-                    )}
+                      {registration.checkedInAt && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          Asistió
+                        </span>
+                      )}
+                    </div>
                   </div>
-                </div>
-                {listEditable && voucherViews.has(registration.id) && (
-                  <VoucherReview
-                    clubSlug={clubSlug}
-                    eventId={event.id}
-                    registrationId={registration.id}
-                    playerName={registration.firstName}
-                    reasonMaxLength={REJECTION_REASON_MAX_LENGTH}
-                    {...voucherViews.get(registration.id)!}
-                  />
-                )}
-                {listEditable && registration.status !== "cancelled" && (
-                  <div className="flex flex-wrap gap-2 border-t pt-2">
-                    {registration.status !== "waitlisted" && (
-                      <CheckInButton
-                        clubSlug={clubSlug}
-                        eventId={event.id}
-                        registrationId={registration.id}
-                        checkedIn={registration.checkedInAt !== null}
-                      />
-                    )}
-                    <RegistrationActions
+                  {listEditable && voucherViews.has(registration.id) && (
+                    <VoucherReview
                       clubSlug={clubSlug}
                       eventId={event.id}
                       registrationId={registration.id}
                       playerName={registration.firstName}
-                      canMarkPaid={
-                        registration.status === "pending_payment" ||
-                        registration.status === "in_review"
-                      }
-                      canRevertToPending={registration.status === "paid"}
+                      reasonMaxLength={REJECTION_REASON_MAX_LENGTH}
+                      {...voucherViews.get(registration.id)!}
                     />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
-        )}
+                  )}
+                  {listEditable && registration.status !== "cancelled" && (
+                    <div className="flex flex-wrap gap-2 border-t pt-2">
+                      {registration.status !== "waitlisted" && (
+                        <CheckInButton
+                          clubSlug={clubSlug}
+                          eventId={event.id}
+                          registrationId={registration.id}
+                          checkedIn={registration.checkedInAt !== null}
+                        />
+                      )}
+                      <RegistrationActions
+                        clubSlug={clubSlug}
+                        eventId={event.id}
+                        registrationId={registration.id}
+                        playerName={registration.firstName}
+                        canMarkPaid={
+                          registration.status === "pending_payment" ||
+                          registration.status === "in_review"
+                        }
+                        canRevertToPending={registration.status === "paid"}
+                      />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </RegistrationFilters>
       </section>
     </div>
-  );
-}
-
-function FilterLink({ href, active, label }: { href: string; active: boolean; label: string }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-        active
-          ? "bg-primary text-primary-foreground"
-          : "bg-secondary text-secondary-foreground hover:bg-primary/15",
-      )}
-    >
-      {label}
-    </Link>
   );
 }

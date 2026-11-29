@@ -1,6 +1,5 @@
 import { VolleyballLoader } from "@/components/volleyball";
-import { PanelIntro } from "../panel-hero";
-import { MapPin, Package, Phone, ShoppingBag } from "lucide-react";
+import { MapPin, Package, Phone, ShoppingBag, Store } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -14,6 +13,7 @@ import { listVouchersInReview, signVoucherPath } from "@/modules/payments";
 import { REJECTION_REASON_MAX_LENGTH } from "@/modules/registrations";
 import { listOrders, type OrderFilter } from "@/modules/store";
 import { ORDER_STATUS_BADGE_CLASSES, ORDER_STATUS_LABELS } from "../../../order-status";
+import { BLUE_OUTLINE_BUTTON } from "../(panel)/panel-buttons";
 import { requireOrganizer } from "../require-organizer";
 import { OrderActions } from "./order-actions";
 import { StatusFilter } from "./status-filter";
@@ -61,18 +61,10 @@ async function OrdersContent({ params, searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PanelIntro
-        footer={
-          <>
-            <Link
-              href={`/admin/${clubSlug}/tienda`}
-              className="font-semibold text-white underline-offset-4 hover:underline"
-            >
-              Tienda
-            </Link>
-          </>
-        }
-      />
+      <Link href={`/admin/${clubSlug}/tienda`} className={BLUE_OUTLINE_BUTTON}>
+        <Store aria-hidden />
+        Ver tienda
+      </Link>
       <StatusFilter
         basePath={basePath}
         value={estado}

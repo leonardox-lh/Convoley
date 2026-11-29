@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAsOrganizer, signInToNewEvent } from "./helpers/login";
-import { fillEventSchedule } from "./helpers/event-form";
+import { fillEventSchedule, createdEventShareUrl } from "./helpers/event-form";
 
 const MOBILE_WIDTH = 375;
 const CAPACITY = 10;
@@ -38,7 +38,7 @@ test.beforeAll(async ({ browser }) => {
   await page.getByLabel("Precio (S/)").fill("15");
   await page.getByLabel("Cupos").fill(String(CAPACITY));
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
-  eventUrl = await page.getByLabel("Link para compartir").inputValue();
+  eventUrl = await createdEventShareUrl(page);
 
   // Share link is /c/<club>/<eventId>; the organizer page is /admin/<club>/convocatorias/<eventId>.
   const [, club, eventId] = new URL(eventUrl).pathname.match(/^\/c\/([^/]+)\/([^/]+)/)!;

@@ -11,7 +11,9 @@ import {
 import { requireOrganizerToEdit } from "../require-organizer";
 
 export type RecurringEventState =
-  { status: "idle" } | { status: "created" } | { status: "error"; message: string };
+  | { status: "idle" }
+  | { status: "created"; savedAt: number }
+  | { status: "error"; message: string };
 
 const pauseSchema = z.object({
   clubSlug: z.string().min(1),
@@ -41,7 +43,7 @@ export async function createRecurringEventAction(
   const error = await run(parsed.data.clubSlug, async () => {
     await createRecurringEvent(parsed.data);
   });
-  return error ? { status: "error", message: error } : { status: "created" };
+  return error ? { status: "error", message: error } : { status: "created", savedAt: Date.now() };
 }
 
 export async function setPausedAction(

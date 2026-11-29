@@ -1,9 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { solesToCents } from "@/lib/money";
-import { findClubBySlug } from "@/modules/clubs";
+import {
+  findClubBySlug,
+  InvalidLogoTypeError,
+  LogoTooLargeError,
+  MAX_LOGO_BYTES,
+} from "@/modules/clubs";
 import {
   createPlan,
   InvalidPlanError,
@@ -12,12 +18,13 @@ import {
   PLAN_NAME_MAX_LENGTH,
   PlanNotFoundError,
   setPlanActive,
+  setPlanImage,
   type InvalidPlanReason,
 } from "@/modules/plans";
 import { NOT_ALLOWED_MESSAGE } from "../../convocatorias/event-form-schema";
 import { requireOrganizerToEdit } from "../../require-organizer";
 
-export type PlanActionState = { status: "idle" | "created" } | { status: "error"; message: string };
+export type PlanActionState = { status: "idle" } | { status: "error"; message: string };
 
 const TERMS_MESSAGE = `Pon el número de fechas (hasta ${MAX_PLAN_CREDITS}), la vigencia en días (hasta ${MAX_PLAN_VALIDITY_DAYS}) o ambos.`;
 // An empty optional number field means "not set".
@@ -49,6 +56,35 @@ const PLAN_MESSAGES: Record<InvalidPlanReason, string> = {
   communities: "Elige al menos una comunidad donde vale el plan.",
 };
 
+const PHOTO_TOO_LARGE = "La foto puede pesar hasta 2 MB.";
+
+/** Errors any plan action can end in, as the organizer reads them. */
+const ERROR_MESSAGES: [new (...args: never[]) => Error, string][] = [
+  [PlanNotFoundError, "No encontramos ese plan. Recarga la página."],
+  [InvalidLogoTypeError, "Sube una foto JPG, PNG o WebP."],
+  [LogoTooLargeError, PHOTO_TOO_LARGE],
+];
+
+function errorState(error: unknown): PlanActionState {
+  if (error instanceof InvalidPlanError) {
+    return { status: "error", message: PLAN_MESSAGES[error.reason] };
+  }
+  const known = ERROR_MESSAGES.find(([type]) => error instanceof type);
+  if (known) return { status: "error", message: known[1] };
+  throw error;
+}
+
+/** The picked photo, leaving out the empty file browsers send when none was chosen. */
+function chosenPhoto(formData: FormData): File | null {
+  const file = formData.get("photo");
+  return file instanceof File && file.size > 0 ? file : null;
+}
+
+const toImage = async (file: File) => ({
+  bytes: new Uint8Array(await file.arrayBuffer()),
+  contentType: file.type,
+});
+
 /** Plans are part of the club's prices, so only its admin manages them. */
 async function adminClub(clubSlug: string) {
   if (!(await requireOrganizerToEdit(clubSlug, "manage_club"))) return null;
@@ -64,6 +100,8 @@ export async function createPlanAction(
   const club = await adminClub(parsed.data.clubSlug);
   if (!club) return { status: "error", message: NOT_ALLOWED_MESSAGE };
   const communityIds = z.array(z.string().min(1)).parse(formData.getAll("communityIds"));
+  const photo = chosenPhoto(formData);
+  if (photo && photo.size > MAX_LOGO_BYTES) return { status: "error", message: PHOTO_TOO_LARGE };
 
   try {
     await createPlan({
@@ -75,15 +113,13 @@ export async function createPlanAction(
         validityDays: parsed.data.validityDays,
         communityIds,
       },
+      image: photo ? await toImage(photo) : undefined,
     });
   } catch (error) {
-    if (error instanceof InvalidPlanError) {
-      return { status: "error", message: PLAN_MESSAGES[error.reason] };
-    }
-    throw error;
+    return errorState(error);
   }
   revalidatePath(`/admin/${club.slug}/planes`);
-  return { status: "created" };
+  redirect(`/admin/${club.slug}/planes`);
 }
 
 const toggleSchema = z.object({
@@ -107,11 +143,49 @@ export async function togglePlanAction(
       isActive: parsed.data.isActive,
     });
   } catch (error) {
-    if (error instanceof PlanNotFoundError) {
-      return { status: "error", message: "No encontramos ese plan. Recarga la página." };
-    }
-    throw error;
+    return errorState(error);
   }
   revalidatePath(`/admin/${club.slug}/planes`);
+  revalidatePath(`/admin/${club.slug}/planes/${parsed.data.planId}`);
   return { status: "idle" };
+}
+
+const planRefSchema = z.object({ clubSlug: z.string().min(1), planId: z.string().min(1) });
+
+/** Replaces the plan's photo with the picked one, or removes it when `photo` is null. */
+async function changePlanPhoto(formData: FormData, photo: File | null): Promise<PlanActionState> {
+  const parsed = planRefSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "No encontramos ese plan." };
+  if (photo && photo.size > MAX_LOGO_BYTES) return { status: "error", message: PHOTO_TOO_LARGE };
+  const club = await adminClub(parsed.data.clubSlug);
+  if (!club) return { status: "error", message: NOT_ALLOWED_MESSAGE };
+  try {
+    await setPlanImage({
+      club,
+      planId: parsed.data.planId,
+      image: photo ? await toImage(photo) : null,
+    });
+  } catch (error) {
+    return errorState(error);
+  }
+  revalidatePath(`/admin/${club.slug}/planes`);
+  revalidatePath(`/admin/${club.slug}/planes/${parsed.data.planId}`);
+  revalidatePath(`/${club.slug}/planes`);
+  return { status: "idle" };
+}
+
+export async function addPlanPhotoAction(
+  _previous: PlanActionState,
+  formData: FormData,
+): Promise<PlanActionState> {
+  const photo = chosenPhoto(formData);
+  if (!photo) return { status: "error", message: "Elige una foto." };
+  return changePlanPhoto(formData, photo);
+}
+
+export async function removePlanPhotoAction(
+  _previous: PlanActionState,
+  formData: FormData,
+): Promise<PlanActionState> {
+  return changePlanPhoto(formData, null);
 }

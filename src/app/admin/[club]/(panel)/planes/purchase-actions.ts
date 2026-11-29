@@ -43,7 +43,7 @@ async function review(
     }
     throw error;
   }
-  revalidatePath(`/admin/${clubSlug}/planes`);
+  revalidatePath(`/admin/${clubSlug}/planes/compras`);
   return { status: "idle" };
 }
 

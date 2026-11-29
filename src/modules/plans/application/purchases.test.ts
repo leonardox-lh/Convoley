@@ -37,6 +37,7 @@ const PLAN = {
   validityDays: 30,
   communityIds: ["amateur"],
   isActive: true,
+  imageKey: null,
 };
 
 interface Row extends CreditSource {
@@ -197,6 +198,7 @@ const plans: PlanRepository = {
   find: async (id) =>
     id === PLAN.id ? PLAN : id === "off" ? { ...PLAN, id: "off", isActive: false } : null,
   setActive: async () => {},
+  setImageKey: async () => {},
 };
 const buyer = { firstName: "Ana", lastName: "Pérez", phone: "+51987654321", userId: "user-1" };
 

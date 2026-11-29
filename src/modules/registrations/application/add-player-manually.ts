@@ -1,4 +1,4 @@
-import type { PlayerGender, PlayerPosition } from "../domain/registration";
+import type { PlayerGender, PlayerLevel, PlayerPosition } from "../domain/registration";
 import { recordPaid } from "./mark-paid-manually";
 import type {
   EventSeats,
@@ -15,8 +15,9 @@ export interface AddPlayerManuallyInput {
   phone?: string | null;
   /** HU-31: asked only in mixed events. */
   gender?: PlayerGender | null;
-  /** Needed when the event has a line-up: the player takes a free spot of that position. */
+  /** Needed when the event has a line-up (the player takes a free spot of it); optional otherwise. */
   position?: PlayerPosition | null;
+  level?: PlayerLevel | null;
   /** The player already paid the organizer outside Convoley (cash, transfer). */
   markPaid: boolean;
   organizerUserId: string;

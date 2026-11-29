@@ -6,15 +6,14 @@ import { VolleyballLoader } from "@/components/volleyball";
 import { formatDateInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import { Button } from "@/components/ui/button";
-import { findClubBySlug } from "@/modules/clubs";
+import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { currentUserId, getPlayerProfile, isGoogleSignInEnabled } from "@/modules/identity";
 import { Toast } from "@/components/toast";
-import { cn } from "@/lib/utils";
-import { listPlans, listPlayerPlanPurchases } from "@/modules/plans";
-import { REGISTRATION_STATUS_BADGE_CLASSES } from "../../registration-status";
+import { listPlans, listPlayerPlanPurchases, purchaseStanding } from "@/modules/plans";
 import { planTermsText } from "../../plan-terms";
 import { signInToBuyPlanAction } from "./actions";
 import { BuyPlanForm } from "./buy-plan-form";
+import { PlanCard } from "./plan-card";
 import { EmptyTab } from "../empty-tab";
 
 type Props = PageProps<"/[club]/planes">;
@@ -47,12 +46,9 @@ async function PlansContent({ params, searchParams }: Props) {
   const inReview = new Set(
     purchases.filter((purchase) => purchase.status === "in_review").map((p) => p.planId),
   );
-  // What the player can still use: active and not expired (null means no limit).
+  // What the player can still use: paid, not expired and with dates left.
   const now = new Date();
-  const myPlans = purchases.filter(
-    (purchase) =>
-      purchase.status === "active" && (purchase.expiresAt === null || purchase.expiresAt > now),
-  );
+  const myPlans = purchases.filter((purchase) => purchaseStanding(purchase, now) === "active");
   const { enviado } = await searchParams;
 
   return (
@@ -106,47 +102,43 @@ async function PlansContent({ params, searchParams }: Props) {
       )}
       {plans.length === 0 && <EmptyTab icon={Ticket}>Este club aún no ofrece planes.</EmptyTab>}
       <ul className="flex flex-col gap-2">
-        {plans.map((plan) => (
-          <li
-            key={plan.id}
-            className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm"
-          >
-            <div className="flex items-start gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-                <Ticket className="size-5" aria-hidden />
-              </span>
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <p className="font-medium">{plan.name}</p>
-                <p className="text-sm text-muted-foreground">{planTermsText(plan)}</p>
-                <p className="text-sm text-muted-foreground">
-                  Vale para:{" "}
-                  {plan.communityIds.flatMap((id) => communityName.get(id) ?? []).join(", ")}
-                </p>
-                {inReview.has(plan.id) && (
-                  <span
-                    className={cn(
-                      "mt-1 w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      REGISTRATION_STATUS_BADGE_CLASSES.in_review,
-                    )}
-                  >
-                    En revisión
-                  </span>
-                )}
-              </div>
-              <p className="shrink-0 text-lg font-extrabold">{formatSoles(plan.priceCents)}</p>
-            </div>
-            {signedIn && !inReview.has(plan.id) && (
-              <details className="border-t pt-3 text-sm">
-                <summary className="cursor-pointer font-semibold text-primary">
-                  Comprar este plan
-                </summary>
-                <div className="mt-3">
-                  <BuyPlanForm clubSlug={slug} planId={plan.id} profile={profile} />
-                </div>
-              </details>
-            )}
-          </li>
-        ))}
+        {plans.map((plan) => {
+          const price = (
+            <span className="text-lg font-extrabold text-foreground">
+              {formatSoles(plan.priceCents)}
+            </span>
+          );
+          return (
+            <PlanCard
+              key={plan.id}
+              plan={{
+                name: plan.name,
+                terms: planTermsText(plan),
+                communities: plan.communityIds
+                  .flatMap((id) => communityName.get(id) ?? [])
+                  .join(", "),
+                priceCents: plan.priceCents,
+                photoUrl: plan.imageKey && clubLogoPath(plan.imageKey),
+                inReview: inReview.has(plan.id),
+              }}
+              footer={
+                signedIn && !inReview.has(plan.id) ? (
+                  <details className="text-sm">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold text-primary [&::-webkit-details-marker]:hidden">
+                      Comprar este plan
+                      {price}
+                    </summary>
+                    <div className="mt-3">
+                      <BuyPlanForm clubSlug={slug} planId={plan.id} profile={profile} />
+                    </div>
+                  </details>
+                ) : (
+                  <div className="flex justify-end">{price}</div>
+                )
+              }
+            />
+          );
+        })}
       </ul>
     </>
   );

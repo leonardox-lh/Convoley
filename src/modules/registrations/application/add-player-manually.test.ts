@@ -63,6 +63,14 @@ describe("HU-08 criterio 1: agregar jugador manualmente y marcar pagado", () => 
     ]);
   });
 
+  it("guarda la posición y el nivel opcionales que pone el organizador", async () => {
+    const { addPlayerManually, rows } = setup(seatInfo());
+
+    await addPlayerManually({ ...input, position: "setter", level: "intermediate" });
+
+    expect(rows[0]).toMatchObject({ position: "setter", level: "intermediate" });
+  });
+
   it("HU-08 criterio 1: sin 'ya pagó' queda pendiente de pago y no registra pago", async () => {
     const { addPlayerManually, rows, recorded } = setup(seatInfo());
 

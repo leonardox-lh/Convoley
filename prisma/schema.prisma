@@ -626,6 +626,8 @@ model Plan {
   validityDays Int?
   // Communities whose events accept the plan's credits (ids; a deleted one just never matches).
   communityIds String[]
+  // Optional photo, stored like the club's product photos.
+  imageKey     String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

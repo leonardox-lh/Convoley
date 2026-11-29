@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Search, X } from "lucide-react";
+import { Link2, MapPin, Search, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
@@ -320,7 +320,7 @@ export function LocationPicker(props: {
           </div>
         </div>
       )}
-      <Field label="Link de Google Maps (opcional)">
+      <Field label="Link de Google Maps (opcional)" icon={Link2}>
         <input
           type="url"
           name="mapsUrl"

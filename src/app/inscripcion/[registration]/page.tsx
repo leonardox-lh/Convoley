@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { PageHeading, PageHeadingLoading } from "@/components/page-heading";
+import { CalendarDays } from "lucide-react";
+import { PageHeadingLoading } from "@/components/page-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormMessage } from "@/components/form";
-import { formatTimeInLima, formatTimeRangeInLima, formatWeekdayDateInLima } from "@/lib/lima-time";
+import { formatTimeInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { listEventSummaries } from "@/modules/events";
 import { clubLogoPath, findClubBySlug, getClubProfile, serviceFeeFor } from "@/modules/clubs";
-import { ClubLogo } from "@/components/club-logo";
+import { HERO_TILE_CLASS, HERO_TITLE_CLASS, PanelHero } from "../../admin/[club]/panel-hero";
 import { currentUserId, isGoogleSignInEnabled } from "@/modules/identity";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +24,6 @@ import {
   CancellationNotAllowedError,
   type CancellationResult,
   findRegistrationOverview,
-  getEditableOwnDetails,
   getCancellationPreview,
 } from "@/modules/registrations";
 import { PaymentInstructions } from "../../c/[club]/[event]/payment-instructions";
@@ -42,7 +42,6 @@ import {
 import { CancelRegistrationForm, CopyLinkButton } from "./cancel-form";
 import { CheckInQr } from "./check-in-qr";
 import { PAYER_NOTE_MAX_LENGTH } from "./payer-note";
-import { EditDetailsButton } from "./edit-details";
 import { PayWithCreditForm } from "./pay-with-credit-form";
 import { MercadoPagoCheckout } from "./mercado-pago-checkout";
 import { VoucherForm } from "./voucher-form";
@@ -69,10 +68,7 @@ export default function RegistrationPage(props: Props) {
 async function RegistrationContent({ params, searchParams }: Props) {
   const registration = await findRegistrationOverview((await params).registration);
   if (!registration) notFound();
-  const [[event], editableDetails] = await Promise.all([
-    listEventSummaries([registration.eventId]),
-    getEditableOwnDetails(registration.id),
-  ]);
+  const [event] = await listEventSummaries([registration.eventId]);
   if (!event) notFound();
   const { enviado, pagado } = await searchParams;
   // HU-21: an ended reservation no longer holds the seat, even before a sign-up releases it.
@@ -106,38 +102,41 @@ async function RegistrationContent({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHeading
-        eyebrow={event.clubName}
-        primaryColor={club?.primaryColor ?? null}
-        media={
-          <ClubLogo
-            name={event.clubName}
-            src={club?.logoKey ? clubLogoPath(club.logoKey) : null}
-            className="size-11 rounded-xl"
-          />
-        }
-        title={
+      {/* The event's hero layout: title and "Convocatoria" tile on the left, the club logo on the right. */}
+      <PanelHero
+        club={{
+          name: event.clubName,
+          logoSrc: club?.logoKey ? clubLogoPath(club.logoKey) : null,
+          primaryColor: club?.primaryColor ?? null,
+        }}
+        className="-mx-4 -mt-4 sm:mx-0 sm:mt-0"
+      >
+        <h1 className={cn(HERO_TITLE_CLASS, "first-letter:uppercase")}>
           <Link href={`/c/${event.clubSlug}/${event.id}`} className="hover:underline">
             {event.title}
           </Link>
-        }
-      >
-        <span className="flex flex-col">
-          <span>{formatWeekdayDateInLima(event.startsAt)}</span>
-          <span>{formatTimeRangeInLima(event)}</span>
-        </span>
-      </PageHeading>
-      <p className="text-sm">
-        {registration.firstName} {registration.lastName} ·{" "}
+        </h1>
+        <div className={cn(HERO_TILE_CLASS, "items-center gap-2")}>
+          <CalendarDays className="size-5 shrink-0" aria-hidden />
+          <span className="text-sm font-bold">Convocatoria</span>
+        </div>
+      </PanelHero>
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <p>
+          Nombre:{" "}
+          <span className="font-medium">
+            {registration.firstName} {registration.lastName}
+          </span>
+        </p>
         <span
           className={cn(
-            "rounded-full px-2 py-0.5 text-xs font-medium",
+            "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
             REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
           )}
         >
           {REGISTRATION_STATUS_LABELS[registration.status]}
         </span>
-      </p>
+      </div>
       {registration.status !== "cancelled" && (
         <div className="flex items-center justify-between gap-3 text-sm text-zinc-500">
           <span>Guarda este link: con él pagas o cancelas.</span>
@@ -169,13 +168,6 @@ async function RegistrationContent({ params, searchParams }: Props) {
       )}
       {registration.status === "in_review" && (
         <p className="text-sm text-zinc-500">El organizador está revisando tu pago.</p>
-      )}
-      {editableDetails && (
-        <EditDetailsButton
-          registrationId={registration.id}
-          details={editableDetails}
-          isMixed={event.category === "mixed"}
-        />
       )}
       {registration.status !== "waitlisted" &&
         registration.status !== "cancelled" &&

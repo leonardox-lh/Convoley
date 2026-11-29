@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAsOrganizer } from "./helpers/login";
-import { fillEventSchedule } from "./helpers/event-form";
+import { createdEventShareUrl, fillEventSchedule } from "./helpers/event-form";
 
 test.beforeEach(async ({ page }) => {
   await signInAsOrganizer(page);
@@ -18,15 +18,14 @@ async function fillForm(page: Page, title: string, capacity: string) {
   await page.getByLabel("Cupos").fill(capacity);
 }
 
-test("HU-04: publica una convocatoria y el link para compartir la muestra", async ({ page }) => {
+test("HU-04: publica una convocatoria, lleva a su panel y el link la muestra", async ({ page }) => {
   const title = `E2E ${Date.now()}`;
   await fillForm(page, title, "18");
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
 
-  const link = page.getByLabel("Link para compartir");
-  await expect(link).toBeVisible();
-  const url = await link.inputValue();
-  expect(url).toMatch(/\/c\/voleymiraflores\/.+/);
+  const url = await createdEventShareUrl(page);
+  await expect(page.getByText("¡Convocatoria publicada!")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Link convocatoria" })).toBeVisible();
 
   await page.goto(url);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
@@ -40,5 +39,5 @@ test("HU-04: con cupos 0 muestra error y no crea la convocatoria", async ({ page
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
 
   await expect(page.locator("form [role=alert]")).toBeVisible();
-  await expect(page.getByLabel("Link para compartir")).toHaveCount(0);
+  await expect(page).toHaveURL(FORM_URL);
 });

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import type { SavedVenue } from "@/components/location-picker";
+import { Toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import type { EventStatus } from "@/modules/events";
 import {
@@ -48,11 +49,11 @@ export function EditEventForm(props: {
       )}
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       {state.status === "saved" && (
-        <FormMessage tone="ok">
+        <Toast key={state.savedAt}>
           {state.eventStatus === "full"
             ? "Cambios guardados. La convocatoria quedó llena."
             : "Cambios guardados."}
-        </FormMessage>
+        </Toast>
       )}
       <div className="flex flex-col gap-2">
         {eventStatus === "draft" && (

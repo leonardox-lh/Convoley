@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { TimePicker } from "@/components/date-time-pickers";
 import { Button } from "@/components/ui/button";
 import { Field, floatingFieldClass } from "@/components/form";
+import { Toast } from "@/components/toast";
 import type { SavedVenue } from "@/components/location-picker";
 import { EventFields, FormMessage, submitKeepingValues } from "../convocatorias/event-fields";
 import { WEEKDAY_LABELS } from "./weekdays";
@@ -63,7 +64,7 @@ export function NewRecurringEventForm(props: {
       />
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       {state.status === "created" && (
-        <FormMessage tone="ok">Listo: las fechas se publican solas.</FormMessage>
+        <Toast key={state.savedAt}>Listo: las fechas se publican solas.</Toast>
       )}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
         Crear convocatoria recurrente

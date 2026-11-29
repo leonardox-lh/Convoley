@@ -32,7 +32,7 @@ export function EditDetailsButton(props: {
         onClick={() => setOpen(true)}
       >
         <Pencil aria-hidden />
-        Editar mis datos
+        Editar
       </Button>
       {open && (
         <EditDetailsModal

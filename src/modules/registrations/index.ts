@@ -39,6 +39,7 @@ import {
 import { makeApproveVoucher, makeRejectVoucher } from "./application/review-voucher";
 import { makeSubmitVoucher } from "./application/submit-voucher";
 import { makeEditOwnDetails, makeGetEditableOwnDetails } from "./application/edit-own-details";
+import { makeEditPlayerDetails } from "./application/edit-player-details";
 import { makeRegisterGuest } from "./application/register-guest";
 import { makeRemoveRegistration } from "./application/remove-registration";
 import { makeRevertToPending } from "./application/revert-to-pending";
@@ -126,6 +127,8 @@ export const payWithBalance = makePayWithBalance(playerFundsDeps);
 const ownDetailsDeps = { ...playerFundsDeps, list: prismaRegistrationListReader };
 export const getEditableOwnDetails = makeGetEditableOwnDetails(ownDetailsDeps);
 export const editOwnDetails = makeEditOwnDetails(ownDetailsDeps);
+// The organizer or a helper fixes a player's position and level, even after the teams.
+export const editPlayerDetails = makeEditPlayerDetails(playerFundsDeps);
 export type { EditablePlayerDetails } from "./application/edit-own-details";
 
 export const submitVoucher = makeSubmitVoucher({

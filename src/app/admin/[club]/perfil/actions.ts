@@ -36,5 +36,5 @@ export async function updateClubProfileAction(
     throw error;
   }
   // A new name moves the club to a new link.
-  redirect(`/admin/${slug}/perfil?guardado=1`);
+  redirect(`/admin/${slug}/perfil?guardado=${Date.now()}`);
 }

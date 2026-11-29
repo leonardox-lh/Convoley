@@ -1,6 +1,14 @@
 "use client";
 
-import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { fieldClass } from "./form";
@@ -367,6 +375,9 @@ export function TimePicker(props: {
 }
 
 /** A list choice in the same popover style as the date picker (the native <select> can't be styled). */
+const OPTION_HEIGHT_PX = 44;
+const LIST_PADDING_PX = 24;
+
 export function SelectPicker(props: {
   label: string;
   name: string;
@@ -377,11 +388,25 @@ export function SelectPicker(props: {
   required?: boolean;
   onChange?: (value: string) => void;
   className?: string;
+  /** Blue icon at the left, like the date and time pickers. */
+  icon?: LucideIcon;
 }) {
   const { open, setOpen, ref } = usePopover();
   const id = useId();
   const [value, setValue] = useState(props.defaultValue ?? props.options[0]?.value ?? "");
+  const Icon = props.icon;
+  const [opensUp, setOpensUp] = useState(false);
   const selected = props.options.find((option) => option.value === value);
+
+  // Near the bottom of the screen (e.g. in a bottom sheet) the list opens upward so it isn't cut off.
+  const toggle = (button: HTMLButtonElement) => {
+    const { top, bottom } = button.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - bottom;
+    setOpensUp(
+      spaceBelow < props.options.length * OPTION_HEIGHT_PX + LIST_PADDING_PX && top > spaceBelow,
+    );
+    setOpen(!open);
+  };
 
   return (
     <div ref={ref} className={cn("relative", props.className)}>
@@ -390,13 +415,14 @@ export function SelectPicker(props: {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-labelledby={`${id}-label ${id}-value`}
-        onClick={() => setOpen(!open)}
+        onClick={(event) => toggle(event.currentTarget)}
         className={cn(
           fieldClass,
           "flex items-center gap-2 text-left",
           !selected && "text-muted-foreground/70",
         )}
       >
+        {Icon && <Icon className="size-4 shrink-0 text-primary" aria-hidden />}
         <span id={`${id}-value`} className="flex-1 truncate">
           {selected?.label ?? "Elige una opción"}
         </span>
@@ -413,7 +439,11 @@ export function SelectPicker(props: {
         <ul
           role="listbox"
           aria-label={props.label}
-          className={cn(panelClass, "w-full min-w-48 p-1.5")}
+          className={cn(
+            panelClass,
+            "w-full min-w-48 p-1.5",
+            opensUp && "top-auto bottom-full mt-0 mb-2",
+          )}
         >
           {props.options.map((option) => {
             const isSelected = option.value === value;

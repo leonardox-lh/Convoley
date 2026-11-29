@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Field, floatingFieldClass, FormMessage } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { setCourtCostAction, type CourtCostState } from "./actions";
 
@@ -34,7 +35,7 @@ export function CourtCostForm(props: { clubSlug: string; eventId: string; defaul
         </Button>
       </div>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      {state.status === "saved" && <FormMessage tone="ok">Costo guardado.</FormMessage>}
+      {state.status === "saved" && <Toast key={state.savedAt}>Costo guardado.</Toast>}
     </form>
   );
 }

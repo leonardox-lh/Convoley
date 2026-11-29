@@ -6,7 +6,9 @@ import { centsToSolesText } from "@/lib/money";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { findProduct, MAX_PRODUCT_PHOTOS } from "@/modules/store";
 import { requireOrganizer } from "../../require-organizer";
-import { AddPhotoForm, ProductForm, RemovePhotoButton, ToggleProductForm } from "../product-forms";
+import { SavedPhotos } from "@/components/saved-photos";
+import { addPhotoAction, removePhotoAction } from "../actions";
+import { ProductForm, ToggleProductForm } from "../product-forms";
 import { stockInputText } from "../stock-input";
 
 type Props = PageProps<"/admin/[club]/tienda/[product]">;
@@ -31,32 +33,15 @@ async function ProductContent({ params }: Pick<Props, "params">) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PanelIntro
-        eyebrow="Volver a la tienda"
-        eyebrowHref={`/admin/${clubSlug}/tienda`}
-        title={product.name}
+      <PanelIntro eyebrow="Volver a la tienda" eyebrowHref={`/admin/${clubSlug}/tienda`} />
+      <SavedPhotos
+        fields={{ clubSlug, productId: product.id }}
+        photos={product.imageKeys.map((key) => ({ key, url: clubLogoPath(key) }))}
+        max={MAX_PRODUCT_PHOTOS}
+        add={addPhotoAction}
+        remove={removePhotoAction}
+        hint="Hasta 2 MB cada una, en JPG, PNG o WebP. La primera es la portada."
       />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
-          Fotos ({product.imageKeys.length}/{MAX_PRODUCT_PHOTOS})
-        </h2>
-        <ul className="grid grid-cols-3 gap-2">
-          {product.imageKeys.map((key) => (
-            <li key={key} className="flex flex-col items-center gap-1">
-              {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route */}
-              <img
-                src={clubLogoPath(key)}
-                alt=""
-                className="aspect-square w-full rounded-lg object-cover"
-              />
-              <RemovePhotoButton clubSlug={clubSlug} productId={product.id} photoKey={key} />
-            </li>
-          ))}
-        </ul>
-        {product.imageKeys.length < MAX_PRODUCT_PHOTOS && (
-          <AddPhotoForm clubSlug={clubSlug} productId={product.id} />
-        )}
-      </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Datos</h2>
         <ProductForm

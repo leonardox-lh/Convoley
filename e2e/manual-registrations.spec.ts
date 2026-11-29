@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { signInToNewEvent } from "./helpers/login";
-import { fillEventSchedule } from "./helpers/event-form";
+import { fillEventSchedule, createdEventShareUrl } from "./helpers/event-form";
 
 const MOBILE_WIDTH = 375;
 const CAPACITY = 10;
@@ -22,7 +22,7 @@ test("HU-08 criterios 1 y 2: agregar pagado, agregar y marcar pagado manual, y q
   await page.getByLabel("Precio (S/)").fill("15");
   await page.getByLabel("Cupos").fill(String(CAPACITY));
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
-  const shareUrl = await page.getByLabel("Link para compartir").inputValue();
+  const shareUrl = await createdEventShareUrl(page);
   const [, club, eventId] = new URL(shareUrl).pathname.match(/^\/c\/([^/]+)\/([^/]+)/)!;
   await page.goto(`/admin/${club}/convocatorias/${eventId}`);
 

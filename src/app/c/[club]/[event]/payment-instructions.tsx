@@ -49,23 +49,23 @@ export function PaymentInstructions({ info }: { info: PaymentInfo }) {
             ),
           )}
         </div>
-        <p>
-          {info.app ? PAY_VERBS[info.app] : "Yapea o plinea"}{" "}
-          <span className="font-semibold">{info.priceText}</span>
-          {info.phone && (
-            <>
-              {" "}
-              al <span className="font-semibold">{info.phone}</span>
-            </>
-          )}
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p>
+            {info.app ? PAY_VERBS[info.app] : "Yapea o plinea"}{" "}
+            <span className="font-semibold">{info.priceText}</span>
+            {info.phone && (
+              <>
+                {" "}
+                al <span className="font-semibold">{info.phone}</span>
+              </>
+            )}
+          </p>
           {info.holderName && (
-            <>
-              {" "}
-              a nombre de <span className="font-semibold">{info.holderName}</span>
-            </>
+            <p>
+              Titular: <span className="font-semibold">{info.holderName}</span>
+            </p>
           )}
-          .
-        </p>
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {info.phone && <CopyButton text={info.phone} label="Copiar número" showLabel />}

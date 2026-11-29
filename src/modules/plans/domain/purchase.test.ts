@@ -4,6 +4,7 @@ import {
   availableCredits,
   pickPurchaseForCredit,
   purchaseSettlement,
+  purchaseStanding,
   type CreditSource,
 } from "./purchase";
 
@@ -78,5 +79,21 @@ describe("HU-27: comprar un plan con Mercado Pago", () => {
     expect(purchaseSettlement({ ...base, purchaseStatus: "active" })).toBe("refund");
     expect(purchaseSettlement({ ...base, paymentStatus: "approved" })).toBe("ignore");
     expect(purchaseSettlement({ ...base, charge: "rejected" })).toBe("mark_rejected");
+  });
+});
+
+describe("estado de una compra para el organizador", () => {
+  const now = new Date("2026-12-15T00:00:00Z");
+  test("un plan activo puede estar vencido o completado", () => {
+    expect(purchaseStanding(purchase(), now)).toBe("active");
+    expect(purchaseStanding(purchase({ expiresAt: new Date("2026-12-14T00:00:00Z") }), now)).toBe(
+      "expired",
+    );
+    expect(purchaseStanding(purchase({ creditsRemaining: 0 }), now)).toBe("used_up");
+    expect(purchaseStanding(purchase({ creditsRemaining: null }), now)).toBe("active");
+  });
+  test("sin pagar, muestra su estado de pago", () => {
+    expect(purchaseStanding(purchase({ status: "pending_payment" }), now)).toBe("pending_payment");
+    expect(purchaseStanding(purchase({ status: "in_review" }), now)).toBe("in_review");
   });
 });

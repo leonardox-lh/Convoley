@@ -10,14 +10,19 @@ const PLAN_FIELDS = {
   validityDays: true,
   communityIds: true,
   isActive: true,
+  imageKey: true,
 } as const;
 
 export function prismaPlanRepository(db: PrismaClient): PlanRepository {
   return {
-    create: (clubId, plan) => db.plan.create({ data: { clubId, ...plan }, select: { id: true } }),
+    create: (clubId, plan, imageKey) =>
+      db.plan.create({ data: { clubId, ...plan, imageKey }, select: { id: true } }),
     find: (id) => db.plan.findUnique({ where: { id }, select: PLAN_FIELDS }),
     async setActive(id, isActive) {
       await db.plan.update({ where: { id }, data: { isActive } });
+    },
+    async setImageKey(id, imageKey) {
+      await db.plan.update({ where: { id }, data: { imageKey } });
     },
   };
 }

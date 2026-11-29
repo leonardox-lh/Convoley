@@ -9,7 +9,7 @@ import {
 import { profileSchema } from "./profile-schema";
 
 export type ProfileState =
-  { status: "idle" } | { status: "saved" } | { status: "error"; message: string };
+  { status: "idle" } | { status: "saved"; savedAt: number } | { status: "error"; message: string };
 
 export async function updateProfileAction(
   _previous: ProfileState,
@@ -30,5 +30,5 @@ export async function updateProfileAction(
     throw error;
   }
   revalidatePath("/perfil");
-  return { status: "saved" };
+  return { status: "saved", savedAt: Date.now() };
 }

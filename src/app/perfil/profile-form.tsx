@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { FormMessage, OptionalSelect, submitKeepingValues, TextField } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import type { PlayerProfile } from "@/modules/identity";
 import { GenderSelect } from "../gender-select";
@@ -55,7 +56,7 @@ export function ProfileForm({ profile }: { profile: PlayerProfile }) {
       </div>
       <GenderSelect defaultValue={profile.gender} />
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      {state.status === "saved" && <FormMessage tone="ok">Guardamos tus datos.</FormMessage>}
+      {state.status === "saved" && <Toast key={state.savedAt}>Guardamos tus datos.</Toast>}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
         Guardar
       </Button>

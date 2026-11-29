@@ -1,15 +1,25 @@
-import { Clock, MapIcon, MapPin, Pencil } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Pencil } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClubLogo } from "@/components/club-logo";
-import { buttonVariants } from "@/components/ui/button";
 import { heroBackground } from "@/components/page-heading";
 import { VolleyballIcon } from "@/components/volleyball";
 import { cn } from "@/lib/utils";
+import { HERO_TILE_CLASS } from "./admin/[club]/panel-hero";
 import { formatTimeInLima, limaDateParts } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import type { EventCategory } from "@/modules/events";
 import { EVENT_CATEGORY_LABELS, EventCategoryIcon } from "./event-category";
+
+/** Icon over a short label, no box: the hero's small actions (copy link, edit). */
+export const STACKED_ACTION_CLASS =
+  "flex h-auto shrink-0 flex-col items-center gap-0.5 border-0 p-0 text-[11px] leading-tight font-medium text-primary hover:bg-transparent [&>span]:w-min [&>span]:text-center";
+
+const venuePin = (
+  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+    <MapPin className="size-5" aria-hidden />
+  </span>
+);
 
 export interface EventHeroData {
   clubName: string;
@@ -38,9 +48,9 @@ export function EventHero(props: {
   event: EventHeroData;
   /** Where the club line goes; plain text when absent. */
   clubHref?: string;
-  /** Text after the club name, e.g. "Convocatoria" in the organizer's view. */
+  /** The tile under the title, e.g. "Convocatoria" on the public page. */
   clubSuffix?: string;
-  /** Shown under the title, e.g. the "Link convocatoria" button. */
+  /** E.g. the "Link convocatoria" button: under the title on the card, right of the date on the hero. */
   action?: ReactNode;
   /** The seats badge or text on the right of the price. */
   seats: ReactNode;
@@ -59,28 +69,24 @@ export function EventHero(props: {
     ? `${formatTimeInLima(event.startsAt)} – ${formatTimeInLima(event.endsAt)}`
     : formatTimeInLima(event.startsAt);
 
-  const clubLine = (
-    <>
-      <ClubLogo name={event.clubName} src={event.logoSrc} className="size-12 rounded-xl" />
-      {/* "/ Convocatoria" never splits: a long club name pushes it whole to the second line. */}
-      <span className="line-clamp-2 min-w-0 text-lg leading-tight font-bold tracking-wide uppercase">
-        <span style={{ color: event.secondaryColor ?? undefined }}>{event.clubName}</span>
-        {props.clubSuffix && (
-          <span className="whitespace-nowrap text-white/70"> / {props.clubSuffix}</span>
-        )}
-      </span>
-    </>
+  const logo = (
+    <ClubLogo
+      name={event.clubName}
+      src={event.logoSrc}
+      className="size-20 shrink-0 ring-4 ring-white/30"
+    />
   );
 
   const isCard = props.variant === "card";
+  // Level and category: always both, so they sit under the date as one short row.
   const chips = (
-    <>
-      <span className="rounded-full bg-white/15 px-3 py-1">{event.communityName}</span>
-      <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1">
+    <span className="mt-1 flex gap-1.5 text-xs font-medium whitespace-nowrap text-primary">
+      <span className="rounded-full bg-primary/10 px-2.5 py-0.5">{event.communityName}</span>
+      <span className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5">
         <EventCategoryIcon category={event.category} />
         {EVENT_CATEGORY_LABELS[event.category]}
       </span>
-    </>
+    </span>
   );
 
   return (
@@ -93,27 +99,25 @@ export function EventHero(props: {
           style={heroBackground(event.primaryColor)}
         >
           <VolleyballIcon className="pointer-events-none absolute -top-10 -right-12 size-48 opacity-15" />
-          {props.clubHref ? (
-            <Link
-              href={props.clubHref}
-              aria-label={`Ver ${event.clubName}`}
-              className="relative flex items-center gap-3"
-            >
-              {clubLine}
-            </Link>
-          ) : (
-            <div className="relative flex items-center gap-3">{clubLine}</div>
-          )}
-          <div className="relative mt-3 flex items-start gap-3">
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-              <h1 className="text-3xl leading-tight font-extrabold tracking-tight text-balance first-letter:uppercase">
+          <div className="relative flex items-start gap-4">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+              <h1 className="line-clamp-2 text-2xl leading-tight font-extrabold tracking-tight first-letter:uppercase">
                 {event.title}
               </h1>
-              {props.action}
+              {props.clubSuffix && (
+                <span className={cn(HERO_TILE_CLASS, "w-full items-center gap-2")}>
+                  <CalendarDays className="size-5 shrink-0" aria-hidden />
+                  <span className="text-sm font-bold">{props.clubSuffix}</span>
+                </span>
+              )}
             </div>
-            <div className="mt-2 flex shrink-0 flex-col items-end gap-1.5 text-xs font-medium">
-              {chips}
-            </div>
+            {props.clubHref ? (
+              <Link href={props.clubHref} aria-label={`Ver ${event.clubName}`} className="shrink-0">
+                {logo}
+              </Link>
+            ) : (
+              logo
+            )}
           </div>
         </header>
       )}
@@ -126,67 +130,58 @@ export function EventHero(props: {
         )}
       >
         {isCard && (
-          <div className="flex flex-col gap-3 border-b pb-4">
-            <div className="flex items-start gap-3">
-              <h2 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold tracking-tight text-balance first-letter:uppercase">
-                {event.title}
-              </h2>
-              {/* The hero's white-on-color chips, in the app's light blue on the card. */}
-              <div className="flex shrink-0 flex-col items-end gap-1.5 text-xs font-medium text-primary [&>span]:bg-primary/10">
-                {chips}
-              </div>
-            </div>
+          <div className="flex items-center gap-3 border-b pb-4">
+            <h2 className="min-w-0 flex-1 text-2xl leading-tight font-extrabold tracking-tight text-balance first-letter:uppercase">
+              {event.title}
+            </h2>
             {props.action}
           </div>
         )}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <div className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl border text-center">
             <span className="w-full bg-primary py-0.5 text-[11px] font-semibold tracking-wide text-primary-foreground uppercase">
               {date.month}
             </span>
-            <span className="py-1.5 text-2xl leading-none font-extrabold">{date.day}</span>
-          </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="font-semibold capitalize">{date.weekday}</span>
-            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Clock className="size-3.5" aria-hidden />
-              {time}
+            <span className="pt-1.5 text-2xl leading-none font-extrabold">{date.day}</span>
+            <span className="pb-1 text-[11px] font-medium text-muted-foreground capitalize">
+              {date.weekday}
             </span>
           </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="flex items-center gap-1.5 font-semibold whitespace-nowrap">
+              <Clock className="size-4 text-muted-foreground" aria-hidden />
+              {time}
+            </span>
+            {chips}
+          </div>
+          {/* On the public hero the action sits right of the date, where there is room. */}
+          {!isCard && props.action}
           {props.editHref && (
-            <Link
-              href={props.editHref}
-              className={buttonVariants({
-                variant: "outline",
-                size: "sm",
-                className:
-                  "shrink-0 gap-1 border-primary text-primary hover:bg-primary/10 hover:text-primary",
-              })}
-            >
-              <Pencil aria-hidden />
-              Editar
+            <Link href={props.editHref} className={STACKED_ACTION_CLASS}>
+              <Pencil className="size-4" aria-hidden />
+              <span>Editar</span>
             </Link>
           )}
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <MapPin className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1 font-medium first-letter:uppercase">
-            {event.venueName}
-          </span>
-          {event.mapsUrl && (
+          {event.mapsUrl ? (
+            // The pin and its label open the map, leaving the row's width to the venue's name.
             <a
               href={event.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonVariants({ variant: "outline", size: "sm", className: "gap-1" })}
+              className="flex shrink-0 flex-col items-center gap-1 text-[11px] leading-tight font-medium text-primary"
             >
-              <MapIcon aria-hidden />
-              Ver en el mapa
+              {venuePin}
+              <span className="w-min text-center">Ver ubicación</span>
             </a>
+          ) : (
+            venuePin
           )}
+          <span className="min-w-0 flex-1 font-medium first-letter:uppercase">
+            {event.venueName}
+          </span>
         </div>
 
         <div className="grid grid-cols-2 gap-3 border-t pt-4">

@@ -1,4 +1,5 @@
 "use client";
+import { Banknote, ScrollText, Signal, Ticket, UserRound, Users } from "lucide-react";
 
 import { DatePicker, SelectPicker, TimePicker } from "@/components/date-time-pickers";
 import { Field, floatingFieldClass } from "@/components/form";
@@ -66,6 +67,7 @@ export function EventFields(props: {
       </Field>
       <SelectPicker
         label="Nivel"
+        icon={Signal}
         name="communityId"
         defaultValue={defaults?.communityId}
         options={props.communities.map((community) => ({
@@ -75,6 +77,7 @@ export function EventFields(props: {
       />
       <SelectPicker
         label="Categoría"
+        icon={Users}
         name="category"
         defaultValue={defaults?.category}
         options={Object.entries(EVENT_CATEGORY_LABELS).map(([value, label]) => ({ value, label }))}
@@ -108,7 +111,7 @@ export function EventFields(props: {
         }
       />
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Precio (S/)">
+        <Field label="Precio (S/)" icon={Banknote}>
           <input
             name="price"
             required
@@ -118,7 +121,7 @@ export function EventFields(props: {
             className={floatingFieldClass}
           />
         </Field>
-        <Field label="Cupos">
+        <Field label="Cupos" icon={UserRound}>
           <input
             type="number"
             name="capacity"
@@ -136,6 +139,7 @@ export function EventFields(props: {
       {props.hasPlans ? (
         <Field
           label="Fechas del plan que descuenta"
+          icon={Ticket}
           hint="Súbelo si la cancha es larga: por ejemplo, 3 horas pueden valer 3 fechas."
         >
           <input
@@ -164,7 +168,7 @@ export function EventFields(props: {
         />
         <TeamStructureField defaultValue={defaults?.teamStructure ?? null} capacity={capacity} />
       </div>
-      <Field label="Reglas (opcional)">
+      <Field label="Reglas (opcional)" icon={ScrollText}>
         <textarea
           name="rules"
           rows={3}

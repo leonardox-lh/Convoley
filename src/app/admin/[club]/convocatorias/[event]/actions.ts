@@ -11,6 +11,7 @@ import {
   rejectVoucher,
   DuplicatePlayerNameError,
   DuplicateRegistrationError,
+  editPlayerDetails,
   EventFullError,
   EventNotOpenError,
   InvalidPhoneNumberError,
@@ -25,6 +26,7 @@ import {
 } from "@/modules/registrations";
 import {
   genderField,
+  levelField,
   nameField,
   optionalNameField,
   PHONE_FORMAT_MESSAGE,
@@ -34,7 +36,9 @@ import { NOT_ALLOWED_MESSAGE } from "../event-form-schema";
 import { requireOrganizerToEdit } from "../../require-organizer";
 
 export type RegistrationActionState =
-  { status: "idle" } | { status: "error"; message: string } | { status: "done"; message: string };
+  | { status: "idle" }
+  | { status: "error"; message: string }
+  | { status: "done"; message: string; savedAt: number };
 
 const targetSchema = z.object({
   clubSlug: z.string().min(1),
@@ -47,6 +51,7 @@ const addPlayerSchema = targetSchema.extend({
   phone: z.string().trim().default(""),
   gender: genderField,
   position: positionField,
+  level: levelField,
   markPaid: z.literal("on").optional(),
 });
 
@@ -86,7 +91,7 @@ async function run(
   try {
     const message = await work(userId);
     revalidatePath(`/admin/${target.clubSlug}/convocatorias/${target.eventId}`);
-    return { status: "done", message };
+    return { status: "done", message, savedAt: Date.now() };
   } catch (error) {
     const known = ERROR_MESSAGES.find(([type]) => error instanceof type);
     if (known) return { status: "error", message: known[1] };
@@ -138,6 +143,28 @@ export async function revertToPendingAction(
     return chargedByMercadoPago
       ? "Volvió a pendiente. Pagó por Mercado Pago: devuélvele el dinero desde tu cuenta de Mercado Pago."
       : "Volvió a pendiente de pago.";
+  });
+}
+
+const playerDetailsSchema = registrationSchema.extend({
+  position: positionField,
+  level: levelField,
+});
+
+export async function editPlayerDetailsAction(
+  _previous: RegistrationActionState,
+  formData: FormData,
+): Promise<RegistrationActionState> {
+  const parsed = playerDetailsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Revisa la posición y el nivel." };
+
+  return run(parsed.data, async () => {
+    await editPlayerDetails({
+      eventId: parsed.data.eventId,
+      registrationId: parsed.data.registrationId,
+      details: { position: parsed.data.position ?? null, level: parsed.data.level ?? null },
+    });
+    return "Listo, guardamos sus datos.";
   });
 }
 

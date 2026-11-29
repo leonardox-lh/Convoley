@@ -2,7 +2,7 @@ import { VolleyballLoader } from "@/components/volleyball";
 import { PanelIntro } from "../panel-hero";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { FormMessage } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { clubLogoPath, findClubBySlug, getPaymentSettings } from "@/modules/clubs";
 import { requireOrganizer } from "../require-organizer";
 import { CancellationPolicyForm } from "./cancellation-policy-form";
@@ -45,7 +45,7 @@ async function PaymentSettingsContent({ params, searchParams }: Props) {
           percentBps: settings.serviceFeePercentBps,
         }}
       />
-      {guardado && <FormMessage tone="ok">Cambios guardados.</FormMessage>}
+      {typeof guardado === "string" && <Toast key={guardado}>Cambios guardados.</Toast>}
       <PaymentSettingsForm
         clubSlug={clubSlug}
         defaults={settings}

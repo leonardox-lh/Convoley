@@ -1,10 +1,11 @@
 "use client";
 
 import { Phone } from "lucide-react";
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { GenderIcon } from "@/components/gender-icon";
 import { Modal } from "@/components/modal";
+import { Toast } from "@/components/toast";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 // Type only: this is a client component and the module index pulls in server code.
@@ -23,13 +24,29 @@ export interface PlayerDetails {
   phone?: string | null;
 }
 
+// Lets the editor inside the card close it and leave a toast that outlives the card.
+const CardSavedContext = createContext<(message: string) => void>(() => undefined);
+
+/** For the card's editor: closes the card and shows the message as a toast. */
+export function usePlayerCardSaved() {
+  return useContext(CardSavedContext);
+}
+
 /** Wraps a roster row: tapping it opens a card with how the player signed up. */
 export function PlayerDetailsTrigger(props: {
   player: PlayerDetails;
   className?: string;
   children: React.ReactNode;
+  /** The organizer's form to change position and level, shown instead of reading them. */
+  editor?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  // A new id per save, so saving twice shows the toast again.
+  const [saved, setSaved] = useState<{ id: number; message: string } | null>(null);
+  const onSaved = (message: string) => {
+    setOpen(false);
+    setSaved({ id: Date.now(), message });
+  };
   return (
     <>
       <button
@@ -40,12 +57,25 @@ export function PlayerDetailsTrigger(props: {
       >
         {props.children}
       </button>
-      {open && <PlayerCard player={props.player} onClose={() => setOpen(false)} />}
+      {open && (
+        <CardSavedContext.Provider value={onSaved}>
+          <PlayerCard player={props.player} editor={props.editor} onClose={() => setOpen(false)} />
+        </CardSavedContext.Provider>
+      )}
+      {saved && <Toast key={saved.id}>{saved.message}</Toast>}
     </>
   );
 }
 
-function PlayerCard({ player, onClose }: { player: PlayerDetails; onClose: () => void }) {
+function PlayerCard({
+  player,
+  editor,
+  onClose,
+}: {
+  player: PlayerDetails;
+  editor?: React.ReactNode;
+  onClose: () => void;
+}) {
   const rows: [string, string | null][] = [
     ["Posición", player.position && POSITION_LABELS[player.position]],
     ["Nivel", player.level && LEVEL_LABELS[player.level]],
@@ -63,18 +93,19 @@ function PlayerCard({ player, onClose }: { player: PlayerDetails; onClose: () =>
       }
       onClose={onClose}
     >
-      {shown.length > 0 ? (
-        <dl className="flex flex-col gap-2 text-sm">
-          {shown.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-3">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p className="text-sm text-muted-foreground">No indicó posición ni nivel.</p>
-      )}
+      {editor ??
+        (shown.length > 0 ? (
+          <dl className="flex flex-col gap-2 text-sm">
+            {shown.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="text-sm text-muted-foreground">No indicó posición ni nivel.</p>
+        ))}
       {player.phone && localPhone && (
         <div className="flex flex-col gap-2 border-t pt-3">
           <div className="flex items-center justify-between gap-3 text-sm">

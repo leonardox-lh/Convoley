@@ -90,7 +90,7 @@ export interface RegistrationRepository {
     id: string,
     eventId: string,
     tx: TransactionContext,
-  ): Promise<{ id: string; status: RegistrationStatus } | null>;
+  ): Promise<{ id: string; status: RegistrationStatus; position?: PlayerPosition | null } | null>;
   findById(
     id: string,
     tx: TransactionContext,

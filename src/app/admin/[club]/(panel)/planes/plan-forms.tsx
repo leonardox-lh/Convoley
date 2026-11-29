@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 import { FormMessage, submitKeepingValues, TextField } from "@/components/form";
+import { PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { createPlanAction, togglePlanAction, type PlanActionState } from "./actions";
 
 const IDLE: PlanActionState = { status: "idle" };
@@ -16,6 +18,14 @@ export function NewPlanForm(props: {
   return (
     <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-4">
       <input type="hidden" name="clubSlug" value={props.clubSlug} />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Foto</h2>
+        <PhotoPicker name="photo" max={1} />
+        <p className="px-1 text-xs text-muted-foreground">
+          Opcional. Hasta 2 MB, en JPG, PNG o WebP.
+        </p>
+      </section>
+      <h2 className="text-lg font-semibold">Datos</h2>
       <TextField label="Nombre" name="name" placeholder="4 fechas, Mensualidad…" />
       <TextField label="Precio (S/)" name="price" inputMode="decimal" placeholder="50.00" />
       <div className="grid grid-cols-2 gap-3">
@@ -48,7 +58,6 @@ export function NewPlanForm(props: {
         ))}
       </fieldset>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-      {state.status === "created" && <FormMessage tone="ok">Plan creado.</FormMessage>}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>
         Crear plan
       </Button>
@@ -56,14 +65,33 @@ export function NewPlanForm(props: {
   );
 }
 
-export function TogglePlanForm(props: { clubSlug: string; planId: string; isActive: boolean }) {
+const RED_OUTLINE =
+  "border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive";
+const BLUE_OUTLINE = "border-primary text-primary hover:bg-primary/10 hover:text-primary";
+
+/** `wide`: the full-width button of the plan's own page; withdrawing reads red there. */
+export function TogglePlanForm(props: {
+  clubSlug: string;
+  planId: string;
+  isActive: boolean;
+  wide?: boolean;
+}) {
   const [state, action, pending] = useActionState(togglePlanAction, IDLE);
   return (
-    <form action={action}>
+    <form action={action} className={cn(props.wide && "flex flex-col gap-2")}>
       <input type="hidden" name="clubSlug" value={props.clubSlug} />
       <input type="hidden" name="planId" value={props.planId} />
       <input type="hidden" name="isActive" value={String(!props.isActive)} />
-      <Button type="submit" variant="outline" size="sm" disabled={pending}>
+      <Button
+        type="submit"
+        variant="outline"
+        size={props.wide ? "lg" : "sm"}
+        className={cn(
+          props.wide && "h-11",
+          props.wide && (props.isActive ? RED_OUTLINE : BLUE_OUTLINE),
+        )}
+        disabled={pending}
+      >
         {props.isActive ? "Dejar de ofrecer" : "Volver a ofrecer"}
       </Button>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}

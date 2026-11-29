@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { makeEarnBalance, makeSpendBalance } from "./application/balance";
 import { makeConsumeCredit, makeGetCreditBalance, makeReturnCredits } from "./application/credits";
 import { prismaBalanceRepository } from "./infrastructure/prisma-balance-repository";
-import { makeCreatePlan, makeSetPlanActive } from "./application/plans";
+import { makeCreatePlan, makeSetPlanActive, makeSetPlanImage } from "./application/plans";
 import {
   makeApprovePlanVoucher,
   makeBuyPlan,
@@ -12,7 +12,11 @@ import {
   makeStartPlanMercadoPagoPayment,
   makeSubmitPlanVoucher,
 } from "./application/purchases";
-import { clubCommunitiesAdapter, serviceFeesAdapter } from "./infrastructure/clubs-adapter";
+import {
+  clubCommunitiesAdapter,
+  planImagesAdapter,
+  serviceFeesAdapter,
+} from "./infrastructure/clubs-adapter";
 import { gatewayAdapter, purchasePaymentsAdapter } from "./infrastructure/payments-adapter";
 import { listClubPlans, prismaPlanRepository } from "./infrastructure/prisma-plan-repository";
 import {
@@ -29,8 +33,18 @@ const transactions = prismaTransactions(db);
 const now = () => new Date();
 
 // ─── Plans (HU-26) ───
-export const createPlan = makeCreatePlan({ plans, communities: clubCommunitiesAdapter });
+export const createPlan = makeCreatePlan({
+  plans,
+  communities: clubCommunitiesAdapter,
+  images: planImagesAdapter,
+});
 export const setPlanActive = makeSetPlanActive({ plans });
+export const setPlanImage = makeSetPlanImage({ plans, images: planImagesAdapter });
+/** The club's plan, or null when it is another club's. */
+export const findPlan = async (clubId: string, planId: string) => {
+  const plan = await plans.find(planId);
+  return plan?.clubId === clubId ? plan : null;
+};
 export const listPlans = (clubId: string, options: { onlyActive: boolean }) =>
   listClubPlans(db, clubId, options);
 export type { StoredPlan as Plan } from "./application/ports";
@@ -100,4 +114,5 @@ export {
   PlanPurchaseStatusError,
   type InvalidPlanReason,
 } from "./domain/errors";
-export type { PlanPurchaseStatus } from "./domain/purchase";
+export type { PlanPurchaseStatus, PurchaseStanding } from "./domain/purchase";
+export { purchaseStanding } from "./domain/purchase";

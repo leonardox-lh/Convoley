@@ -1,4 +1,5 @@
 import { FormMessage } from "@/components/form";
+import { Toast } from "@/components/toast";
 import { centsToSolesText } from "@/lib/money";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getMercadoPagoStatus, isMercadoPagoConfigured } from "@/modules/payments";
@@ -39,7 +40,8 @@ export async function MercadoPagoSection(props: {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">Cobro automático con Mercado Pago</h2>
-      {message && <FormMessage tone={message.tone}>{message.text}</FormMessage>}
+      {message?.tone === "ok" && <Toast>{message.text}</Toast>}
+      {message?.tone === "error" && <FormMessage tone="error">{message.text}</FormMessage>}
       {status ? (
         <>
           <p className="text-sm">

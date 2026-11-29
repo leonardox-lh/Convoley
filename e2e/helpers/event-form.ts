@@ -29,3 +29,12 @@ export async function fillEventSchedule(page: Page) {
   await pickTime(page, "Hora de inicio", 19, 0);
   await pickTime(page, "Hora de fin", 21, 0);
 }
+
+/** After creating an event the app lands on its panel; returns the public link players get. */
+export async function createdEventShareUrl(page: Page): Promise<string> {
+  await page.waitForURL(/\/admin\/[^/]+\/convocatorias\/[^/?]+\?creada=/);
+  const [, club, eventId] = new URL(page.url()).pathname.match(
+    /^\/admin\/([^/]+)\/convocatorias\/([^/]+)/,
+  )!;
+  return new URL(`/c/${club}/${eventId}`, page.url()).toString();
+}

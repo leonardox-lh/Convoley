@@ -1,5 +1,6 @@
+import type { LucideIcon } from "lucide-react";
 import { SelectPicker } from "./date-time-pickers";
-import { startTransition, type FormEvent } from "react";
+import { isValidElement, startTransition, type FormEvent } from "react";
 import { Toast } from "./toast";
 
 /** Text input style shared by the forms: 16px text so iOS doesn't zoom on focus. */
@@ -41,23 +42,41 @@ const restingLabelClass =
  */
 export function Field({
   label,
+  icon: Icon,
   float = "auto",
   className = "",
   hint,
   children,
 }: {
   label: React.ReactNode;
+  /** Blue icon inside the field at the left, like the date and time pickers. */
+  icon?: LucideIcon;
   float?: "auto" | "always";
   className?: string;
   /** Help line under the field. */
   hint?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const isTextarea = isValidElement(children) && children.type === "textarea";
   return (
     <label className={`flex flex-col gap-1 ${className}`}>
-      <span className="relative">
+      <span className={`relative ${Icon ? "[&>input]:pl-10 [&>textarea]:pl-10" : ""}`}>
         {children}
-        <span className={`${floatingLabelClass} ${float === "auto" ? restingLabelClass : ""}`}>
+        {Icon && (
+          <Icon
+            className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-primary"
+            aria-hidden
+          />
+        )}
+        <span
+          className={`${floatingLabelClass} ${float === "auto" ? restingLabelClass : ""} ${
+            // Resting inside the field, the label starts after the icon.
+            Icon && float === "auto" ? "peer-[:placeholder-shown:not(:focus)]:left-9" : ""
+          } ${
+            // A textarea is tall: there the label rests on its first line, not in the middle.
+            isTextarea ? "peer-[:placeholder-shown:not(:focus)]:top-[1.375rem]" : ""
+          }`}
+        >
           {label}
         </span>
       </span>

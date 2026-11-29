@@ -75,6 +75,19 @@ export function blocksNewPurchase(
   );
 }
 
+export type PurchaseStanding = PlanPurchaseStatus | "expired" | "used_up";
+
+/** Where a purchase stands for the organizer: an active plan can also be expired or used up. */
+export function purchaseStanding(
+  purchase: Pick<CreditSource, "status" | "creditsRemaining" | "expiresAt">,
+  now: Date,
+): PurchaseStanding {
+  if (purchase.status !== "active") return purchase.status;
+  if (purchase.expiresAt !== null && purchase.expiresAt <= now) return "expired";
+  if (purchase.creditsRemaining === 0) return "used_up";
+  return "active";
+}
+
 /** Credits left in the plans valid for an event, whatever it costs; null = unlimited, 0 = none. */
 export function availableCredits(purchases: CreditSource[], event: CreditEvent) {
   const usable = purchases.filter(

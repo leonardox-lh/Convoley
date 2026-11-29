@@ -18,7 +18,8 @@ import { requireOrganizerToEdit } from "../../../require-organizer";
 export type UpdateEventState =
   | { status: "idle" }
   | { status: "error"; message: string }
-  | { status: "saved"; eventStatus: EventStatus };
+  // savedAt gives each save its own toast, even when nothing else changed.
+  | { status: "saved"; eventStatus: EventStatus; savedAt: number };
 
 export type CancelEventState = { status: "idle" } | { status: "error"; message: string };
 
@@ -52,7 +53,7 @@ export async function updateEventAction(
       eventId: target.data.eventId,
       publish: target.data.intent === "publish",
     });
-    return { status: "saved", eventStatus: status };
+    return { status: "saved", eventStatus: status, savedAt: Date.now() };
   } catch (error) {
     const message = domainErrorMessage(error);
     if (message) return { status: "error", message };
