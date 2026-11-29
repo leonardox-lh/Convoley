@@ -18,7 +18,7 @@ test("HU-08 criterios 1 y 2: agregar pagado, agregar y marcar pagado manual, y q
   await signInToNewEvent(page);
   await page.getByLabel("Nombre").fill(`E2E manual ${Date.now()}`);
   await fillEventSchedule(page);
-  await page.getByLabel("Lugar").fill("Coliseo E2E");
+  await page.getByRole("textbox", { name: "Lugar" }).fill("Coliseo E2E");
   await page.getByLabel("Precio (S/)").fill("15");
   await page.getByLabel("Cupos").fill(String(CAPACITY));
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();

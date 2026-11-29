@@ -18,8 +18,10 @@ test("HU-03: sin cuenta se ven las convocatorias con fecha, lugar, precio y cupo
   await expect(card).toBeVisible();
   await expect(card).toContainText("Coliseo Manuel Bonilla");
   await expect(card).toContainText(/S\/\s?15/);
-  await expect(card).toContainText(/\d+ cupos? libres? de \d+|Llena/);
-  await expect(card).toContainText(/\d{1,2} de \p{L}+ de \d{4}/u);
+  // The upcoming-event card: "13 cupos", a day/month block ("5 Dic") and "sábado · 7:00 p. m.".
+  await expect(card).toContainText(/\d+ cupos|Llena/);
+  await expect(card).toContainText(/\d{1,2}\s?\p{L}{3}/u);
+  await expect(card).toContainText(/\p{L}+ · \d{1,2}:\d{2}/u);
 });
 
 test("HU-03: en 375px no hay scroll horizontal", async ({ page }) => {

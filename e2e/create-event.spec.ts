@@ -13,7 +13,7 @@ async function fillForm(page: Page, title: string, capacity: string) {
   await page.goto(FORM_URL);
   await page.getByLabel("Nombre").fill(title);
   await fillEventSchedule(page);
-  await page.getByLabel("Lugar").fill("Coliseo E2E");
+  await page.getByRole("textbox", { name: "Lugar" }).fill("Coliseo E2E");
   await page.getByLabel("Precio (S/)").fill("12.50");
   await page.getByLabel("Cupos").fill(capacity);
 }
