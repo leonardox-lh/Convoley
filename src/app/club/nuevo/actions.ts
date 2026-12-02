@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { startTrial } from "@/modules/billing";
 import { createClub, findClubBySlug } from "@/modules/clubs";
-import { canCreateClub, currentUserId, SIGN_IN_PATH } from "@/modules/identity";
+import { canCreateClub, currentUserId, grantedTrialDays, SIGN_IN_PATH } from "@/modules/identity";
 import {
   domainErrorMessage,
   logoFromForm,
@@ -30,9 +30,9 @@ export async function createClubAction(
       profile,
       logo: await logoFromForm(formData),
     }));
-    // HU-35: the 30-day free trial starts with the club.
+    // HU-35: the free trial starts with the club, as long as the platform admin granted.
     const club = await findClubBySlug(slug);
-    if (club) await startTrial(club.id);
+    if (club) await startTrial(club.id, (await grantedTrialDays(userId)) ?? undefined);
   } catch (error) {
     const message = domainErrorMessage(error);
     if (message) return { status: "error", message };

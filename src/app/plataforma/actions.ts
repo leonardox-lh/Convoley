@@ -7,7 +7,8 @@ import {
   setClubSuspended,
   StaleSubscriptionError,
 } from "@/modules/billing";
-import { allowClubCreator, revokeClubCreator } from "@/modules/identity";
+import { MAX_TRIAL_DAYS } from "@/modules/billing";
+import { allowClubCreator, revokeClubCreator, searchUsersByEmail } from "@/modules/identity";
 import { requirePlatformAdmin } from "./require-platform-admin";
 
 const PLATFORM_PATH = "/plataforma";
@@ -52,14 +53,42 @@ export async function setSuspendedAction(formData: FormData) {
 }
 
 const creatorEmailSchema = z.object({ email: z.email() });
+const grantSchema = creatorEmailSchema.extend({
+  trialDays: z.coerce.number().int().min(1).max(MAX_TRIAL_DAYS),
+});
+const SEARCH_MIN_LENGTH = 3;
 
-/** Lets this email create a club (with its free trial) once they sign in. */
-export async function allowClubCreatorAction(formData: FormData) {
+export type UserMatch = Awaited<ReturnType<typeof searchUsersByEmail>>[number];
+
+/** Admin only: accounts whose email contains the text, so the admin picks the right one. */
+export async function searchUsersAction(text: string): Promise<UserMatch[]> {
   await requirePlatformAdmin();
-  const parsed = creatorEmailSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return;
-  await allowClubCreator(parsed.data.email);
+  const query = z.string().trim().max(100).safeParse(text);
+  if (!query.success || query.data.length < SEARCH_MIN_LENGTH) return [];
+  return searchUsersByEmail(query.data);
+}
+
+export type GrantState = { status: "idle" } | { status: "error" | "ok"; message: string };
+
+/** Lets this account create a club, with a free trial of the chosen days. */
+export async function allowClubCreatorAction(
+  _previous: GrantState,
+  formData: FormData,
+): Promise<GrantState> {
+  await requirePlatformAdmin();
+  const parsed = grantSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: `Elige un usuario y entre 1 y ${MAX_TRIAL_DAYS} días de prueba.`,
+    };
+  }
+  await allowClubCreator(parsed.data.email, parsed.data.trialDays);
   revalidatePath(PLATFORM_PATH);
+  return {
+    status: "ok",
+    message: `${parsed.data.email} ya puede crear su club con ${parsed.data.trialDays} días de prueba.`,
+  };
 }
 
 /** Only stops new clubs: a club already created with this email keeps working. */

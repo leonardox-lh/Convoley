@@ -17,8 +17,8 @@ interface Deps {
 /** HU-35: starts the free trial of a new club. Safe to call twice. */
 export const makeStartTrial =
   ({ subscriptions, now }: Deps) =>
-  async (clubId: string) => {
-    await subscriptions.ensure(clubId, addDays(now(), TRIAL_DAYS));
+  async (clubId: string, trialDays = TRIAL_DAYS) => {
+    await subscriptions.ensure(clubId, addDays(now(), trialDays));
   };
 
 /** The club's subscription and its state; a club without one gets its trial now. */

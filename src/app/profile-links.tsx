@@ -1,7 +1,15 @@
-import { ChevronRight, type LucideIcon, Package, Ticket, Trophy, UserRound } from "lucide-react";
+import {
+  ChevronRight,
+  type LucideIcon,
+  Package,
+  ShieldCheck,
+  Ticket,
+  Trophy,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { findFirstClubSlugForMember } from "@/modules/clubs";
-import { currentUserId } from "@/modules/identity";
+import { currentUserId, isPlatformAdmin } from "@/modules/identity";
 
 type ProfileLink = { href: string; title: string; text: string; icon: LucideIcon };
 
@@ -38,7 +46,9 @@ const SIGNED_OUT_LINKS: ProfileLink[] = [
 /** The player's own pages, plus their club's panel if they organize one. `exclude` hides the page you're on. */
 export async function ProfileLinks({ exclude }: { exclude?: string }) {
   const userId = await currentUserId();
-  const clubSlug = userId ? await findFirstClubSlugForMember(userId) : null;
+  const [clubSlug, isAdmin] = userId
+    ? await Promise.all([findFirstClubSlugForMember(userId), isPlatformAdmin(userId)])
+    : [null, false];
   const links = (
     userId
       ? [
@@ -50,6 +60,17 @@ export async function ProfileLinks({ exclude }: { exclude?: string }) {
                   title: "Panel de mi club",
                   text: "Convocatorias, cobros y jugadores.",
                   icon: Trophy,
+                },
+              ]
+            : []),
+          // Only the Convoley owners: clubs, subscriptions and who may create a club.
+          ...(isAdmin
+            ? [
+                {
+                  href: "/plataforma",
+                  title: "Plataforma",
+                  text: "Clubes de Convoley y accesos para crear club.",
+                  icon: ShieldCheck,
                 },
               ]
             : []),

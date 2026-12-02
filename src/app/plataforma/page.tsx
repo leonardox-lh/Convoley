@@ -4,12 +4,19 @@ import { Field, fieldClass } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { formatDateInLima, limaMonthRange, parseLimaMonth } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
-import { listSubscriptions, MONTHLY_PRICE_CENTS, type SubscriptionStatus } from "@/modules/billing";
+import {
+  listSubscriptions,
+  MAX_TRIAL_DAYS,
+  MONTHLY_PRICE_CENTS,
+  TRIAL_DAYS,
+  type SubscriptionStatus,
+} from "@/modules/billing";
 import { listAllClubs } from "@/modules/clubs";
 import { listEventsStartingBetween } from "@/modules/events";
 import { countConfirmedRegistrationsByEvent } from "@/modules/registrations";
 import { listClubCreatorEmails } from "@/modules/identity";
-import { allowClubCreatorAction, recordPaymentAction, setSuspendedAction } from "./actions";
+import { recordPaymentAction, setSuspendedAction } from "./actions";
+import { GrantClubAccess } from "./grant-club-access";
 import { RevokeCreatorButton } from "./revoke-creator-button";
 import { requirePlatformAdmin } from "./require-platform-admin";
 
@@ -59,24 +66,11 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
         <div>
           <h2 className="text-lg font-semibold">Acceso para crear club</h2>
           <p className="text-sm text-zinc-500">
-            Solo estos correos pueden crear un club, con su prueba gratis. Deben entrar con ese
-            correo de Google.
+            Busca a la persona (debe haber entrado con Google), elige los días de prueba y dale
+            acceso. Solo estos correos pueden crear un club.
           </p>
         </div>
-        <form action={allowClubCreatorAction} className="flex items-end gap-2">
-          <Field label="Correo" className="flex-1">
-            <input
-              type="email"
-              name="email"
-              required
-              placeholder="organizador@gmail.com"
-              className={fieldClass}
-            />
-          </Field>
-          <Button type="submit" className="h-11">
-            Dar acceso
-          </Button>
-        </form>
+        <GrantClubAccess defaultTrialDays={TRIAL_DAYS} maxTrialDays={MAX_TRIAL_DAYS} />
         {creators.length > 0 && (
           <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
             {creators.map((creator) => (
@@ -84,7 +78,8 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
                 <span className="min-w-0 truncate text-sm">
                   {creator.email}{" "}
                   <span className="text-zinc-500">
-                    · desde el {formatDateInLima(creator.createdAt)}
+                    · {creator.trialDays} días de prueba · desde el{" "}
+                    {formatDateInLima(creator.createdAt)}
                   </span>
                 </span>
                 <RevokeCreatorButton email={creator.email} />

@@ -20,6 +20,7 @@ export const setClubSuspended = makeSetClubSuspended(deps);
 
 export {
   EXPIRY_WARNING_DAYS,
+  MAX_TRIAL_DAYS,
   MONTHLY_PRICE_CENTS,
   TRIAL_DAYS,
   type ClubAccess,

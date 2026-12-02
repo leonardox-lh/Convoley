@@ -145,6 +145,8 @@ model User {
 // Emails the platform admin let create a club (invite-only sign-up); approved before they sign in.
 model ClubCreatorAccess {
   email     String   @id
+  // Free trial of the club they create, chosen by the platform admin when approving.
+  trialDays Int      @default(15)
   createdAt DateTime @default(now())
 }
 

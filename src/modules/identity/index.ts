@@ -79,7 +79,10 @@ export const isPlatformAdmin = (userId: string) =>
 const clubCreators = prismaClubCreatorAccess(db);
 /** Club creation is invite-only: approved emails and the platform admins may create one. */
 export const canCreateClub = async (userId: string) =>
-  (await clubCreators.isAllowed(userId)) || (await isPlatformAdmin(userId));
+  (await clubCreators.trialDaysFor(userId)) !== null || (await isPlatformAdmin(userId));
+/** Trial days the admin granted this user's club; null when there is no approval (e.g. the admin). */
+export const grantedTrialDays = clubCreators.trialDaysFor;
+export const searchUsersByEmail = clubCreators.searchUsers;
 export const listClubCreatorEmails = clubCreators.list;
 export const allowClubCreator = clubCreators.allow;
 export const revokeClubCreator = clubCreators.revoke;

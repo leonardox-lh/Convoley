@@ -1,4 +1,6 @@
 export const TRIAL_DAYS = 15;
+/** The platform admin may give a longer trial when approving a club, up to this. */
+export const MAX_TRIAL_DAYS = 90;
 export const BILLING_PERIOD_DAYS = 30;
 export const MONTHLY_PRICE_CENTS = 4900;
 export const EXPIRY_WARNING_DAYS = 7;
