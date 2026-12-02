@@ -18,10 +18,13 @@ const getClubProfile = cache(readClubProfile);
 export async function generateMetadata({ params }: PageProps<"/[club]">): Promise<Metadata> {
   const club = await getClubProfile((await params).club);
   if (!club) return {};
-  const description = club.description ?? `Convocatorias de vóley de ${club.name}`;
+  const description =
+    club.description ??
+    `Convocatorias de vóley de ${club.name} en Lima: inscríbete a sus partidos y paga desde tu celular.`;
   return {
-    title: `${club.name} · Convoley`,
+    title: `${club.name} · Vóley en Lima · Convoley`,
     description,
+    alternates: { canonical: `/${club.slug}` },
     openGraph: { title: club.name, description, type: "website" },
   };
 }

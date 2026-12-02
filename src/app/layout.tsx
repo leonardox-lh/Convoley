@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { AppBar } from "@/components/back-button";
 import { IntroSplash } from "@/components/intro-splash";
+import { env } from "@/lib/env";
 import { ProfileButton } from "./profile-button";
 import "./globals.css";
 
@@ -16,9 +17,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_DESCRIPTION =
+  "Encuentra convocatorias de vóley en Lima: inscríbete a partidos de tu club, paga con Yape o Plin y mira los equipos. Para clubes, organiza tus convocatorias en un solo link.";
+
 export const metadata: Metadata = {
-  title: "Convoley",
-  description: "Convocatorias, inscripciones y pagos para clubes de vóley.",
+  // Absolute URLs for share previews and canonical links.
+  metadataBase: env.APP_URL ? new URL(env.APP_URL) : undefined,
+  title: "Convoley · Convocatorias de vóley en Lima",
+  description: SITE_DESCRIPTION,
+  applicationName: "Convoley",
+  openGraph: {
+    siteName: "Convoley",
+    locale: "es_PE",
+    type: "website",
+    title: "Convoley · Convocatorias de vóley en Lima",
+    description: SITE_DESCRIPTION,
+  },
 };
 
 // Runs before paint so returning visitors never see the intro flash (key shared with IntroSplash).

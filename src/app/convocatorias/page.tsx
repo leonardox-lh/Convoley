@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { SiteHeader, UpcomingEventsSection } from "../home-sections";
 
-export const metadata: Metadata = { title: "Convocatorias · Convoley" };
+export const metadata: Metadata = {
+  title: "Convocatorias de vóley en Lima · Convoley",
+  description:
+    "Próximos partidos de vóley en Lima: elige una convocatoria, inscríbete y paga desde tu celular.",
+};
 
 /** Every upcoming event of every club, for when the home page shows only the next ones. */
 export default function UpcomingEventsPage() {

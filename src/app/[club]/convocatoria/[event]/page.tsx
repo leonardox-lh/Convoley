@@ -54,7 +54,12 @@ export async function generateMetadata({
   if (!event) return {};
   const title = `${event.title} · ${event.clubName}`;
   const description = shareDescription(event);
-  return { title, description, openGraph: { title, description, type: "website" } };
+  return {
+    title: `${title} · Vóley en Lima`,
+    description,
+    alternates: { canonical: `/${club}/convocatoria/${eventId}` },
+    openGraph: { title, description, type: "website" },
+  };
 }
 
 export default function PublicEventPage({

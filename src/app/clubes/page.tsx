@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { ClubsSection, SiteHeader } from "../home-sections";
 
-export const metadata: Metadata = { title: "Clubes · Convoley" };
+export const metadata: Metadata = {
+  title: "Clubes de vóley en Lima · Convoley",
+  description:
+    "Los clubes y comunidades de vóley de Lima que organizan sus convocatorias en Convoley.",
+};
 
 /** Every club on Convoley, for when the home page shows only the first ones. */
 export default function ClubsPage() {
