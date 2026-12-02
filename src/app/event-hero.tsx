@@ -80,7 +80,7 @@ export function EventHero(props: {
   const isCard = props.variant === "card";
   // Level and category: one row under the time, wrapping when a long community name needs room.
   const chips = (
-    <span className="mt-1 flex flex-wrap gap-1.5 text-xs font-medium whitespace-nowrap text-primary">
+    <span className="mt-1 flex flex-wrap gap-x-1.5 gap-y-1 text-xs font-medium whitespace-nowrap text-primary">
       <span className="rounded-full bg-primary/10 px-2.5 py-0.5">{event.communityName}</span>
       <span className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5">
         <EventCategoryIcon category={event.category} />
@@ -138,7 +138,8 @@ export function EventHero(props: {
           </div>
         )}
         <div className="flex items-center gap-3">
-          <div className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-2xl border text-center">
+          {/* Stretches to the time and chips when they wrap, so both columns stay level. */}
+          <div className="flex w-16 shrink-0 flex-col items-center justify-between self-stretch overflow-hidden rounded-2xl border text-center">
             <span className="w-full bg-primary py-0.5 text-[11px] font-semibold tracking-wide text-primary-foreground uppercase">
               {date.month}
             </span>
