@@ -78,9 +78,9 @@ export function EventHero(props: {
   );
 
   const isCard = props.variant === "card";
-  // Level and category: always both, so they sit under the date as one short row.
+  // Level and category: one row under the time, wrapping when a long community name needs room.
   const chips = (
-    <span className="mt-1 flex gap-1.5 text-xs font-medium whitespace-nowrap text-primary">
+    <span className="mt-1 flex flex-wrap gap-1.5 text-xs font-medium whitespace-nowrap text-primary">
       <span className="rounded-full bg-primary/10 px-2.5 py-0.5">{event.communityName}</span>
       <span className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5">
         <EventCategoryIcon category={event.category} />
