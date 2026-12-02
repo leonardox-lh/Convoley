@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { GenderIcon } from "@/components/gender-icon";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Info } from "lucide-react";
@@ -211,36 +210,61 @@ async function PublicRoster({ eventId, capacity }: { eventId: string; capacity: 
   );
 }
 
-/** Two-column tiles: number badge and short name. The waitlist is numbered E1, E2… in amber. */
+// The number's color tells chico from chica, so the name keeps the whole tile.
+const NUMBER_COLOR = {
+  male: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
+  female: "bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300",
+  none: "bg-primary/10 text-primary",
+} as const;
+const GENDER_LABEL = { male: "chico", female: "chica" } as const;
+
+/** Two-column tiles: number badge colored by gender and the name in one line. The waitlist is E1, E2… */
 function RosterGrid(props: {
   players: (PlayerDetails & { number: number })[];
   waitlist?: boolean;
   "aria-labelledby"?: string;
 }) {
+  const males = props.players.filter((player) => player.gender === "male").length;
+  const females = props.players.filter((player) => player.gender === "female").length;
   return (
-    <ol aria-labelledby={props["aria-labelledby"]} className="grid grid-cols-2 gap-2">
-      {props.players.map((player) => (
-        <li key={player.number} className="min-w-0">
-          <PlayerDetailsTrigger
-            player={player}
-            className="flex w-full min-w-0 items-center gap-2 rounded-xl border bg-card px-2.5 py-2 text-sm transition-colors hover:border-primary/40"
-          >
-            <span
-              className={
-                props.waitlist
-                  ? "flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 px-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : "flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
-              }
-            >
-              {props.waitlist ? `E${player.number}` : player.number}
-            </span>
-            <span className="min-w-0 flex-1 truncate" title={player.name}>
-              {player.name}
-            </span>
-            <GenderIcon gender={player.gender} />
-          </PlayerDetailsTrigger>
-        </li>
-      ))}
-    </ol>
+    <>
+      {!props.waitlist && males + females > 0 && (
+        <p className="flex gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <span aria-hidden className="size-2.5 rounded-full bg-sky-500" />
+            {males} {males === 1 ? "chico" : "chicos"}
+          </span>
+          <span className="flex items-center gap-1">
+            <span aria-hidden className="size-2.5 rounded-full bg-pink-500" />
+            {females} {females === 1 ? "chica" : "chicas"}
+          </span>
+        </p>
+      )}
+      <ol aria-labelledby={props["aria-labelledby"]} className="grid grid-cols-2 gap-1.5">
+        {props.players.map((player) => {
+          const gender =
+            player.gender === "male" || player.gender === "female" ? player.gender : null;
+          const number = props.waitlist ? `E${player.number}` : String(player.number);
+          return (
+            <li key={player.number} className="min-w-0">
+              <PlayerDetailsTrigger
+                player={player}
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-lg border bg-card py-1.5 pr-2 pl-1.5 text-sm transition-colors hover:border-primary/40"
+              >
+                <span
+                  aria-label={gender ? `${number}, ${GENDER_LABEL[gender]}` : number}
+                  className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-semibold tabular-nums ${NUMBER_COLOR[gender ?? "none"]}`}
+                >
+                  {number}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-left" title={player.name}>
+                  {player.name}
+                </span>
+              </PlayerDetailsTrigger>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
