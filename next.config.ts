@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/c/:club/:path*", destination: "/:club/convocatoria/:path*", permanent: true },
+      // Sign-up is Google-only: Google creates the account on first sign-in. The query (?volver=) is kept.
+      { source: "/registro", destination: "/ingresar", permanent: false },
     ];
   },
   experimental: {

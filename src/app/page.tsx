@@ -50,9 +50,7 @@ export default function Home() {
               >
                 Ver convocatorias
               </a>
-              <Suspense
-                fallback={<ClubCta href={REQUEST_ACCESS_PATH} label="Crea tu club" />}
-              >
+              <Suspense fallback={<ClubCta href={REQUEST_ACCESS_PATH} label="Crea tu club" />}>
                 <CreateOrOpenClubCta />
               </Suspense>
             </div>
