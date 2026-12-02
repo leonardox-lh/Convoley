@@ -44,7 +44,7 @@ export function PositionSummary(props: { positions: PositionAvailability[]; team
       <PositionDots positions={props.positions} />
       {showCourt && (
         <Modal
-          title="Así juega cada equipo"
+          title="Así jugará cada equipo"
           onClose={() => setShowCourt(false)}
           className="max-w-sm"
         >
@@ -176,7 +176,7 @@ function Court(props: { positions: PositionAvailability[]; teams: number }) {
         />
         {bench.length > 0 && (
           <text x={COURT.x} y={BENCH_Y - 22} className="fill-muted-foreground text-[9px]">
-            Fuera de la cancha
+            Suplentes
           </text>
         )}
         {players.map((player, index) => {
