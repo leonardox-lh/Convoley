@@ -110,14 +110,14 @@ describe("Cumplir posiciones: lista de espera", () => {
 
   it("al liberarse un cupo pasa el primero que espera esa posición", async () => {
     const { registerGuest, removeRegistration, rows } = fullLineUp();
-    await registerGuest(player("PuntaEspera", "outside_hitter"));
-    await registerGuest(player("ArmadorEspera", "setter"));
+    await registerGuest(player("Puntaespera", "outside_hitter"));
+    await registerGuest(player("Armadorespera", "setter"));
 
     await removeRegistration({ eventId: "evt-1", registrationId: "s1" });
 
     const statusOf = (name: string) => rows.find((row) => row.firstName === name)?.status;
-    expect(statusOf("ArmadorEspera")).toBe("pending_payment");
-    expect(statusOf("PuntaEspera")).toBe("waitlisted");
+    expect(statusOf("Armadorespera")).toBe("pending_payment");
+    expect(statusOf("Puntaespera")).toBe("waitlisted");
   });
 
   it("para esperar también hay que elegir una posición de la estructura", async () => {

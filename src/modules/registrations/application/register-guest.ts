@@ -3,7 +3,7 @@ import {
   DuplicateRegistrationError,
   EventNotOpenError,
 } from "../domain/errors";
-import { isNameTaken } from "../domain/player-name";
+import { formatPlayerName, isNameTaken } from "../domain/player-name";
 import { PhoneNumber } from "../domain/phone-number";
 import { assertPositionAllowed } from "../domain/positions";
 import {
@@ -53,8 +53,9 @@ export async function registerPlayer(
 ) {
   const phone = input.phone ? PhoneNumber.parse(input.phone).value : null;
   const player = {
-    firstName: input.firstName,
-    lastName: input.lastName,
+    // Players type their names any which way; the list shows them all alike.
+    firstName: formatPlayerName(input.firstName),
+    lastName: formatPlayerName(input.lastName),
     phone,
     userId: input.userId,
     position: input.position ?? null,
