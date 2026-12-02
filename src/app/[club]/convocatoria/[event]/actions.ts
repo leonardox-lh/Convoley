@@ -7,7 +7,6 @@ import {
   getPlayerProfile,
   PhoneLinkedToAnotherAccountError,
   savePlayerPhone,
-  signIn,
 } from "@/modules/identity";
 import {
   DuplicatePlayerNameError,
@@ -114,13 +113,4 @@ async function rememberPhone(userId: string, rawPhone: string) {
     throw error;
   }
   await linkGuestRegistrations({ userId, phone });
-}
-
-const eventPathSchema = z.object({ club: z.string().min(1), eventId: z.string().min(1) });
-
-export async function continueWithGoogleAction(formData: FormData): Promise<void> {
-  const { club, eventId } = eventPathSchema.parse(Object.fromEntries(formData));
-  // Built here, not taken from the form, so the redirect can't point anywhere else.
-  const redirectTo = `/${encodeURIComponent(club)}/convocatoria/${encodeURIComponent(eventId)}`;
-  await signIn("google", { redirectTo });
 }

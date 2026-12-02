@@ -6,8 +6,6 @@ import { fillEventSchedule, createdEventShareUrl } from "./helpers/event-form";
 const MOBILE_WIDTH = 375;
 
 // Each run publishes its own event, so repeated runs never fill up a shared seed event.
-// The "Continuar con Google" button only renders with AUTH_GOOGLE_ID/SECRET set; it is not set
-// locally, so that option is checked manually.
 test.use({ viewport: { width: MOBILE_WIDTH, height: 812 } });
 
 let eventUrl: string;

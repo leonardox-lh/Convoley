@@ -6,12 +6,7 @@ import { Info } from "lucide-react";
 import { VolleyballLoader } from "@/components/volleyball";
 
 import { teamSize, type CancellationOutcome, type EventStatus } from "@/modules/events";
-import {
-  currentUserId,
-  getPlayerProfile,
-  isGoogleSignInEnabled,
-  SIGN_IN_PATH,
-} from "@/modules/identity";
+import { currentUserId, getPlayerProfile, SIGN_IN_PATH } from "@/modules/identity";
 import { RETURN_PATH_PARAM } from "../../../ingresar/sign-in-with-password";
 import {
   acceptsWaitlist,
@@ -169,11 +164,9 @@ async function PublicEventContent({ params }: { params: Params }) {
           <RegistrationForm
             waitlistOnly={waitlistOnly}
             paymentInfo={await loadPaymentInfo(club, event.priceCents)}
-            club={club}
             eventId={event.id}
             profile={profile}
             lastChoices={lastChoices}
-            googleEnabled={isGoogleSignInEnabled}
             signInHref={`${SIGN_IN_PATH}?${new URLSearchParams({ [RETURN_PATH_PARAM]: `/${club}/convocatoria/${event.id}` })}`}
             isMixed={event.category === "mixed"}
             positions={positions}

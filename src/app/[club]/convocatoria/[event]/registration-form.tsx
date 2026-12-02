@@ -11,13 +11,11 @@ import { GenderSelect } from "../../../gender-select";
 import { LEVEL_LABELS } from "../../../player-labels";
 import { PositionSelect } from "../../../position-select";
 import { PaymentInstructions, type PaymentInfo } from "./payment-instructions";
-import { continueWithGoogleAction, registerAction, type RegisterState } from "./actions";
+import { registerAction, type RegisterState } from "./actions";
 
 export function RegistrationForm({
-  club,
   eventId,
   profile,
-  googleEnabled,
   signInHref,
   waitlistOnly,
   paymentInfo,
@@ -30,13 +28,11 @@ export function RegistrationForm({
   /** HU-31: mixed events ask the gender, for the minimum of women per team. */
   isMixed: boolean;
   paymentInfo: PaymentInfo;
-  club: string;
   eventId: string;
   /** The event is full: signing up joins the waitlist (HU-12). */
   waitlistOnly: boolean;
   /** The player's account; null when signed out, and then they must sign in to sign up. */
   profile: PlayerProfile | null;
-  googleEnabled: boolean;
   /** Sign-in page that brings the player back to this event. */
   signInHref: string;
   /** Position and level from the player's last sign-up, to prefill the form. */
@@ -117,15 +113,6 @@ export function RegistrationForm({
         <Link href={signInHref} className={buttonVariants({ size: "lg", className: "h-11" })}>
           Iniciar sesión
         </Link>
-        {googleEnabled && (
-          <form action={continueWithGoogleAction} className="flex flex-col">
-            <input type="hidden" name="club" value={club} />
-            <input type="hidden" name="eventId" value={eventId} />
-            <Button type="submit" size="lg" variant="outline">
-              Continuar con Google
-            </Button>
-          </form>
-        )}
       </section>
     );
   }
