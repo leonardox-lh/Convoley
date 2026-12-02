@@ -114,7 +114,7 @@ export { EventFullError, DuplicateRegistrationError } from "./domain/errors";
 Delgado: valida con Zod, llama al caso de uso y traduce errores a mensajes para el usuario.
 
 ```ts
-// app/c/[club]/[event]/actions.ts
+// app/[club]/convocatoria/[event]/actions.ts
 "use server";
 export async function registerAction(formData: FormData) {
   const input = registerSchema.parse(Object.fromEntries(formData));

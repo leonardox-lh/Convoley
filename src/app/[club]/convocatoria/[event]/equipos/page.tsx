@@ -4,11 +4,11 @@ import { Suspense } from "react";
 import { GenderIcon } from "@/components/gender-icon";
 import { VolleyballLoader } from "@/components/volleyball";
 import { listEventTeams } from "@/modules/registrations";
-import { EmptyTab } from "../../../../[club]/empty-tab";
+import { EmptyTab } from "../../../(club)/empty-tab";
 import { POSITION_LABELS } from "../../../../player-labels";
 import { loadEventPreview } from "../event-preview";
 
-type Props = PageProps<"/c/[club]/[event]/equipos">;
+type Props = PageProps<"/[club]/convocatoria/[event]/equipos">;
 
 /** The teams as the organizer built them, only to look. */
 export default function PublicTeamsPage({ params }: Props) {

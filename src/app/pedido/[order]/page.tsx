@@ -16,7 +16,7 @@ import {
   MAX_VOUCHER_BYTES,
 } from "@/modules/payments";
 import { findOrder } from "@/modules/store";
-import { PaymentInstructions } from "../../c/[club]/[event]/payment-instructions";
+import { PaymentInstructions } from "../../[club]/convocatoria/[event]/payment-instructions";
 import { MercadoPagoCheckout } from "../../inscripcion/[registration]/mercado-pago-checkout";
 import { VoucherForm } from "../../inscripcion/[registration]/voucher-form";
 import { ORDER_STATUS_BADGE_CLASSES, ORDER_STATUS_LABELS } from "../../order-status";

@@ -129,8 +129,8 @@ describe("HU-04: link de Google Maps", () => {
 });
 
 describe("HU-04 criterio 3: link para compartir", () => {
-  it("HU-04: eventSharePath arma /c/<club>/<id>", () => {
-    expect(eventSharePath("voley-miraflores", "evt1")).toBe("/c/voley-miraflores/evt1");
+  it("HU-04: eventSharePath arma /<club>/convocatoria/<id>", () => {
+    expect(eventSharePath("voley-miraflores", "evt1")).toBe("/voley-miraflores/convocatoria/evt1");
   });
 });
 

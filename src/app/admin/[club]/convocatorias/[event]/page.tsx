@@ -129,7 +129,7 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
         variant="card"
         action={
           <CopyButton
-            text={`${origin}/c/${clubSlug}/${event.id}`}
+            text={`${origin}/${clubSlug}/convocatoria/${event.id}`}
             label="Link convocatoria"
             showLabel
             className={STACKED_ACTION_CLASS}

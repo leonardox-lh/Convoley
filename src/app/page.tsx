@@ -1,4 +1,4 @@
-import { ChevronRight, type LucideIcon, Package, Ticket, Trophy, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { VolleyballIcon } from "@/components/volleyball";
@@ -14,11 +14,11 @@ import {
   SiteHeader,
   UpcomingEventsSection,
 } from "./home-sections";
+import { REQUEST_ACCESS_PATH } from "./crear-club/request-access";
+import { ProfileLinks } from "./profile-links";
 
 const HOME_CLUBS_LIMIT = 6;
 const HOME_EVENTS_LIMIT = 7;
-
-type ProfileLink = { href: string; title: string; text: string; icon: LucideIcon };
 
 /** Home for everyone: the clubs on Convoley, the next events of all of them and your profile. */
 export default function Home() {
@@ -50,7 +50,9 @@ export default function Home() {
               >
                 Ver convocatorias
               </a>
-              <Suspense fallback={<ClubCta href="/registro" label="Crea tu club gratis" />}>
+              <Suspense
+                fallback={<ClubCta href={REQUEST_ACCESS_PATH} label="Crea tu club" />}
+              >
                 <CreateOrOpenClubCta />
               </Suspense>
             </div>
@@ -59,9 +61,9 @@ export default function Home() {
 
         <ClubsSection title="Clubes" limit={HOME_CLUBS_LIMIT} />
 
-        <UpcomingEventsSection title="Próximas convocatorias" limit={HOME_EVENTS_LIMIT} />
+        <UpcomingEventsSection title="Convocatorias" limit={HOME_EVENTS_LIMIT} />
 
-        <HomeSection id="perfil" title="Mi perfil">
+        <HomeSection id="perfil" title="Mi perfil" icon={UserRound}>
           <Suspense fallback={<CardSkeletons className="grid gap-3 sm:grid-cols-2" />}>
             <ProfileLinks />
           </Suspense>
@@ -78,7 +80,7 @@ async function CreateOrOpenClubCta() {
   return clubSlug ? (
     <ClubCta href={`/admin/${clubSlug}`} label="Ver mi club" />
   ) : (
-    <ClubCta href="/registro" label="Crea tu club gratis" />
+    <ClubCta href={REQUEST_ACCESS_PATH} label="Crea tu club" />
   );
 }
 
@@ -93,72 +95,5 @@ function ClubCta({ href, label }: { href: string; label: string }) {
     >
       {label}
     </Link>
-  );
-}
-
-const SIGNED_IN_LINKS: ProfileLink[] = [
-  { href: "/perfil", title: "Mis datos", text: "Tu nombre y tu celular.", icon: UserRound },
-  {
-    href: "/mis-inscripciones",
-    title: "Mis inscripciones",
-    text: "Tus partidos y el estado de tus pagos.",
-    icon: Ticket,
-  },
-  {
-    href: "/mis-pedidos",
-    title: "Mis pedidos",
-    text: "Lo que compraste en la tienda y lo que falta pagar.",
-    icon: Package,
-  },
-  {
-    href: "/admin",
-    title: "Panel de mi club",
-    text: "Convocatorias, cobros y jugadores.",
-    icon: Trophy,
-  },
-];
-const SIGNED_OUT_LINKS: ProfileLink[] = [
-  {
-    href: "/mis-inscripciones",
-    title: "Soy jugador",
-    text: "Ingresa con Google y mira tus inscripciones.",
-    icon: Ticket,
-  },
-  {
-    href: "/ingresar",
-    title: "Soy organizador",
-    text: "Ingresa al panel de tu club.",
-    icon: Trophy,
-  },
-];
-
-async function ProfileLinks() {
-  const links = (await currentUserId()) ? SIGNED_IN_LINKS : SIGNED_OUT_LINKS;
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {links.map(({ href, title, text, icon: Icon }) => (
-        <li key={href}>
-          <Link href={href} className="card-interactive group flex items-center gap-4 p-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-medium">{title}</span>
-              <span className="text-sm text-muted-foreground">{text}</span>
-            </span>
-            <Chevron />
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Chevron() {
-  return (
-    <ChevronRight
-      className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-      aria-hidden
-    />
   );
 }

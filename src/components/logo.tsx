@@ -5,7 +5,16 @@ import { cn } from "@/lib/utils";
  * Convoley wordmark: both "o" are the glossy volleyball of the event flyers.
  * Letters and drawings are decorative; screen readers get the plain name.
  */
-export function Logo({ className, size = "md" }: { className?: string; size?: "md" | "lg" }) {
+export function Logo({
+  className,
+  size = "md",
+  bounce = false,
+}: {
+  className?: string;
+  size?: "md" | "lg";
+  /** The "o" of "voley" bounces every few seconds (globals.css, .logo-ball-bounce). */
+  bounce?: boolean;
+}) {
   return (
     <span
       className={cn(
@@ -18,9 +27,20 @@ export function Logo({ className, size = "md" }: { className?: string; size?: "m
       <span aria-hidden className="inline-flex items-baseline">
         C<Ball />n
         <span data-logo-accent className="inline-flex items-baseline text-primary">
-          v<Ball />
+          v{bounce ? <BouncingBall /> : <Ball />}
           ley
         </span>
+      </span>
+    </span>
+  );
+}
+
+function BouncingBall() {
+  return (
+    <span className="relative inline-flex items-baseline">
+      <span className="logo-ball-shadow" />
+      <span className="logo-ball-bounce inline-flex items-baseline">
+        <Ball />
       </span>
     </span>
   );

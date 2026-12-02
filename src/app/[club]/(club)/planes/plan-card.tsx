@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Modal } from "@/components/modal";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { REGISTRATION_STATUS_BADGE_CLASSES } from "../../registration-status";
-import { PlanThumb } from "../../plan-thumb";
+import { REGISTRATION_STATUS_BADGE_CLASSES } from "../../../registration-status";
+import { PlanThumb } from "../../../plan-thumb";
 
 export interface PublicPlan {
   name: string;

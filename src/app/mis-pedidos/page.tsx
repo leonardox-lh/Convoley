@@ -5,13 +5,13 @@ import { Suspense } from "react";
 import { ClubLogo } from "@/components/club-logo";
 import { PageHeading } from "@/components/page-heading";
 import { VolleyballLoader } from "@/components/volleyball";
-import { buttonVariants } from "@/components/ui/button";
 import { formatTimeRangeInLima, formatWeekdayDateInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { clubLogoPath, findClubNamesByIds } from "@/modules/clubs";
 import { listEventSummaries } from "@/modules/events";
-import { currentUserId } from "@/modules/identity";
+import { redirect } from "next/navigation";
+import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
 import { listPlayerOrders } from "@/modules/store";
 import { RETURN_PATH_PARAM } from "../ingresar/sign-in-with-password";
 import { ORDER_STATUS_BADGE_CLASSES, ORDER_STATUS_LABELS } from "../order-status";
@@ -35,17 +35,7 @@ export default function MyOrdersPage() {
 async function MyOrders() {
   const userId = await currentUserId();
   if (!userId) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-zinc-500">Inicia sesión para ver tus pedidos y pagarlos.</p>
-        <Link
-          href={`/ingresar?${RETURN_PATH_PARAM}=${encodeURIComponent(PAGE_PATH)}`}
-          className={cn(buttonVariants({ size: "lg" }), "h-11")}
-        >
-          Iniciar sesión
-        </Link>
-      </div>
-    );
+    redirect(`${SIGN_IN_PATH}?${new URLSearchParams({ [RETURN_PATH_PARAM]: PAGE_PATH })}`);
   }
 
   const orders = await listPlayerOrders(userId);

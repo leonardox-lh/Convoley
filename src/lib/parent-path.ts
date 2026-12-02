@@ -8,7 +8,7 @@ const CLUB_TABS = new Set(["tienda", "planes"]);
  */
 export function parentPath(pathname: string): string {
   const segments = pathname.split("/").filter(Boolean);
-  if (segments[0] === "c" && segments.length === 3) return `/${segments[1]}`;
+  if (segments[1] === "convocatoria" && segments.length === 3) return `/${segments[0]}`;
   if (segments[0] === "admin" && segments.length > 2) {
     const up = segments.slice(0, -1);
     while (SEGMENTS_WITHOUT_PAGE.has(up.at(-1) ?? "")) up.pop();

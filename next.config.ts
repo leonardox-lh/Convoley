@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Event links shared before the move (/c/<club>/<event>) keep working.
+  async redirects() {
+    return [
+      { source: "/c/:club/:path*", destination: "/:club/convocatoria/:path*", permanent: true },
+    ];
+  },
   experimental: {
     // Logos (2 MB), payment vouchers (5 MB, HU-14) and a new product with its 5 photos of 2 MB
     // go through server actions (default: 1 MB).

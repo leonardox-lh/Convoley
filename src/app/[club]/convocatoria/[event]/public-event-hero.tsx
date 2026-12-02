@@ -45,7 +45,7 @@ export async function PublicEventSteps({ club, eventId }: { club: string; eventI
   const { teams } = await listEventTeams(eventId);
   return (
     <EventSteps
-      basePath={`/c/${club}/${eventId}`}
+      basePath={`/${club}/convocatoria/${eventId}`}
       teamsReady={teams.length >= MIN_TEAMS_TO_PLAY}
       lockedHint="El organizador aún no arma los equipos."
       className="px-0 pt-0"

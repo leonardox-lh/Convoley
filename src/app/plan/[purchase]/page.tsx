@@ -14,7 +14,7 @@ import {
   MAX_VOUCHER_BYTES,
 } from "@/modules/payments";
 import { findPlanPurchase } from "@/modules/plans";
-import { PaymentInstructions } from "../../c/[club]/[event]/payment-instructions";
+import { PaymentInstructions } from "../../[club]/convocatoria/[event]/payment-instructions";
 import { MercadoPagoCheckout } from "../../inscripcion/[registration]/mercado-pago-checkout";
 import { PAYER_NOTE_MAX_LENGTH } from "../../inscripcion/[registration]/payer-note";
 import { VoucherForm } from "../../inscripcion/[registration]/voucher-form";

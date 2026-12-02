@@ -34,7 +34,7 @@ test("HU-03: en 375px no hay scroll horizontal", async ({ page }) => {
 test("HU-03: tocar una convocatoria lleva a su página", async ({ page }) => {
   await page.goto(`/${CLUB_SLUG}`);
   await page.getByRole("link", { name: /Mixto intermedio/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/c/${CLUB_SLUG}/[^/]+$`));
+  await expect(page).toHaveURL(new RegExp(`/${CLUB_SLUG}/convocatoria/[^/]+$`));
 });
 
 test("HU-03: un club que no existe responde 404", async ({ page }) => {
@@ -44,7 +44,7 @@ test("HU-03: un club que no existe responde 404", async ({ page }) => {
 });
 
 test("HU-03: una convocatoria que no existe responde 404", async ({ page }) => {
-  const response = await page.goto(`/c/${CLUB_SLUG}/no-existe`);
+  const response = await page.goto(`/${CLUB_SLUG}/convocatoria/no-existe`);
   expect(response?.status()).toBe(404);
 });
 

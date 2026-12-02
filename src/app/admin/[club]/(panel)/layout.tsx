@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { can } from "@/modules/clubs";
-import { ClubTabs } from "../../../[club]/club-tabs";
+import { ClubTabs } from "../../../[club]/(club)/club-tabs";
 import { requireOrganizer } from "../require-organizer";
 
 /**

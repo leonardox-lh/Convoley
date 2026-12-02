@@ -3,6 +3,7 @@
 import { ImageUp } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { RemovePhotoCorner } from "./photo-picker";
 
 /**
  * Photo upload drawn like the other fields: a dashed tap area with the chosen file's name and a
@@ -17,6 +18,8 @@ export function FileField(props: {
   hint?: React.ReactNode;
   /** The image already saved, shown until another file is chosen. */
   currentImage?: string | null;
+  /** Shows a trash on the box's corner while the saved image is showing. */
+  onRemoveCurrent?: () => void;
 }) {
   const [chosen, setChosen] = useState<{ names: string; preview: string | null } | null>(null);
   const preview = chosen ? chosen.preview : (props.currentImage ?? null);
@@ -77,6 +80,13 @@ export function FileField(props: {
                   : "Toca para elegir una foto")}
           </span>
         </span>
+        {props.onRemoveCurrent && props.currentImage && !chosen && (
+          <RemovePhotoCorner
+            label="Quitar imagen"
+            className="rounded-full"
+            onClick={props.onRemoveCurrent}
+          />
+        )}
       </span>
       {props.hint && <span className="px-1 text-xs text-muted-foreground">{props.hint}</span>}
     </label>

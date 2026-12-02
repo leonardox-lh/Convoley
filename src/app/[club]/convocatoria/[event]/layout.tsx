@@ -9,7 +9,7 @@ import { loadEventPreview } from "./event-preview";
 import { STACKED_ACTION_CLASS } from "../../../event-hero";
 import { PublicEventHero, PublicEventSteps } from "./public-event-hero";
 
-type Props = LayoutProps<"/c/[club]/[event]">;
+type Props = LayoutProps<"/[club]/convocatoria/[event]">;
 
 /** The event's header and its three steps stay put; only the step's page below loads. */
 export default function PublicEventLayout({ children, params }: Props) {
@@ -39,7 +39,7 @@ async function EventHeader({ params }: Pick<Props, "params">) {
         event={event}
         action={
           <CopyButton
-            text={`${origin}/c/${club}/${event.id}`}
+            text={`${origin}/${club}/convocatoria/${event.id}`}
             label="Link convocatoria"
             showLabel
             className={STACKED_ACTION_CLASS}

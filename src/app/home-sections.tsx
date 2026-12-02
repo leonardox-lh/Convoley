@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronRight, Shield, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -41,11 +41,14 @@ export function SiteHeader({ back = false }: { back?: boolean }) {
 export function HomeSection({
   id,
   title,
+  icon: Icon,
   action,
   children,
 }: {
   id: string;
   title: string;
+  /** Blue icon at the left of the title. */
+  icon?: LucideIcon;
   /** Shown at the right of the title, e.g. "Ver más". */
   action?: React.ReactNode;
   children: React.ReactNode;
@@ -53,7 +56,15 @@ export function HomeSection({
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="flex scroll-mt-20 flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 id={`${id}-heading`} className="text-2xl font-semibold tracking-tight">
+        <h2
+          id={`${id}-heading`}
+          className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight"
+        >
+          {Icon && (
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Icon className="size-5" aria-hidden />
+            </span>
+          )}
           {title}
         </h2>
         {action}
@@ -103,7 +114,7 @@ export function ClubsSection({ title, limit }: { title: string; limit?: number }
   return (
     <Suspense
       fallback={
-        <HomeSection id="clubes" title={title}>
+        <HomeSection id="clubes" title={title} icon={Shield}>
           <CardSkeletons className={CLUB_GRID_CLASS} />
         </HomeSection>
       }
@@ -120,6 +131,7 @@ async function Clubs({ title, limit }: { title: string; limit?: number }) {
     <HomeSection
       id="clubes"
       title={title}
+      icon={Shield}
       action={clubs.length < all.length && <SeeMoreLink href="/clubes" label="Ver más clubes" />}
     >
       {clubs.length === 0 ? (
@@ -170,7 +182,7 @@ export function UpcomingEventsSection({ title, limit }: { title: string; limit?:
   return (
     <Suspense
       fallback={
-        <HomeSection id="convocatorias" title={title}>
+        <HomeSection id="convocatorias" title={title} icon={CalendarDays}>
           <CardSkeletons className={EVENT_LIST_CLASS} />
         </HomeSection>
       }
@@ -187,6 +199,7 @@ async function UpcomingEvents({ title, limit }: { title: string; limit?: number 
     <HomeSection
       id="convocatorias"
       title={title}
+      icon={CalendarDays}
       action={limit && hasMore && <SeeMoreLink href="/convocatorias" label="Ver más" />}
     >
       {cards.length === 0 ? (

@@ -10,7 +10,7 @@ import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { currentUserId, getPlayerProfile, isGoogleSignInEnabled } from "@/modules/identity";
 import { Toast } from "@/components/toast";
 import { listPlans, listPlayerPlanPurchases, purchaseStanding } from "@/modules/plans";
-import { planTermsText } from "../../plan-terms";
+import { planTermsText } from "../../../plan-terms";
 import { signInToBuyPlanAction } from "./actions";
 import { BuyPlanForm } from "./buy-plan-form";
 import { PlanCard } from "./plan-card";

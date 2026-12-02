@@ -4,21 +4,23 @@ import { PageHeading } from "@/components/page-heading";
 import { VolleyballLoader } from "@/components/volleyball";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Button } from "@/components/ui/button";
 import { formatTimeRangeInLima, formatWeekdayDateInLima } from "@/lib/lima-time";
 import { cn } from "@/lib/utils";
 import { ClubLogo } from "@/components/club-logo";
 import { clubLogoPath } from "@/modules/clubs";
 import { listEventSummaries } from "@/modules/events";
-import { currentUserId, isGoogleSignInEnabled } from "@/modules/identity";
+import { redirect } from "next/navigation";
+import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
 import { listPlayerRegistrations } from "@/modules/registrations";
 import {
   REGISTRATION_STATUS_BADGE_CLASSES,
   REGISTRATION_STATUS_LABELS,
 } from "../registration-status";
-import { signInToMyRegistrationsAction } from "./actions";
+import { RETURN_PATH_PARAM } from "../ingresar/sign-in-with-password";
 
 export const metadata: Metadata = { title: "Mis inscripciones · Convoley" };
+
+const PAGE_PATH = "/mis-inscripciones";
 
 export default function MyRegistrationsPage() {
   return (
@@ -34,20 +36,7 @@ export default function MyRegistrationsPage() {
 async function MyRegistrations() {
   const userId = await currentUserId();
   if (!userId) {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-sm text-zinc-500">
-          Ingresa con Google para ver tus inscripciones y su estado de pago.
-        </p>
-        {isGoogleSignInEnabled && (
-          <form action={signInToMyRegistrationsAction}>
-            <Button type="submit" size="lg" variant="outline" className="h-11 w-full">
-              Continuar con Google
-            </Button>
-          </form>
-        )}
-      </div>
-    );
+    redirect(`${SIGN_IN_PATH}?${new URLSearchParams({ [RETURN_PATH_PARAM]: PAGE_PATH })}`);
   }
 
   const registrations = await listPlayerRegistrations(userId);
@@ -69,7 +58,7 @@ async function MyRegistrations() {
           <li key={registration.id}>
             {/* The whole card opens the event: paying and the details live there. */}
             <Link
-              href={`/c/${event.clubSlug}/${event.id}`}
+              href={`/${event.clubSlug}/convocatoria/${event.id}`}
               className="flex flex-col gap-2 rounded-2xl border bg-card p-3 transition-colors hover:border-primary/40"
             >
               <div className="flex items-start gap-3">

@@ -8,7 +8,9 @@ import { listSubscriptions, MONTHLY_PRICE_CENTS, type SubscriptionStatus } from 
 import { listAllClubs } from "@/modules/clubs";
 import { listEventsStartingBetween } from "@/modules/events";
 import { countConfirmedRegistrationsByEvent } from "@/modules/registrations";
-import { recordPaymentAction, setSuspendedAction } from "./actions";
+import { listClubCreatorEmails } from "@/modules/identity";
+import { allowClubCreatorAction, recordPaymentAction, setSuspendedAction } from "./actions";
+import { RevokeCreatorButton } from "./revoke-creator-button";
 import { requirePlatformAdmin } from "./require-platform-admin";
 
 export const metadata: Metadata = { title: "Plataforma · Convoley", robots: { index: false } };
@@ -35,10 +37,11 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
   await requirePlatformAdmin();
   const month = parseLimaMonth((await searchParams).mes);
   const { from, to } = limaMonthRange(month);
-  const [clubs, subscriptions, events] = await Promise.all([
+  const [clubs, subscriptions, events, creators] = await Promise.all([
     listAllClubs(),
     listSubscriptions(),
     listEventsStartingBetween(from, to),
+    listClubCreatorEmails(),
   ]);
   const registrationsByEvent = await countConfirmedRegistrationsByEvent(events.map((e) => e.id));
   const usage = new Map<string, { events: number; registrations: number }>();
@@ -52,6 +55,44 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
 
   return (
     <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
+        <div>
+          <h2 className="text-lg font-semibold">Acceso para crear club</h2>
+          <p className="text-sm text-zinc-500">
+            Solo estos correos pueden crear un club, con su prueba gratis. Deben entrar con ese
+            correo de Google.
+          </p>
+        </div>
+        <form action={allowClubCreatorAction} className="flex items-end gap-2">
+          <Field label="Correo" className="flex-1">
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="organizador@gmail.com"
+              className={fieldClass}
+            />
+          </Field>
+          <Button type="submit" className="h-11">
+            Dar acceso
+          </Button>
+        </form>
+        {creators.length > 0 && (
+          <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+            {creators.map((creator) => (
+              <li key={creator.email} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0 truncate text-sm">
+                  {creator.email}{" "}
+                  <span className="text-zinc-500">
+                    · desde el {formatDateInLima(creator.createdAt)}
+                  </span>
+                </span>
+                <RevokeCreatorButton email={creator.email} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Clubes en Convoley</h1>
         <form className="flex items-end gap-2">

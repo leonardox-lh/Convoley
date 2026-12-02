@@ -3,23 +3,17 @@ import { isGoogleSignInEnabled } from "@/modules/identity";
 import { signInWithGoogleAction } from "./actions";
 import { RETURN_PATH_PARAM } from "./sign-in-with-password";
 
-/** "Continuar con Google" plus the divider before the email form; hidden without Google keys. */
+/** "Continuar con Google"; hidden without Google keys. */
 export function GoogleSignInButton({ returnPath }: { returnPath: string }) {
   if (!isGoogleSignInEnabled) return null;
   return (
-    <>
-      <form action={signInWithGoogleAction}>
-        <input type="hidden" name={RETURN_PATH_PARAM} value={returnPath} />
-        <Button type="submit" variant="outline" size="lg" className="h-11 w-full gap-3">
-          <GoogleIcon />
-          Continuar con Google
-        </Button>
-      </form>
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />o con tu correo
-        <span className="h-px flex-1 bg-border" />
-      </div>
-    </>
+    <form action={signInWithGoogleAction}>
+      <input type="hidden" name={RETURN_PATH_PARAM} value={returnPath} />
+      <Button type="submit" variant="outline" size="lg" className="h-11 w-full gap-3">
+        <GoogleIcon />
+        Continuar con Google
+      </Button>
+    </form>
   );
 }
 

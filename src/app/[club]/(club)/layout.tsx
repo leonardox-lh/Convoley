@@ -8,7 +8,7 @@ import { Logo } from "@/components/logo";
 import { VolleyballIcon } from "@/components/volleyball";
 import { heroBackground } from "@/components/page-heading";
 import { clubLogoPath, getClubProfile } from "@/modules/clubs";
-import { ProfileButton } from "../profile-button";
+import { ProfileButton } from "../../profile-button";
 import { ClubDescription } from "./club-description";
 import { ClubTabs } from "./club-tabs";
 

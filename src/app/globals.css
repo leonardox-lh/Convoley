@@ -192,6 +192,75 @@ select.peer {
   @apply text-brand-ball;
 }
 
+/* Logo ball (sign-in panel): rests, then every ~4.5 s hops up and drops back with a squash,
+   a small rebound and a shadow that shrinks while it is in the air. */
+.logo-ball-bounce {
+  transform-origin: 50% 100%;
+  animation: logo-ball-bounce 4.5s infinite;
+}
+.logo-ball-shadow {
+  position: absolute;
+  bottom: -0.06em;
+  left: 50%;
+  width: 0.42em;
+  height: 0.08em;
+  margin-left: -0.21em;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  filter: blur(0.025em);
+  animation: logo-ball-shadow 4.5s infinite;
+}
+@keyframes logo-ball-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  8% {
+    transform: translateY(-0.7em);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  15% {
+    transform: translateY(0) scale(1.12, 0.86);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  19% {
+    transform: translateY(-0.16em) scale(0.97, 1.03);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  23% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+  26% {
+    transform: translateY(0);
+  }
+}
+@keyframes logo-ball-shadow {
+  0%,
+  26%,
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  8% {
+    transform: scaleX(0.45);
+    opacity: 0.35;
+  }
+  15% {
+    transform: scaleX(1.15);
+    opacity: 1;
+  }
+  19% {
+    transform: scaleX(0.85);
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-ball-bounce,
+  .logo-ball-shadow {
+    animation: none;
+  }
+}
+
 @keyframes toast-timer {
   from {
     transform: scaleX(1);

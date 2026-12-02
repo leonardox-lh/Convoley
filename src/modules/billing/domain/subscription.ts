@@ -1,4 +1,4 @@
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 15;
 export const BILLING_PERIOD_DAYS = 30;
 export const MONTHLY_PRICE_CENTS = 4900;
 export const EXPIRY_WARNING_DAYS = 7;

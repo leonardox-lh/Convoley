@@ -3,13 +3,14 @@
 import { redirect } from "next/navigation";
 import { startTrial } from "@/modules/billing";
 import { createClub, findClubBySlug } from "@/modules/clubs";
-import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
+import { canCreateClub, currentUserId, SIGN_IN_PATH } from "@/modules/identity";
 import {
   domainErrorMessage,
   logoFromForm,
   newClubSchema,
   type ClubFormState,
 } from "../club-form-schema";
+import { REQUEST_ACCESS_PATH } from "../../crear-club/request-access";
 
 export async function createClubAction(
   _previous: ClubFormState,
@@ -17,6 +18,7 @@ export async function createClubAction(
 ): Promise<ClubFormState> {
   const userId = await currentUserId();
   if (!userId) redirect(SIGN_IN_PATH);
+  if (!(await canCreateClub(userId))) redirect(REQUEST_ACCESS_PATH);
   const parsed = newClubSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
   const profile = parsed.data;

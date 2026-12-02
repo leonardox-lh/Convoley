@@ -43,12 +43,12 @@ const CANCELLATION_NOTES: Record<CancellationOutcome, string> = {
   balance: "Si ya pagaste, tu pago queda como saldo a favor para otra convocatoria del club.",
 };
 
-type Params = PageProps<"/c/[club]/[event]">["params"];
+type Params = PageProps<"/[club]/convocatoria/[event]">["params"];
 
 // Title and description WhatsApp shows with the link (HU-11); the image is opengraph-image.tsx.
 export async function generateMetadata({
   params,
-}: PageProps<"/c/[club]/[event]">): Promise<Metadata> {
+}: PageProps<"/[club]/convocatoria/[event]">): Promise<Metadata> {
   const { club, event: eventId } = await params;
   const event = await loadEventPreview(club, eventId);
   if (!event) return {};
@@ -57,7 +57,10 @@ export async function generateMetadata({
   return { title, description, openGraph: { title, description, type: "website" } };
 }
 
-export default function PublicEventPage({ params, searchParams }: PageProps<"/c/[club]/[event]">) {
+export default function PublicEventPage({
+  params,
+  searchParams,
+}: PageProps<"/[club]/convocatoria/[event]">) {
   return (
     <main className="flex flex-col gap-5">
       <Suspense fallback={<VolleyballLoader />}>
@@ -72,7 +75,7 @@ export default function PublicEventPage({ params, searchParams }: PageProps<"/c/
 async function CancelledNotice({
   searchParams,
 }: {
-  searchParams: PageProps<"/c/[club]/[event]">["searchParams"];
+  searchParams: PageProps<"/[club]/convocatoria/[event]">["searchParams"];
 }) {
   const { cancelado } = await searchParams;
   // Always rendered, so the toast keeps its message when a refresh drops the param.
@@ -166,7 +169,7 @@ async function PublicEventContent({ params }: { params: Params }) {
             profile={profile}
             lastChoices={lastChoices}
             googleEnabled={isGoogleSignInEnabled}
-            signInHref={`${SIGN_IN_PATH}?${new URLSearchParams({ [RETURN_PATH_PARAM]: `/c/${club}/${event.id}` })}`}
+            signInHref={`${SIGN_IN_PATH}?${new URLSearchParams({ [RETURN_PATH_PARAM]: `/${club}/convocatoria/${event.id}` })}`}
             isMixed={event.category === "mixed"}
             positions={positions}
           />

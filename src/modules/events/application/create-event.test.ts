@@ -42,10 +42,10 @@ const input = (overrides: Partial<CreateEventInput> = {}): CreateEventInput => (
 });
 
 describe("HU-04: createEvent", () => {
-  it("HU-04: genera el link para compartir /c/<club>/<id>", async () => {
+  it("HU-04: genera el link para compartir /<club>/convocatoria/<id>", async () => {
     const { createEvent, saved } = setup();
     const result = await createEvent(input());
-    expect(result).toEqual({ id: "evt-1", sharePath: "/c/voley-miraflores/evt-1" });
+    expect(result).toEqual({ id: "evt-1", sharePath: "/voley-miraflores/convocatoria/evt-1" });
     expect(saved[0]).toMatchObject({ clubId: "club-1", status: "published", priceCents: 1500 });
   });
 

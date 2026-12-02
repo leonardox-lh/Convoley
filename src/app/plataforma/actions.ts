@@ -7,6 +7,7 @@ import {
   setClubSuspended,
   StaleSubscriptionError,
 } from "@/modules/billing";
+import { allowClubCreator, revokeClubCreator } from "@/modules/identity";
 import { requirePlatformAdmin } from "./require-platform-admin";
 
 const PLATFORM_PATH = "/plataforma";
@@ -47,5 +48,25 @@ export async function setSuspendedAction(formData: FormData) {
     clubId: parsed.data.clubId,
     suspended: parsed.data.suspended === "true",
   });
+  revalidatePath(PLATFORM_PATH);
+}
+
+const creatorEmailSchema = z.object({ email: z.email() });
+
+/** Lets this email create a club (with its free trial) once they sign in. */
+export async function allowClubCreatorAction(formData: FormData) {
+  await requirePlatformAdmin();
+  const parsed = creatorEmailSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  await allowClubCreator(parsed.data.email);
+  revalidatePath(PLATFORM_PATH);
+}
+
+/** Only stops new clubs: a club already created with this email keeps working. */
+export async function revokeClubCreatorAction(formData: FormData) {
+  await requirePlatformAdmin();
+  const parsed = creatorEmailSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  await revokeClubCreator(parsed.data.email);
   revalidatePath(PLATFORM_PATH);
 }

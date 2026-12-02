@@ -27,7 +27,7 @@ describe("HU-05: getOrganizerEvent", () => {
     expect(result).toMatchObject({
       status: "draft",
       confirmedCount: 7,
-      sharePath: "/c/voley/evt-1",
+      sharePath: "/voley/convocatoria/evt-1",
     });
   });
 

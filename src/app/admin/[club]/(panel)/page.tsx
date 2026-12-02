@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   ChartColumn,
   ChevronRight,
   Clock,
@@ -62,6 +63,8 @@ async function ClubAdminHome({ params }: Pick<Props, "params">) {
   if (!club || !events) notFound();
   const canManage = can(organizer.role, "manage_club");
   const links: [string, string, LucideIcon][] = [
+    // Every organizer runs game days, so every organizer can find past events.
+    ["convocatorias", "Mis convocatorias", CalendarDays],
     ...(canManage ? ADMIN_LINKS : []),
     ["pedidos", "Pedidos", Package],
   ];

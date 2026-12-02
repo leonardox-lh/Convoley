@@ -6,7 +6,7 @@ import { findClubBySlug } from "@/modules/clubs";
 import { currentUserId, signIn } from "@/modules/identity";
 import { buyPlan, PlanAlreadyOpenError, PlanNotFoundError } from "@/modules/plans";
 import { InvalidPhoneNumberError, PhoneNumber } from "@/modules/registrations";
-import { nameField, PHONE_FORMAT_MESSAGE } from "../../player-schema";
+import { nameField, PHONE_FORMAT_MESSAGE } from "../../../player-schema";
 
 export type BuyPlanState =
   | { status: "idle" }

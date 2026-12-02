@@ -1,6 +1,7 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
 import { listEventSummaries } from "@/modules/events";
 import { currentUserId, signIn } from "@/modules/identity";
@@ -86,7 +87,7 @@ export async function submitVoucherAction(
     if (known) return { status: "error", message: known[1] };
     throw error;
   }
-  redirect(`/inscripcion/${encodeURIComponent(registrationId)}?enviado=1`);
+  showPaidRegistration(registrationId, "enviado");
 }
 
 export type CreditState = { status: "idle" } | { status: "error"; message: string };
@@ -116,7 +117,7 @@ export async function payWithCreditAction(
     if (known) return { status: "error", message: known[1] };
     throw error;
   }
-  redirect(`/inscripcion/${encodeURIComponent(parsed.data.registrationId)}?pagado=1`);
+  showPaidRegistration(parsed.data.registrationId, "pagado");
 }
 
 /** HU-30: the player's balance in favor pays the whole price. */
@@ -139,7 +140,7 @@ export async function payWithBalanceAction(
     if (known) return { status: "error", message: known[1] };
     throw error;
   }
-  redirect(`/inscripcion/${encodeURIComponent(parsed.data.registrationId)}?pagado=1`);
+  showPaidRegistration(parsed.data.registrationId, "pagado");
 }
 
 export type MercadoPagoPayState =
@@ -204,7 +205,7 @@ export async function payWithMercadoPagoAction(
       message: "Este pago no se pudo usar y te lo devolvimos automáticamente.",
     };
   }
-  redirect(`/inscripcion/${encodeURIComponent(registrationId)}?pagado=1`);
+  showPaidRegistration(registrationId, "pagado");
 }
 
 export type CancelState = { status: "idle" } | { status: "error"; message: string };
@@ -234,11 +235,20 @@ export async function cancelOwnRegistrationAction(
   const registration = await findRegistrationOverview(parsed.data.registrationId);
   const [event] = registration ? await listEventSummaries([registration.eventId]) : [];
   if (!event) redirect(`/inscripcion/${encodeURIComponent(parsed.data.registrationId)}`);
-  redirect(`/c/${event.clubSlug}/${event.id}?cancelado=${result}`);
+  redirect(`/${event.clubSlug}/convocatoria/${event.id}?cancelado=${result}`);
 }
 
 /** HU-27/HU-30: plan and balance need the sign-up's Google account; come back here after. */
 export async function signInToUseFundsAction(formData: FormData): Promise<void> {
   const { registrationId } = creditSchema.parse(Object.fromEntries(formData));
   await signIn("google", { redirectTo: `/inscripcion/${encodeURIComponent(registrationId)}` });
+}
+
+/**
+ * After paying, the sign-up page replaces the payment form in the history (back goes to the
+ * event, not to "sube tu captura" again) and every cached page drops the old "Pendiente de pago".
+ */
+function showPaidRegistration(registrationId: string, flag: "enviado" | "pagado"): never {
+  revalidatePath("/", "layout");
+  redirect(`/inscripcion/${encodeURIComponent(registrationId)}?${flag}=1`, RedirectType.replace);
 }

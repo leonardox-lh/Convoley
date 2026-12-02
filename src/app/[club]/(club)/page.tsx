@@ -7,7 +7,7 @@ import { cache, Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { clubLogoPath, getClubProfile as readClubProfile } from "@/modules/clubs";
 import { listOpenEvents } from "@/modules/events";
-import { EVENT_LIST_CLASS, UpcomingEventCard } from "../upcoming-event-card";
+import { EVENT_LIST_CLASS, UpcomingEventCard } from "../../upcoming-event-card";
 
 type Params = PageProps<"/[club]">["params"];
 
@@ -70,7 +70,7 @@ async function PublicClubContent({ params }: { params: Params }) {
                 event={{
                   ...event,
                   endsAt: event.endsAt ?? null,
-                  href: `/c/${slug}/${event.id}`,
+                  href: `/${slug}/convocatoria/${event.id}`,
                   clubName: club.name,
                   clubLogoUrl: club.logoKey ? clubLogoPath(club.logoKey) : null,
                 }}

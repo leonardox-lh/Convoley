@@ -1,6 +1,6 @@
 import { formatSoles } from "@/lib/money";
 import { clubLogoPath, getPaymentSettings } from "@/modules/clubs";
-import type { PaymentInfo } from "./c/[club]/[event]/payment-instructions";
+import type { PaymentInfo } from "./[club]/convocatoria/[event]/payment-instructions";
 
 /** The club's Yape/Plin details for an event price, ready for <PaymentInstructions>. */
 export async function loadPaymentInfo(clubSlug: string, priceCents: number): Promise<PaymentInfo> {

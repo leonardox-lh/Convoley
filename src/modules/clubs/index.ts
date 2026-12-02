@@ -80,6 +80,9 @@ export const updatePaymentSettings = makeUpdatePaymentSettings({
   images: logos,
 });
 export type { ClubPaymentSettings } from "./application/ports";
+/** Players stop seeing the QR; the next upload saves a new one. */
+export const removePaymentQr = (clubSlug: string) =>
+  paymentSettings.update(clubSlug, { paymentQrKey: null });
 export const updateServiceFee = makeUpdateServiceFee({ settings: paymentSettings });
 export {
   MAX_FIXED_SERVICE_FEE_CENTS,

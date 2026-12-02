@@ -23,7 +23,7 @@ test("HU-08 criterios 1 y 2: agregar pagado, agregar y marcar pagado manual, y q
   await page.getByLabel("Cupos").fill(String(CAPACITY));
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
   const shareUrl = await createdEventShareUrl(page);
-  const [, club, eventId] = new URL(shareUrl).pathname.match(/^\/c\/([^/]+)\/([^/]+)/)!;
+  const [, club, eventId] = new URL(shareUrl).pathname.match(/^\/([^/]+)\/convocatoria\/([^/]+)/)!;
   await page.goto(`/admin/${club}/convocatorias/${eventId}`);
 
   const counter = page.getByRole("status", { name: "Cupos" });

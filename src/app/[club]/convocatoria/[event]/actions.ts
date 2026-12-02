@@ -99,7 +99,7 @@ export async function registerAction(
     await rememberPhone(userId, player.phone);
   }
   // The list and spots on this page include the new sign-up right away.
-  revalidatePath("/c/[club]/[event]", "page");
+  revalidatePath("/[club]/convocatoria/[event]", "page");
   return { status: "registered", registrationId, firstName: player.firstName, waitlistPosition };
 }
 
@@ -121,6 +121,6 @@ const eventPathSchema = z.object({ club: z.string().min(1), eventId: z.string().
 export async function continueWithGoogleAction(formData: FormData): Promise<void> {
   const { club, eventId } = eventPathSchema.parse(Object.fromEntries(formData));
   // Built here, not taken from the form, so the redirect can't point anywhere else.
-  const redirectTo = `/c/${encodeURIComponent(club)}/${encodeURIComponent(eventId)}`;
+  const redirectTo = `/${encodeURIComponent(club)}/convocatoria/${encodeURIComponent(eventId)}`;
   await signIn("google", { redirectTo });
 }

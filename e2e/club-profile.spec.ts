@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signInAsNewUser } from "./helpers/login";
 
-const PASSWORD = "clave-e2e-1234";
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 // 1x1 transparent PNG.
 const TINY_PNG = Buffer.from(
@@ -12,12 +12,9 @@ const TINY_PNG = Buffer.from(
 test.use({ viewport: { width: 375, height: 812 } });
 
 async function signUp(page: Page) {
-  const email = `e2e-club-${Date.now()}-${Math.floor(Math.random() * 1e6)}@convoley.test`;
-  await page.goto("/registro");
-  await page.getByLabel("Tu nombre").fill("Ana Club E2E");
-  await page.getByLabel("Correo").fill(email);
-  await page.getByLabel("Contraseña").fill(PASSWORD);
-  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await signInAsNewUser(page, "Ana Club E2E", { canCreateClub: true });
+  // A new account has no club yet, so its panel sends it to create one.
+  await page.goto("/admin");
   await expect(page).toHaveURL(/\/club\/nuevo/);
 }
 

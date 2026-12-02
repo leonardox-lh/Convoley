@@ -11,7 +11,7 @@ import {
   MAX_QUANTITY_PER_ITEM,
   PickupEventNotAvailableError,
 } from "@/modules/store";
-import { nameField, PHONE_FORMAT_MESSAGE } from "../../player-schema";
+import { nameField, PHONE_FORMAT_MESSAGE } from "../../../player-schema";
 
 export type OrderState = { status: "idle" } | { status: "error"; message: string };
 

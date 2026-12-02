@@ -29,7 +29,7 @@ test("Cumplir posiciones: la estructura reparte cupos y solo se ofrecen las posi
 
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
   const shareUrl = await createdEventShareUrl(page);
-  const [, club, eventId] = new URL(shareUrl).pathname.match(/^\/c\/([^/]+)\/([^/]+)/)!;
+  const [, club, eventId] = new URL(shareUrl).pathname.match(/^\/([^/]+)\/convocatoria\/([^/]+)/)!;
   await page.goto(`/admin/${club}/convocatorias/${eventId}`);
 
   const spots = page.getByRole("list", { name: "Cupos por posición" });
@@ -60,7 +60,7 @@ test("Cumplir posiciones: la estructura reparte cupos y solo se ofrecen las posi
   await expect(page.getByRole("option", { name: "Punta 4 libres" })).toBeVisible();
 
   // Players see how each position is filling up on the public page.
-  await page.goto(`/c/${club}/${eventId}`);
+  await page.goto(`/${club}/convocatoria/${eventId}`);
   const publicSpots = page.getByRole("list", { name: "Cupos por posición" });
   await expect(publicSpots.getByRole("listitem", { name: "Armador: 2 de 2" })).toContainText(
     "Completo",

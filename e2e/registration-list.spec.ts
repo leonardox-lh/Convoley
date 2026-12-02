@@ -40,8 +40,8 @@ test.beforeAll(async ({ browser }) => {
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
   eventUrl = await createdEventShareUrl(page);
 
-  // Share link is /c/<club>/<eventId>; the organizer page is /admin/<club>/convocatorias/<eventId>.
-  const [, club, eventId] = new URL(eventUrl).pathname.match(/^\/c\/([^/]+)\/([^/]+)/)!;
+  // Share link is /<club>/convocatoria/<eventId>; the organizer page is /admin/<club>/convocatorias/<eventId>.
+  const [, club, eventId] = new URL(eventUrl).pathname.match(/^\/([^/]+)\/convocatoria\/([^/]+)/)!;
   listUrl = `/admin/${club}/convocatorias/${eventId}`;
 
   await page.goto(listUrl);

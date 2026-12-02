@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { cn } from "@/lib/utils";
 import { getGameDay, listEventTeams, MIN_TEAMS_TO_PLAY } from "@/modules/registrations";
-import { EmptyTab } from "../../../../[club]/empty-tab";
+import { EmptyTab } from "../../../(club)/empty-tab";
 import { ChampionBanner, StandingsTable } from "../../../../game-day-view";
 import { POSITION_LABELS } from "../../../../player-labels";
 import { loadEventPreview } from "../event-preview";
 
-type Props = PageProps<"/c/[club]/[event]/partidos">;
+type Props = PageProps<"/[club]/convocatoria/[event]/partidos">;
 
 /** Scores, standings and the champion as the organizer records them, only to look. */
 export default function PublicGameDayPage({ params }: Props) {
@@ -27,7 +27,7 @@ async function PublicGameDay({ params }: Pick<Props, "params">) {
   const event = await loadEventPreview(club, eventId);
   if (!event) notFound();
   const [gameDay, { teams }] = await Promise.all([getGameDay(event.id), listEventTeams(event.id)]);
-  if (teams.length < MIN_TEAMS_TO_PLAY) redirect(`/c/${club}/${event.id}/equipos`);
+  if (teams.length < MIN_TEAMS_TO_PLAY) redirect(`/${club}/convocatoria/${event.id}/equipos`);
   // Who plays in each team only when the organizer made the list public.
   const playersOf = event.showRoster
     ? new Map(

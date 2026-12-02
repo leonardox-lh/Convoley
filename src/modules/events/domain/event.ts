@@ -167,5 +167,5 @@ function isGoogleMapsUrl(raw: string): boolean {
 
 /** Path of the public event page that the organizer shares on WhatsApp. */
 export function eventSharePath(clubSlug: string, eventId: string): string {
-  return `/c/${clubSlug}/${eventId}`;
+  return `/${clubSlug}/convocatoria/${eventId}`;
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import { PageHeadingLoading } from "@/components/page-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +12,7 @@ import { listEventSummaries } from "@/modules/events";
 import { clubLogoPath, findClubBySlug, getClubProfile, serviceFeeFor } from "@/modules/clubs";
 import { HERO_TILE_CLASS, HERO_TITLE_CLASS, PanelHero } from "../../admin/[club]/panel-hero";
 import { currentUserId, isGoogleSignInEnabled } from "@/modules/identity";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   findLastVoucherRejection,
   getMercadoPagoStatus,
@@ -26,7 +26,7 @@ import {
   findRegistrationOverview,
   getCancellationPreview,
 } from "@/modules/registrations";
-import { PaymentInstructions } from "../../c/[club]/[event]/payment-instructions";
+import { PaymentInstructions } from "../../[club]/convocatoria/[event]/payment-instructions";
 import { loadPaymentInfo } from "../../payment-info";
 import {
   REGISTRATION_STATUS_BADGE_CLASSES,
@@ -112,7 +112,7 @@ async function RegistrationContent({ params, searchParams }: Props) {
         className="-mx-4 -mt-4 sm:mx-0 sm:mt-0"
       >
         <h1 className={cn(HERO_TITLE_CLASS, "first-letter:uppercase")}>
-          <Link href={`/c/${event.clubSlug}/${event.id}`} className="hover:underline">
+          <Link href={`/${event.clubSlug}/convocatoria/${event.id}`} className="hover:underline">
             {event.title}
           </Link>
         </h1>
@@ -160,7 +160,7 @@ async function RegistrationContent({ params, searchParams }: Props) {
       {reservationEnded && (
         <FormMessage tone="error">
           Se venció tu reserva de 10 minutos y el cupo se liberó.{" "}
-          <Link href={`/c/${event.clubSlug}/${event.id}`} className="underline">
+          <Link href={`/${event.clubSlug}/convocatoria/${event.id}`} className="underline">
             Vuelve a inscribirte
           </Link>{" "}
           si aún hay cupo.
@@ -287,6 +287,16 @@ async function RegistrationContent({ params, searchParams }: Props) {
       )}
       {event.status !== "cancelled" && (
         <CancelSection registrationId={registration.id} priceCents={event.priceCents} />
+      )}
+      {/* Nothing left to do here once paid or sent: a clear way back to the event. */}
+      {!awaitingPayment && (
+        <Link
+          href={`/${event.clubSlug}/convocatoria/${event.id}`}
+          className={buttonVariants({ variant: "outline", size: "lg", className: "h-11 gap-1.5" })}
+        >
+          <ArrowLeft aria-hidden />
+          Volver a la convocatoria
+        </Link>
       )}
     </>
   );

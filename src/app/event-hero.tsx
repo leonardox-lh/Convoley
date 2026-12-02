@@ -174,7 +174,7 @@ export function EventHero(props: {
               className="flex shrink-0 flex-col items-center gap-1 text-[11px] leading-tight font-medium text-primary"
             >
               {venuePin}
-              <span className="w-min text-center">Ver ubicación</span>
+              <span className="w-min text-center">Ver</span>
             </a>
           ) : (
             venuePin

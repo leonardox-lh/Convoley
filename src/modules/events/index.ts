@@ -44,6 +44,19 @@ export const listOpenEvents = makeListOpenEvents({
   publishDueOccurrences,
   now,
 });
+/** Every event the club published, past ones included, newest first. Null if the club doesn't exist. */
+export async function listClubEvents(clubSlug: string) {
+  const club = await clubsAdapter.findBySlug(clubSlug);
+  if (!club) return null;
+  const all = await events.listInClub(club.id, {
+    statuses: ["published", "full", "closed", "cancelled"],
+    endingAfter: new Date(0),
+  });
+  const nowMs = now().getTime();
+  return all
+    .reverse()
+    .map((event) => ({ ...event, isPast: (event.endsAt ?? event.startsAt).getTime() < nowMs }));
+}
 // shortcut: weekly dates are published when a club page opens, so a club nobody visited yet
 // shows its next recurring date late here; publish them from a cron job if that matters.
 export const listUpcomingEvents = makeListUpcomingEvents({

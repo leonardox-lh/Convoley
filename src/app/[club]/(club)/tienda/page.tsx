@@ -8,7 +8,7 @@ import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { listOpenEvents } from "@/modules/events";
 import { currentUserId, getPlayerProfile } from "@/modules/identity";
 import { listProducts, MAX_QUANTITY_PER_ITEM } from "@/modules/store";
-import { RETURN_PATH_PARAM } from "../../ingresar/sign-in-with-password";
+import { RETURN_PATH_PARAM } from "../../../ingresar/sign-in-with-password";
 import { EmptyTab } from "../empty-tab";
 import { StoreCart } from "./store-cart";
 

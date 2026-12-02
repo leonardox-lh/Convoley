@@ -17,10 +17,10 @@ const NOT_FOUND_PATH = "/_not-found";
  * Links from before a club's rename redirect to its current link.
  */
 export async function proxy(request: NextRequest) {
-  // The matcher only lets through "/<club>" and "/c/<club>/<event>".
+  // The matcher only lets through "/<club>" and "/<club>/convocatoria/<event>".
   const segments = request.nextUrl.pathname.split("/").filter(Boolean);
   const isEventPage = segments.length === 3;
-  const clubSegment = isEventPage ? segments[1] : segments[0];
+  const clubSegment = segments[0];
   const exists = isEventPage
     ? (await getPublicEvent({ clubSlug: clubSegment, eventId: segments[2] })) !== null
     : await clubPageExists(clubSegment);
@@ -29,7 +29,7 @@ export async function proxy(request: NextRequest) {
   const currentSlug = await currentClubSlug(clubSegment);
   if (currentSlug) {
     const url = request.nextUrl.clone();
-    url.pathname = isEventPage ? `/c/${currentSlug}/${segments[2]}` : `/${currentSlug}`;
+    url.pathname = isEventPage ? `/${currentSlug}/convocatoria/${segments[2]}` : `/${currentSlug}`;
     return NextResponse.redirect(url, { status: 308 });
   }
   return NextResponse.rewrite(new URL(NOT_FOUND_PATH, request.url), { status: 404 });
@@ -65,4 +65,4 @@ async function clubPageExists(segment: string): Promise<boolean> {
   return (await getClubProfile(segment)) !== null;
 }
 
-export const config = { matcher: ["/:club", "/c/:club/:event"] };
+export const config = { matcher: ["/:club", "/:club/convocatoria/:event"] };

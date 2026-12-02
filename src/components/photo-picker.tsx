@@ -45,15 +45,23 @@ export function UploadingTile() {
 }
 
 /** Red outline trash on a photo's corner. */
-export function RemovePhotoCorner(props: { onClick: () => void; disabled?: boolean }) {
+export function RemovePhotoCorner(props: {
+  onClick: () => void;
+  disabled?: boolean;
+  label?: string;
+  className?: string;
+}) {
   return (
     <Button
       type="button"
       variant="outline"
       size="icon"
-      className="absolute top-1.5 right-1.5 size-8 border-destructive bg-card text-destructive hover:bg-destructive/10 hover:text-destructive"
+      className={cn(
+        "absolute top-1.5 right-1.5 size-8 border-destructive bg-card text-destructive hover:bg-destructive/10 hover:text-destructive",
+        props.className,
+      )}
       disabled={props.disabled}
-      aria-label="Quitar esta foto"
+      aria-label={props.label ?? "Quitar esta foto"}
       onClick={props.onClick}
     >
       <Trash2 aria-hidden />

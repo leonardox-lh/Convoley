@@ -13,6 +13,7 @@ import {
   isPlatformAdmin as checkPlatformAdmin,
   parseAdminEmails,
 } from "./infrastructure/platform-admin";
+import { prismaClubCreatorAccess } from "./infrastructure/club-creator-access";
 import { inMemoryAttemptLimiter } from "./infrastructure/in-memory-attempt-limiter";
 import { prismaPasswordResetTokenRepository } from "./infrastructure/prisma-password-reset-token-repository";
 import { prismaPlayerProfileRepository } from "./infrastructure/prisma-player-profile-repository";
@@ -74,3 +75,11 @@ const platformAdminEmails = parseAdminEmails(env.PLATFORM_ADMIN_EMAILS);
 /** HU-36: whether the user is a Convoley owner (platform admin panel). */
 export const isPlatformAdmin = (userId: string) =>
   checkPlatformAdmin(db, platformAdminEmails, userId);
+
+const clubCreators = prismaClubCreatorAccess(db);
+/** Club creation is invite-only: approved emails and the platform admins may create one. */
+export const canCreateClub = async (userId: string) =>
+  (await clubCreators.isAllowed(userId)) || (await isPlatformAdmin(userId));
+export const listClubCreatorEmails = clubCreators.list;
+export const allowClubCreator = clubCreators.allow;
+export const revokeClubCreator = clubCreators.revoke;

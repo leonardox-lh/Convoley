@@ -36,5 +36,5 @@ export async function createdEventShareUrl(page: Page): Promise<string> {
   const [, club, eventId] = new URL(page.url()).pathname.match(
     /^\/admin\/([^/]+)\/convocatorias\/([^/]+)/,
   )!;
-  return new URL(`/c/${club}/${eventId}`, page.url()).toString();
+  return new URL(`/${club}/convocatoria/${eventId}`, page.url()).toString();
 }

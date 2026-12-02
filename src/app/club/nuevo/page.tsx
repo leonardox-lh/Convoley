@@ -2,8 +2,9 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_LOGO_BYTES } from "@/modules/clubs";
-import { currentUserId, SIGN_IN_PATH, signOut } from "@/modules/identity";
+import { canCreateClub, currentUserId, SIGN_IN_PATH, signOut } from "@/modules/identity";
 import { ClubProfileForm } from "../club-profile-form";
+import { REQUEST_ACCESS_PATH } from "../../crear-club/request-access";
 import { createClubAction } from "./actions";
 
 export default function NewClubPage() {
@@ -38,6 +39,9 @@ export default function NewClubPage() {
 }
 
 async function RequireSession() {
-  if (!(await currentUserId())) redirect(SIGN_IN_PATH);
+  const userId = await currentUserId();
+  if (!userId) redirect(SIGN_IN_PATH);
+  // Invite-only: without the platform admin's OK, ask for access instead.
+  if (!(await canCreateClub(userId))) redirect(REQUEST_ACCESS_PATH);
   return null;
 }

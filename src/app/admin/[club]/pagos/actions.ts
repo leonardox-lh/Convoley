@@ -11,6 +11,7 @@ import {
   LogoTooLargeError,
   MAX_CANCELLATION_DEADLINE_HOURS,
   PAYMENT_APPS,
+  removePaymentQr,
   updateCancellationPolicy,
   updatePaymentSettings,
   updateServiceFee,
@@ -125,6 +126,14 @@ export async function disconnectMercadoPagoAction(formData: FormData): Promise<v
   const club = await findClubBySlug(clubSlug);
   if (club) await disconnectMercadoPago(club.id);
   redirect(`/admin/${clubSlug}/pagos?mp=desconectado`);
+}
+
+/** Takes the QR off the payment instructions. */
+export async function removePaymentQrAction(formData: FormData): Promise<void> {
+  const { clubSlug } = disconnectSchema.parse(Object.fromEntries(formData));
+  if (!(await requireOrganizerToEdit(clubSlug, "manage_club"))) return;
+  await removePaymentQr(clubSlug);
+  redirect(`/admin/${clubSlug}/pagos?guardado=${Date.now()}`);
 }
 
 export type CancellationPolicyState = { status: "idle" } | { status: "error"; message: string };

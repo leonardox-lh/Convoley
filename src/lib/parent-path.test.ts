@@ -3,7 +3,7 @@ import { parentPath } from "./parent-path";
 
 describe("parentPath: a dónde vuelve el botón atrás sin historial", () => {
   it.each([
-    ["/c/voley-miraflores/abc", "/voley-miraflores"],
+    ["/voley-miraflores/convocatoria/abc", "/voley-miraflores"],
     ["/voley-miraflores/tienda", "/voley-miraflores"],
     ["/voley-miraflores", "/"],
     ["/admin/voley-miraflores/convocatorias/abc", "/admin/voley-miraflores"],

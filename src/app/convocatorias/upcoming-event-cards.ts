@@ -21,7 +21,7 @@ export async function loadUpcomingEventCards(
     return [
       {
         id: event.id,
-        href: `/c/${club.slug}/${event.id}`,
+        href: `/${club.slug}/convocatoria/${event.id}`,
         title: event.title,
         clubName: club.name,
         clubLogoUrl: club.logoKey ? clubLogoPath(club.logoKey) : null,

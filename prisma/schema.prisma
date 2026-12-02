@@ -142,6 +142,12 @@ model User {
   recordedSubscriptionPayments SubscriptionPayment[]
 }
 
+// Emails the platform admin let create a club (invite-only sign-up); approved before they sign in.
+model ClubCreatorAccess {
+  email     String   @id
+  createdAt DateTime @default(now())
+}
+
 model Account {
   id                String  @id @default(cuid())
   userId            String
