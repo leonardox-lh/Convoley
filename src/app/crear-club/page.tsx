@@ -10,13 +10,11 @@ import { TRIAL_DAYS } from "@/modules/billing";
 import { redirect } from "next/navigation";
 import { auth, canCreateClub, currentUserId, SIGN_IN_PATH } from "@/modules/identity";
 import { RETURN_PATH_PARAM } from "../ingresar/sign-in-with-password";
-import { WHATSAPP_PATH } from "../player-details";
+import { ConvoleyWhatsAppButton } from "../whatsapp-button";
 import { REQUEST_ACCESS_PATH } from "./request-access";
 
 export const metadata: Metadata = { title: "Crea tu club · Convoley" };
 
-// Convoley's WhatsApp: whoever wants a club writes here and the platform admin grants access.
-const WHATSAPP_NUMBER = "51931498217";
 const NEW_CLUB_PATH = "/club/nuevo";
 
 const STEPS = [
@@ -69,20 +67,5 @@ async function NextStep() {
   const message = email
     ? `Hola, quiero crear mi club en Convoley. Mi correo es ${email}`
     : "Hola, quiero crear mi club en Convoley.";
-  return (
-    <a
-      href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(
-        buttonVariants({ size: "lg" }),
-        "h-11 gap-2 bg-[#25D366] text-white hover:bg-[#1ebe5a]",
-      )}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current">
-        <path d={WHATSAPP_PATH} />
-      </svg>
-      WhatsApp
-    </a>
-  );
+  return <ConvoleyWhatsAppButton message={message} />;
 }

@@ -33,12 +33,17 @@ export function makeListUpcomingEvents(deps: {
   registrations: ConfirmedCountsReader;
   now: () => Date;
 }) {
-  return async function listUpcomingEvents(limit: number, offset = 0) {
+  return async function listUpcomingEvents(
+    limit: number,
+    offset = 0,
+    excludeClubIds: readonly string[] = [],
+  ) {
     const events = await deps.events.listUpcoming({
       statuses: LISTED_STATUSES,
       endingAfter: listedEndingAfter(deps.now()),
       limit,
       offset,
+      excludeClubIds,
     });
     if (events.length === 0) return [];
     const confirmed = await deps.registrations.countConfirmedByEvent(events.map((e) => e.id));

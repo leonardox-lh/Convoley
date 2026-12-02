@@ -45,9 +45,14 @@ export class PrismaEventRepository implements EventRepository {
     endingAfter: Date;
     limit: number;
     offset: number;
+    excludeClubIds?: readonly string[];
   }): Promise<EventDetails[]> {
     const rows = await this.db.event.findMany({
-      where: { status: { in: [...filter.statuses] }, ...endingAfter(filter.endingAfter) },
+      where: {
+        status: { in: [...filter.statuses] },
+        ...endingAfter(filter.endingAfter),
+        ...(filter.excludeClubIds?.length && { clubId: { notIn: [...filter.excludeClubIds] } }),
+      },
       include: EVENT_INCLUDE,
       // The id breaks ties so pages never repeat or skip events that start at the same time.
       orderBy: [{ startsAt: "asc" }, { id: "asc" }],

@@ -26,7 +26,7 @@ const STATUS_LABELS: Record<SubscriptionStatus, string> = {
   trial: "Prueba",
   active: "Activo",
   read_only: "Solo lectura",
-  suspended: "Suspendido",
+  suspended: "Suspendido · oculto",
 };
 
 export default function PlatformPage(props: PageProps<"/plataforma">) {
@@ -102,7 +102,7 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
       <p className="text-sm text-zinc-500">
         {clubs.length} clubes · {events.length} convocatorias y{" "}
         {[...usage.values()].reduce((sum, club) => sum + club.registrations, 0)} inscritos en{" "}
-        {month}.
+        {month}. Suspender oculta el club de Convoley y le quita el panel a sus organizadores.
       </p>
       <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
         {clubs.map((club) => {

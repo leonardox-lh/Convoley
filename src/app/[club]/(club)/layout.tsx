@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { VolleyballIcon } from "@/components/volleyball";
 import { heroBackground } from "@/components/page-heading";
 import { clubLogoPath, getClubProfile } from "@/modules/clubs";
+import { isClubHidden } from "../../hidden-club";
 import { ProfileButton } from "../../profile-button";
 import { ClubDescription } from "./club-description";
 import { ClubTabs } from "./club-tabs";
@@ -52,8 +53,9 @@ async function ClubTabsFor({ params }: Pick<LayoutProps<"/[club]">, "params">) {
 }
 
 async function ClubHeader({ params }: Pick<LayoutProps<"/[club]">, "params">) {
-  const club = await getClubProfile((await params).club);
-  if (!club) notFound();
+  const slug = (await params).club;
+  const club = await getClubProfile(slug);
+  if (!club || (await isClubHidden(slug))) notFound();
   const links = [
     club.whatsappUrl && {
       href: club.whatsappUrl,

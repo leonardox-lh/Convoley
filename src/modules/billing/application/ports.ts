@@ -4,6 +4,9 @@ export interface SubscriptionRepository {
   /** Creates the subscription with the given trial end if the club has none yet. */
   ensure(clubId: string, trialEndsAt: Date): Promise<SubscriptionRecord>;
   listAll(): Promise<SubscriptionRecord[]>;
+  /** Clubs the platform admin suspended: hidden from the public and from their organizers. */
+  listSuspendedClubIds(): Promise<string[]>;
+  isSuspended(clubId: string): Promise<boolean>;
   /**
    * Moves `paidUntil` from `expectedPaidUntil` to `newPaidUntil` and stores the payment, in one
    * transaction. Returns false when `paidUntil` is no longer `expectedPaidUntil`.

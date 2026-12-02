@@ -17,6 +17,8 @@ export const isClubWritable = makeIsClubWritable(deps);
 export const listSubscriptions = makeListSubscriptions(deps);
 export const recordSubscriptionPayment = makeRecordSubscriptionPayment(deps);
 export const setClubSuspended = makeSetClubSuspended(deps);
+export const listSuspendedClubIds = () => deps.subscriptions.listSuspendedClubIds();
+export const isClubSuspended = (clubId: string) => deps.subscriptions.isSuspended(clubId);
 
 export {
   EXPIRY_WARNING_DAYS,

@@ -48,6 +48,7 @@ export interface EventRepository {
     endingAfter: Date;
     limit: number;
     offset: number;
+    excludeClubIds?: readonly string[];
   }): Promise<EventDetails[]>;
   /** Reads the event and locks its row until the transaction ends. */
   lockInClub(clubId: string, eventId: string, tx: TransactionContext): Promise<EventDetails | null>;

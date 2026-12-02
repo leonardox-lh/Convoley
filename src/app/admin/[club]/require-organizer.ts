@@ -1,12 +1,14 @@
 import { redirect } from "next/navigation";
-import { isClubWritable } from "@/modules/billing";
+import { isClubSuspended, isClubWritable } from "@/modules/billing";
 import { can, type ClubPermission, findClubMembership } from "@/modules/clubs";
 import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
+import { SUSPENDED_CLUB_PATH } from "../../club-suspendido/suspended-club";
 
 /**
  * Checks that the signed-in user is a member of the club with the given permission (HU-33).
  * Without a session it redirects to the sign-in page; otherwise it returns null when not allowed,
- * so pages answer 404 and server actions an error message.
+ * so pages answer 404 and server actions an error message. Members of a suspended club are sent
+ * to a page that explains it: they can no longer open the panel.
  * Reads cookies: in pages, call it inside <Suspense>.
  */
 export async function requireOrganizer(clubSlug: string, permission: ClubPermission) {
@@ -14,6 +16,7 @@ export async function requireOrganizer(clubSlug: string, permission: ClubPermiss
   if (!userId) redirect(SIGN_IN_PATH);
   const membership = await findClubMembership({ clubSlug, userId });
   if (!membership || !can(membership.role, permission)) return null;
+  if (await isClubSuspended(membership.clubId)) redirect(SUSPENDED_CLUB_PATH);
   return { userId, role: membership.role, clubId: membership.clubId };
 }
 

@@ -28,7 +28,14 @@ const TSX_CLI = "node_modules/tsx/dist/cli.mjs";
  * A brand-new account with no club, signed in. Sign-up has no form anymore, so it goes in the DB.
  * `canCreateClub` also approves the email, as the platform admin would.
  */
-export async function signInAsNewUser(page: Page, name: string, { canCreateClub = false } = {}) {
+export async function signInAsNewUser(
+  page: Page,
+  name: string,
+  {
+    canCreateClub = false,
+    suspendedClubSlug,
+  }: { canCreateClub?: boolean; suspendedClubSlug?: string } = {},
+) {
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@convoley.test`;
   const password = "clave-e2e-1234";
   execFileSync(
@@ -40,6 +47,7 @@ export async function signInAsNewUser(page: Page, name: string, { canCreateClub 
       password,
       name,
       ...(canCreateClub ? ["club-creator"] : []),
+      ...(suspendedClubSlug ? [`suspended-club:${suspendedClubSlug}`] : []),
     ],
     {
       stdio: "inherit",

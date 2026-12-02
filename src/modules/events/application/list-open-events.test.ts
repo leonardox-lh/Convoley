@@ -84,19 +84,20 @@ describe("HU-03: listar convocatorias abiertas del club", () => {
 });
 
 describe("inicio: próximas convocatorias de todos los clubes", () => {
-  it("pide published y full hasta 1 hora después de que terminan, con límite, y calcula los cupos", async () => {
+  it("pide published y full hasta 1 hora después de que terminan, con límite, sin clubes suspendidos, y calcula los cupos", async () => {
     const listUpcoming = vi.fn(async () => [eventDetails({ id: "a", capacity: 12 })]);
     const listUpcomingEvents = makeListUpcomingEvents({
       events: fakeEventRepository({ listUpcoming }),
       registrations: { countConfirmedByEvent: async () => new Map([["a", 5]]) },
       now: () => NOW,
     });
-    const [event] = await listUpcomingEvents(6);
+    const [event] = await listUpcomingEvents(6, 0, ["club-suspendido"]);
     expect(listUpcoming).toHaveBeenCalledWith({
       statuses: LISTED_STATUSES,
       endingAfter: new Date(NOW.getTime() - LISTED_AFTER_END_MS),
       limit: 6,
       offset: 0,
+      excludeClubIds: ["club-suspendido"],
     });
     expect(event.remainingSpots).toBe(7);
   });

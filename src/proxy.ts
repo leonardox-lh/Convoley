@@ -6,7 +6,9 @@ import {
   InvalidClubSlugError,
   ReservedClubSlugError,
 } from "@/modules/clubs";
+import { isClubSuspended } from "@/modules/billing";
 import { getPublicEvent } from "@/modules/events";
+import { isClubHidden } from "./app/hidden-club";
 
 // No page lives here, so rewriting to it makes Next render its not-found page with a real 404.
 const NOT_FOUND_PATH = "/_not-found";
@@ -22,7 +24,7 @@ export async function proxy(request: NextRequest) {
   const isEventPage = segments.length === 3;
   const clubSegment = segments[0];
   const exists = isEventPage
-    ? (await getPublicEvent({ clubSlug: clubSegment, eventId: segments[2] })) !== null
+    ? await publicEventExists(clubSegment, segments[2])
     : await clubPageExists(clubSegment);
   if (exists) return NextResponse.next();
 
@@ -50,6 +52,11 @@ async function currentClubSlug(segment: string): Promise<string | null> {
   return findRenamedClubSlug(normalized);
 }
 
+async function publicEventExists(clubSlug: string, eventId: string): Promise<boolean> {
+  const event = await getPublicEvent({ clubSlug, eventId });
+  return event !== null && !(await isClubSuspended(event.clubId));
+}
+
 async function clubPageExists(segment: string): Promise<boolean> {
   // Files (favicon.ico) and app routes (admin, registro…) are reserved, so Next routes them.
   // shortcut: reserved names without a page yet (planes, tienda) still soft-404; fine until they exist.
@@ -62,7 +69,7 @@ async function clubPageExists(segment: string): Promise<boolean> {
     if (error instanceof InvalidClubSlugError) return false;
     throw error;
   }
-  return (await getClubProfile(segment)) !== null;
+  return (await getClubProfile(segment)) !== null && !(await isClubHidden(segment));
 }
 
 export const config = { matcher: ["/:club", "/:club/convocatoria/:event"] };

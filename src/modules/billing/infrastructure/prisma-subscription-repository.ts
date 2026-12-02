@@ -13,6 +13,20 @@ export function prismaSubscriptionRepository(db: PrismaClient): SubscriptionRepo
         select: FIELDS,
       }),
     listAll: () => db.subscription.findMany({ select: FIELDS }),
+    async listSuspendedClubIds() {
+      const rows = await db.subscription.findMany({
+        where: { suspendedAt: { not: null } },
+        select: { clubId: true },
+      });
+      return rows.map((row) => row.clubId);
+    },
+    async isSuspended(clubId) {
+      const row = await db.subscription.findUnique({
+        where: { clubId },
+        select: { suspendedAt: true },
+      });
+      return !!row?.suspendedAt;
+    },
     recordPayment: (input) =>
       db.$transaction(async (tx) => {
         // Conditional update: a second click with the same expected date matches no row.

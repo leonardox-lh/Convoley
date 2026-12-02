@@ -19,6 +19,7 @@ const RESERVED_ROUTES = [
   "convocatorias",
   "convoley",
   "crear-club",
+  "club-suspendido",
   "ingresar",
   "inscripcion",
   "invitacion",
