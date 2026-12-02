@@ -19,6 +19,7 @@ import {
   PlanNotFoundError,
   setPlanActive,
   setPlanImage,
+  updatePlan,
   type InvalidPlanReason,
 } from "@/modules/plans";
 import { NOT_ALLOWED_MESSAGE } from "../../convocatorias/event-form-schema";
@@ -91,34 +92,64 @@ async function adminClub(clubSlug: string) {
   return findClubBySlug(clubSlug);
 }
 
+type AdminClub = NonNullable<Awaited<ReturnType<typeof adminClub>>>;
+type PlanInput = Parameters<typeof createPlan>[0]["plan"];
+
+/** The plan's club (when the organizer administers it) and its fields, or the error to show. */
+async function parsePlanForm(
+  formData: FormData,
+): Promise<{ error: string } | { club: AdminClub; plan: PlanInput }> {
+  const parsed = planSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const club = await adminClub(parsed.data.clubSlug);
+  if (!club) return { error: NOT_ALLOWED_MESSAGE };
+  const communityIds = z.array(z.string().min(1)).parse(formData.getAll("communityIds"));
+  const plan = {
+    name: parsed.data.name,
+    priceCents: parsed.data.price!,
+    creditCount: parsed.data.creditCount,
+    validityDays: parsed.data.validityDays,
+    communityIds,
+  };
+  return { club, plan };
+}
+
 export async function createPlanAction(
   _previous: PlanActionState,
   formData: FormData,
 ): Promise<PlanActionState> {
-  const parsed = planSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
-  const club = await adminClub(parsed.data.clubSlug);
-  if (!club) return { status: "error", message: NOT_ALLOWED_MESSAGE };
-  const communityIds = z.array(z.string().min(1)).parse(formData.getAll("communityIds"));
+  const form = await parsePlanForm(formData);
+  if ("error" in form) return { status: "error", message: form.error };
+  const { club, plan } = form;
   const photo = chosenPhoto(formData);
   if (photo && photo.size > MAX_LOGO_BYTES) return { status: "error", message: PHOTO_TOO_LARGE };
 
   try {
-    await createPlan({
-      club,
-      plan: {
-        name: parsed.data.name,
-        priceCents: parsed.data.price!,
-        creditCount: parsed.data.creditCount,
-        validityDays: parsed.data.validityDays,
-        communityIds,
-      },
-      image: photo ? await toImage(photo) : undefined,
-    });
+    await createPlan({ club, plan, image: photo ? await toImage(photo) : undefined });
   } catch (error) {
     return errorState(error);
   }
   revalidatePath(`/admin/${club.slug}/planes`);
+  redirect(`/admin/${club.slug}/planes`);
+}
+
+export async function updatePlanAction(
+  _previous: PlanActionState,
+  formData: FormData,
+): Promise<PlanActionState> {
+  const planId = z.string().min(1).safeParse(formData.get("planId"));
+  if (!planId.success) return { status: "error", message: "No encontramos ese plan." };
+  const form = await parsePlanForm(formData);
+  if ("error" in form) return { status: "error", message: form.error };
+  const { club, plan } = form;
+
+  try {
+    await updatePlan({ club, planId: planId.data, plan });
+  } catch (error) {
+    return errorState(error);
+  }
+  revalidatePath(`/admin/${club.slug}/planes`);
+  revalidatePath(`/${club.slug}/planes`);
   redirect(`/admin/${club.slug}/planes`);
 }
 

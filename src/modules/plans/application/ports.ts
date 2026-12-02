@@ -24,6 +24,7 @@ export interface StoredPlan extends PlanInput {
 export interface PlanRepository {
   create(clubId: string, plan: PlanInput, imageKey: string | null): Promise<{ id: string }>;
   find(planId: string): Promise<StoredPlan | null>;
+  update(planId: string, plan: PlanInput): Promise<void>;
   setActive(planId: string, isActive: boolean): Promise<void>;
   setImageKey(planId: string, imageKey: string | null): Promise<void>;
 }

@@ -18,6 +18,9 @@ export function prismaPlanRepository(db: PrismaClient): PlanRepository {
     create: (clubId, plan, imageKey) =>
       db.plan.create({ data: { clubId, ...plan, imageKey }, select: { id: true } }),
     find: (id) => db.plan.findUnique({ where: { id }, select: PLAN_FIELDS }),
+    async update(id, plan) {
+      await db.plan.update({ where: { id }, data: plan });
+    },
     async setActive(id, isActive) {
       await db.plan.update({ where: { id }, data: { isActive } });
     },

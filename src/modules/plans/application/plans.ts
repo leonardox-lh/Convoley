@@ -24,7 +24,19 @@ async function requirePlan(plans: PlanRepository, clubId: string, planId: string
   return plan;
 }
 
-/** Plans' terms aren't edited (buyers keep them): they're only offered or withdrawn. */
+/**
+ * The organizer edits a plan's terms and communities. Active purchases keep the dates and expiry
+ * they were activated with; the communities are read live, so they change for every buyer.
+ */
+export function makeUpdatePlan(deps: { plans: PlanRepository; communities: ClubCommunities }) {
+  return async (input: { club: Club; planId: string; plan: PlanInput }) => {
+    const stored = await requirePlan(deps.plans, input.club.id, input.planId);
+    const plan = validatePlan(input.plan, await deps.communities.idsOf(input.club.slug));
+    await deps.plans.update(stored.id, plan);
+  };
+}
+
+/** Offers or withdraws a plan. */
 export function makeSetPlanActive(deps: { plans: PlanRepository }) {
   return async (input: { clubId: string; planId: string; isActive: boolean }) => {
     const plan = await requirePlan(deps.plans, input.clubId, input.planId);

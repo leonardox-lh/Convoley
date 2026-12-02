@@ -2,7 +2,12 @@ import { db } from "@/lib/db";
 import { makeEarnBalance, makeSpendBalance } from "./application/balance";
 import { makeConsumeCredit, makeGetCreditBalance, makeReturnCredits } from "./application/credits";
 import { prismaBalanceRepository } from "./infrastructure/prisma-balance-repository";
-import { makeCreatePlan, makeSetPlanActive, makeSetPlanImage } from "./application/plans";
+import {
+  makeCreatePlan,
+  makeSetPlanActive,
+  makeSetPlanImage,
+  makeUpdatePlan,
+} from "./application/plans";
 import {
   makeApprovePlanVoucher,
   makeBuyPlan,
@@ -38,6 +43,7 @@ export const createPlan = makeCreatePlan({
   communities: clubCommunitiesAdapter,
   images: planImagesAdapter,
 });
+export const updatePlan = makeUpdatePlan({ plans, communities: clubCommunitiesAdapter });
 export const setPlanActive = makeSetPlanActive({ plans });
 export const setPlanImage = makeSetPlanImage({ plans, images: planImagesAdapter });
 /** The club's plan, or null when it is another club's. */

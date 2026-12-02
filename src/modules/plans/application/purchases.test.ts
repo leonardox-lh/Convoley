@@ -197,6 +197,7 @@ const plans: PlanRepository = {
   create: async () => ({ id: "x" }),
   find: async (id) =>
     id === PLAN.id ? PLAN : id === "off" ? { ...PLAN, id: "off", isActive: false } : null,
+  update: async () => {},
   setActive: async () => {},
   setImageKey: async () => {},
 };

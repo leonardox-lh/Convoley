@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { findClubBySlug } from "@/modules/clubs";
-import { NewPlanForm } from "../../(panel)/planes/plan-forms";
+import { PlanForm } from "../../(panel)/planes/plan-forms";
 import { PanelIntro } from "../../panel-hero";
 import { requireOrganizer } from "../../require-organizer";
 
@@ -28,7 +28,7 @@ async function NewPlanContent({ params }: Pick<Props, "params">) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro eyebrow="Volver a planes" eyebrowHref={`/admin/${clubSlug}/planes`} />
-      <NewPlanForm clubSlug={clubSlug} communities={club.communities} />
+      <PlanForm clubSlug={clubSlug} communities={club.communities} />
     </div>
   );
 }
