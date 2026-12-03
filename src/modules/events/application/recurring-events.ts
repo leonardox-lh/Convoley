@@ -1,12 +1,14 @@
 import { RecurringEventNotFoundError } from "../domain/errors";
+import { remainingThisMonth } from "../domain/monthly-quota";
 import { dueOccurrences, type RecurrenceProps, validateRecurrence } from "../domain/recurrence";
-import type { ClubReader, RecurringEventRepository, VenueBook } from "./ports";
+import type { ClubReader, EventQuota, RecurringEventRepository, VenueBook } from "./ports";
 import { assertCommunityInClub, requireClub } from "./require-club";
 
 type Deps = {
   clubs: ClubReader;
   recurring: RecurringEventRepository;
   venues: VenueBook;
+  quota: EventQuota;
   now: () => Date;
 };
 
@@ -14,13 +16,30 @@ type Deps = {
  * HU-28: publishes the dates of the club's active templates whose window has opened. Runs when
  * the club's pages are opened instead of on a cron: a date nobody looks at can wait to exist.
  */
-export function makePublishDueOccurrences(deps: Pick<Deps, "recurring" | "now">) {
+export function makePublishDueOccurrences(deps: Pick<Deps, "recurring" | "quota" | "now">) {
   return async function publishDueOccurrences(clubId: string): Promise<void> {
     const now = deps.now();
     const templates = await deps.recurring.listInClub(clubId);
-    for (const template of templates) {
-      const slots = dueOccurrences(template, now);
-      if (slots.length > 0) await deps.recurring.publishOccurrences(template, slots);
+    const due = templates.flatMap((template) =>
+      dueOccurrences(template, now).map((slot) => ({ template, slot })),
+    );
+    if (due.length === 0) return;
+    let remaining = remainingThisMonth(await deps.quota.usage(clubId, now));
+    if (remaining === Infinity) {
+      for (const template of templates) {
+        const slots = dueOccurrences(template, now);
+        if (slots.length > 0) await deps.recurring.publishOccurrences(template, slots);
+      }
+      return;
+    }
+    // HU-50: a free club publishes its soonest dates first, one by one, until its monthly limit;
+    // slots already published create nothing and spend nothing. The rest wait for a later visit.
+    due.sort(
+      (a, b) => a.slot.getTime() - b.slot.getTime() || a.template.id.localeCompare(b.template.id),
+    );
+    for (const { template, slot } of due) {
+      if (remaining <= 0) return;
+      remaining -= await deps.recurring.publishOccurrences(template, [slot]);
     }
   };
 }

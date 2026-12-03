@@ -7,6 +7,7 @@ import { formatTimeRangeInLima, formatWeekdayDateInLima } from "@/lib/lima-time"
 import { cn } from "@/lib/utils";
 import { listClubEvents, type EventStatus } from "@/modules/events";
 import { PanelIntro } from "../panel-hero";
+import { MonthlyEventQuotaNote } from "../pro-upsell";
 import { requireOrganizer } from "../require-organizer";
 
 type Props = PageProps<"/admin/[club]/convocatorias">;
@@ -45,6 +46,7 @@ async function ClubEvents({ params }: Pick<Props, "params">) {
       <PanelIntro title="Mis convocatorias">
         Todas las del club, de la más nueva a la más antigua.
       </PanelIntro>
+      <MonthlyEventQuotaNote clubSlug={clubSlug} />
       {events.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
           Todavía no publicaste ninguna convocatoria.

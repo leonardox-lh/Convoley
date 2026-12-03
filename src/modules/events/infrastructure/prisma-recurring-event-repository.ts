@@ -36,7 +36,7 @@ export function prismaRecurringEventRepository(db: PrismaClient): RecurringEvent
     async publishOccurrences(template, slots) {
       // ON CONFLICT DO NOTHING on (recurringEventId, recurringSlot): concurrent page views and
       // dates the organizer cancelled or moved are never created again.
-      await db.event.createMany({
+      const { count } = await db.event.createMany({
         data: slots.map((slot) => ({
           clubId: template.clubId,
           communityId: template.communityId,
@@ -58,6 +58,7 @@ export function prismaRecurringEventRepository(db: PrismaClient): RecurringEvent
         })),
         skipDuplicates: true,
       });
+      return count;
     },
   };
 }

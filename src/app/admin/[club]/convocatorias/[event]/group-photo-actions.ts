@@ -5,7 +5,7 @@ import { z } from "zod";
 import { InvalidLogoTypeError, LogoTooLargeError, MAX_LOGO_BYTES } from "@/modules/clubs";
 import { EventNotFoundError, EventNotStartedError, setGroupPhoto } from "@/modules/events";
 import { NOT_ALLOWED_MESSAGE } from "../event-form-schema";
-import { requireOrganizerToEdit } from "../../require-organizer";
+import { requireOrganizer } from "../../require-organizer";
 
 type GroupPhotoState = { status: "idle" } | { status: "error"; message: string };
 
@@ -28,7 +28,7 @@ export async function uploadGroupPhotoAction(
     return { status: "error", message: parsed.error.issues[0]?.message ?? "Elige una foto." };
   }
   const { photo, ...target } = parsed.data;
-  if (!(await requireOrganizerToEdit(target.clubSlug, "run_game_day"))) {
+  if (!(await requireOrganizer(target.clubSlug, "run_game_day"))) {
     return { status: "error", message: NOT_ALLOWED_MESSAGE };
   }
   try {

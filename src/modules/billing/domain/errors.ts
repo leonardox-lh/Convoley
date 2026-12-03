@@ -5,3 +5,11 @@ export class StaleSubscriptionError extends Error {
     this.name = "StaleSubscriptionError";
   }
 }
+
+/** HU-50: Pro days to give must be between 1 and the allowed maximum. */
+export class InvalidProDaysError extends Error {
+  constructor(readonly days: number) {
+    super(`Cannot give ${days} Pro days`);
+    this.name = "InvalidProDaysError";
+  }
+}

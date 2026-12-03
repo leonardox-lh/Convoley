@@ -19,4 +19,8 @@ export interface SubscriptionRepository {
     recordedByUserId: string;
   }): Promise<boolean>;
   setSuspendedAt(clubId: string, suspendedAt: Date | null): Promise<void>;
+  setAccessDates(
+    clubId: string,
+    dates: { trialEndsAt: Date; paidUntil: Date | null },
+  ): Promise<void>;
 }

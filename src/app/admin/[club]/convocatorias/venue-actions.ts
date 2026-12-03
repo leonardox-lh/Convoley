@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { removeClubVenue } from "@/modules/events";
-import { requireOrganizerToEdit } from "../require-organizer";
+import { requireOrganizer } from "../require-organizer";
 import { NOT_ALLOWED_MESSAGE } from "./event-form-schema";
 
 const removeVenueSchema = z.object({
@@ -17,7 +17,7 @@ export async function removeVenueAction(input: {
 }): Promise<string | null> {
   const parsed = removeVenueSchema.safeParse(input);
   if (!parsed.success) return "No se pudo eliminar el lugar.";
-  if (!(await requireOrganizerToEdit(parsed.data.clubSlug, "manage_club"))) {
+  if (!(await requireOrganizer(parsed.data.clubSlug, "manage_club"))) {
     return NOT_ALLOWED_MESSAGE;
   }
   await removeClubVenue(parsed.data);

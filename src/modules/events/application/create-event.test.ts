@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ClubNotFoundError, CommunityNotInClubError, EventInPastError } from "../domain/errors";
+import {
+  ClubNotFoundError,
+  CommunityNotInClubError,
+  EventInPastError,
+  MonthlyEventLimitReachedError,
+} from "../domain/errors";
+import type { MonthlyEventUsage } from "../domain/monthly-quota";
 import type { NewEvent } from "../domain/event";
 import { makeCreateEvent, type CreateEventInput } from "./create-event";
 import { fakeEventRepository, fakeVenueBook } from "./fakes";
@@ -13,7 +19,7 @@ const club = {
   communities: [{ id: "com-1", name: "General" }],
 };
 
-function setup() {
+function setup(usage: MonthlyEventUsage = { used: 0, limit: null }) {
   const saved: NewEvent[] = [];
   const clubs: ClubReader = { findBySlug: async (slug) => (slug === club.slug ? club : null) };
   const events: EventRepository = fakeEventRepository({
@@ -23,7 +29,12 @@ function setup() {
     },
   });
   const venues = fakeVenueBook();
-  return { saved, venues, createEvent: makeCreateEvent({ clubs, events, venues, now: () => NOW }) };
+  const quota = { usage: async () => usage };
+  return {
+    saved,
+    venues,
+    createEvent: makeCreateEvent({ clubs, events, venues, quota, now: () => NOW }),
+  };
 }
 
 const input = (overrides: Partial<CreateEventInput> = {}): CreateEventInput => ({
@@ -83,5 +94,25 @@ describe("HU-04: createEvent", () => {
     expect((await venues.listInClub(club.id)).map((venue) => venue.name)).toEqual([
       input().venueName,
     ]);
+  });
+});
+
+describe("HU-50: plan Gratis, hasta 4 convocatorias al mes", () => {
+  it("con 4 creadas este mes no crea la quinta", async () => {
+    const { createEvent, saved } = setup({ used: 4, limit: 4 });
+    await expect(createEvent(input())).rejects.toThrow(MonthlyEventLimitReachedError);
+    expect(saved).toHaveLength(0);
+  });
+
+  it("con 3 creadas todavía crea la cuarta", async () => {
+    const { createEvent, saved } = setup({ used: 3, limit: 4 });
+    await createEvent(input());
+    expect(saved).toHaveLength(1);
+  });
+
+  it("en Pro no hay límite", async () => {
+    const { createEvent, saved } = setup({ used: 40, limit: null });
+    await createEvent(input());
+    expect(saved).toHaveLength(1);
   });
 });

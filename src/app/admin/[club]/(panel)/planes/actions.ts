@@ -23,7 +23,7 @@ import {
   type InvalidPlanReason,
 } from "@/modules/plans";
 import { NOT_ALLOWED_MESSAGE } from "../../convocatorias/event-form-schema";
-import { requireOrganizerToEdit } from "../../require-organizer";
+import { requireProOrganizer } from "../../require-organizer";
 
 export type PlanActionState = { status: "idle" } | { status: "error"; message: string };
 
@@ -88,7 +88,7 @@ const toImage = async (file: File) => ({
 
 /** Plans are part of the club's prices, so only its admin manages them. */
 async function adminClub(clubSlug: string) {
-  if (!(await requireOrganizerToEdit(clubSlug, "manage_club"))) return null;
+  if (!(await requireProOrganizer(clubSlug, "manage_club"))) return null;
   return findClubBySlug(clubSlug);
 }
 

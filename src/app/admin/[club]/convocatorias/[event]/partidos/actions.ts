@@ -23,7 +23,7 @@ import {
   startGameDay,
 } from "@/modules/registrations";
 import { NOT_ALLOWED_MESSAGE } from "../../event-form-schema";
-import { requireOrganizerToEdit } from "../../../require-organizer";
+import { requireProOrganizer } from "../../../require-organizer";
 
 export type GameDayState = { status: "idle" } | { status: "error"; message: string };
 
@@ -37,7 +37,7 @@ const scoreSchema = targetSchema.extend({
 
 /** Game day: admin and helper, like the teams; only events of their club. */
 async function authorize(target: z.infer<typeof targetSchema>) {
-  if (!(await requireOrganizerToEdit(target.clubSlug, "run_game_day"))) return false;
+  if (!(await requireProOrganizer(target.clubSlug, "run_game_day"))) return false;
   return (await getOrganizerEvent(target)) !== null;
 }
 

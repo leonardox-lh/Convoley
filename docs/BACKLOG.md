@@ -268,7 +268,7 @@ Como organizador, quiero un panel de finanzas por convocatoria y por mes (recaud
 Como dueño de Convoley, quiero cobrar la suscripción mensual (S/49) con 30 días de prueba gratis, para monetizar la plataforma.
 - Prueba gratis de 30 días
 - Aviso antes de vencer
-- Sin pago, el club queda en solo lectura
+- Sin pago, el club pasa al plan Gratis (HU-50)
 
 ### HU-36 · Suscripción Convoley · Should · 3 pts
 Como dueño de Convoley, quiero un panel de administración, para ver clubes, uso y estado de suscripción.

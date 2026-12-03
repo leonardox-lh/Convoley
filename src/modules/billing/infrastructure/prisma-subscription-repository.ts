@@ -48,5 +48,8 @@ export function prismaSubscriptionRepository(db: PrismaClient): SubscriptionRepo
     async setSuspendedAt(clubId, suspendedAt) {
       await db.subscription.update({ where: { clubId }, data: { suspendedAt } });
     },
+    async setAccessDates(clubId, dates) {
+      await db.subscription.update({ where: { clubId }, data: dates });
+    },
   };
 }

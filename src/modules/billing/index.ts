@@ -1,8 +1,11 @@
 import { db } from "@/lib/db";
 import {
+  makeEndPro,
   makeGetClubSubscription,
-  makeIsClubWritable,
+  makeGiveProDays,
+  makeIsClubPro,
   makeListSubscriptions,
+  makeMonthlyEventLimit,
   makeRecordSubscriptionPayment,
   makeSetClubSuspended,
   makeStartTrial,
@@ -13,7 +16,10 @@ const deps = { subscriptions: prismaSubscriptionRepository(db), now: () => new D
 
 export const startTrial = makeStartTrial(deps);
 export const getClubSubscription = makeGetClubSubscription(deps);
-export const isClubWritable = makeIsClubWritable(deps);
+export const isClubPro = makeIsClubPro(deps);
+export const monthlyEventLimit = makeMonthlyEventLimit(deps);
+export const giveProDays = makeGiveProDays(deps);
+export const endPro = makeEndPro(deps);
 export const listSubscriptions = makeListSubscriptions(deps);
 export const recordSubscriptionPayment = makeRecordSubscriptionPayment(deps);
 export const setClubSuspended = makeSetClubSuspended(deps);
@@ -22,10 +28,12 @@ export const isClubSuspended = (clubId: string) => deps.subscriptions.isSuspende
 
 export {
   EXPIRY_WARNING_DAYS,
+  FREE_MONTHLY_EVENT_LIMIT,
   MAX_TRIAL_DAYS,
   MONTHLY_PRICE_CENTS,
   TRIAL_DAYS,
   type ClubAccess,
+  type ClubPlan,
   type SubscriptionStatus,
 } from "./domain/subscription";
-export { StaleSubscriptionError } from "./domain/errors";
+export { InvalidProDaysError, StaleSubscriptionError } from "./domain/errors";

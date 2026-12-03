@@ -730,7 +730,7 @@ model Subscription {
   clubId      String    @id
   trialEndsAt DateTime
   paidUntil   DateTime?
-  // HU-36: set by the platform owner; forces read-only even if paid.
+  // HU-36: set by the platform owner; hides the club and its panel even if paid.
   suspendedAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

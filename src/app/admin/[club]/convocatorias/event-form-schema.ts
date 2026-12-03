@@ -18,6 +18,7 @@ import {
   InvalidPriceError,
   InvalidRecurrenceError,
   InvalidTeamStructureError,
+  MonthlyEventLimitReachedError,
   MAX_PUBLISH_DAYS_BEFORE,
   RecurringEventNotFoundError,
   TEAM_POSITIONS,
@@ -163,6 +164,10 @@ const DOMAIN_ERROR_MESSAGES: [new (...args: never[]) => Error, string][] = [
   [EventAlreadyCancelledError, "Esta convocatoria ya está cancelada."],
   [InvalidRecurrenceError, "Revisa el día, la hora y los días de anticipación."],
   [RecurringEventNotFoundError, "No encontramos esa convocatoria recurrente."],
+  [
+    MonthlyEventLimitReachedError,
+    "Ya creaste las convocatorias de este mes del plan Gratis. Pásate a Pro para crear sin límite.",
+  ],
   [InvalidTeamStructureError, "Cada equipo necesita al menos 2 jugadores en sus posiciones."],
   [
     TeamStructureCapacityMismatchError,

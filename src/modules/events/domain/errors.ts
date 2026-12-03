@@ -1,3 +1,11 @@
+/** HU-50: a club on the free plan already created its events for this month. */
+export class MonthlyEventLimitReachedError extends Error {
+  constructor(readonly limit: number) {
+    super(`The club already created its ${limit} events this month`);
+    this.name = "MonthlyEventLimitReachedError";
+  }
+}
+
 export class EventEndsBeforeStartError extends Error {
   constructor() {
     super("Event must end after it starts");

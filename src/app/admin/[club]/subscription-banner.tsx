@@ -1,19 +1,19 @@
 import Link from "next/link";
 import { formatDateInLima } from "@/lib/lima-time";
-import type { ClubAccess } from "@/modules/billing";
+import { type ClubAccess, FREE_MONTHLY_EVENT_LIMIT } from "@/modules/billing";
 
 /** HU-35: the club's subscription state on the admin home, loud when it ends soon or ended. */
 export function SubscriptionBanner({ clubSlug, access }: { clubSlug: string; access: ClubAccess }) {
   const href = `/admin/${clubSlug}/suscripcion`;
   // A suspended club never gets here: its organizers are sent to /club-suspendido.
-  if (access.status === "read_only") {
+  if (access.plan === "free") {
     return (
       <Link
         href={href}
-        role="alert"
-        className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"
+        className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-primary"
       >
-        Tu club está en solo lectura. Paga la suscripción para volver a editar.
+        Estás en el plan <strong>Gratis</strong>: hasta {FREE_MONTHLY_EVENT_LIMIT} convocatorias al
+        mes, sin equipos, partidos, finanzas, tienda ni planes. <strong>Pásate a Pro</strong>.
       </Link>
     );
   }
@@ -33,7 +33,7 @@ export function SubscriptionBanner({ clubSlug, access }: { clubSlug: string; acc
       }
     >
       {text}
-      {access.warn && " Paga a tiempo para no quedarte en solo lectura."}
+      {access.warn && " Paga a tiempo para no pasar al plan Gratis."}
     </Link>
   );
 }

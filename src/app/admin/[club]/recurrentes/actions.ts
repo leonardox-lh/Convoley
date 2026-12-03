@@ -8,7 +8,7 @@ import {
   NOT_ALLOWED_MESSAGE,
   recurringEventSchema,
 } from "../convocatorias/event-form-schema";
-import { requireOrganizerToEdit } from "../require-organizer";
+import { requireOrganizer } from "../require-organizer";
 
 export type RecurringEventState =
   | { status: "idle" }
@@ -22,7 +22,7 @@ const pauseSchema = z.object({
 });
 
 async function run(clubSlug: string, work: () => Promise<void>): Promise<string | null> {
-  if (!(await requireOrganizerToEdit(clubSlug, "manage_club"))) return NOT_ALLOWED_MESSAGE;
+  if (!(await requireOrganizer(clubSlug, "manage_club"))) return NOT_ALLOWED_MESSAGE;
   try {
     await work();
   } catch (error) {

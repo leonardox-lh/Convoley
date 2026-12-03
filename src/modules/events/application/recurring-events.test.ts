@@ -35,18 +35,26 @@ function fakeRecurring() {
       const existing = published.get(template.id) ?? [];
       const fresh = slots.filter((slot) => !existing.some((e) => e.getTime() === slot.getTime()));
       published.set(template.id, [...existing, ...fresh]);
+      return fresh.length;
     },
   };
   return { repository, templates, published };
 }
 
-function setup() {
+function setup(limit: number | null = null) {
   const fake = fakeRecurring();
   let now = MONDAY_MORNING;
   const deps = {
     clubs: { findBySlug: async (slug: string) => (slug === CLUB.slug ? CLUB : null) },
     recurring: fake.repository,
     venues: fakeVenueBook(),
+    // Like the database count: every published date counts as created this month.
+    quota: {
+      usage: async () => ({
+        used: [...fake.published.values()].reduce((total, dates) => total + dates.length, 0),
+        limit,
+      }),
+    },
     now: () => now,
   };
   return {
@@ -109,5 +117,25 @@ describe("HU-28: convocatorias recurrentes", () => {
     await expect(
       club.setPaused({ clubSlug: CLUB.slug, recurringEventId: "ajena", isPaused: true }),
     ).rejects.toThrow(RecurringEventNotFoundError);
+  });
+});
+
+describe("HU-50: recurrentes en el plan Gratis", () => {
+  const otherDay = { ...input, title: "Mixto miércoles", weekday: 3 };
+
+  it("publica solo hasta el límite del mes, empezando por la fecha más próxima", async () => {
+    const club = setup(1);
+    const tuesday = await club.create(input);
+    const wednesday = await club.create(otherDay);
+    expect(club.published.get(tuesday.id)).toEqual([NEXT_TUESDAY_8PM]);
+    expect(club.published.get(wednesday.id)).toBeUndefined();
+  });
+
+  it("las fechas ya publicadas no gastan cupo", async () => {
+    const club = setup(2);
+    const tuesday = await club.create(input);
+    const wednesday = await club.create(otherDay);
+    expect(club.published.get(tuesday.id)).toEqual([NEXT_TUESDAY_8PM]);
+    expect(club.published.get(wednesday.id)).toHaveLength(1);
   });
 });

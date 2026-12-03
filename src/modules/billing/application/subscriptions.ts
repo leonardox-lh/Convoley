@@ -1,9 +1,12 @@
-import { StaleSubscriptionError } from "../domain/errors";
+import { InvalidProDaysError, StaleSubscriptionError } from "../domain/errors";
 import {
   addDays,
-  isWritable,
+  datesWithoutPro,
+  MAX_TRIAL_DAYS,
   MONTHLY_PRICE_CENTS,
+  monthlyEventLimit,
   nextPaidUntil,
+  proUntilAfterGift,
   subscriptionState,
   TRIAL_DAYS,
 } from "../domain/subscription";
@@ -30,9 +33,16 @@ export const makeGetClubSubscription =
     return { subscription, access: subscriptionState(subscription, at) };
   };
 
-export const makeIsClubWritable = (deps: Deps) => {
+/** HU-50: true while the club has the trial or a paid month, so every feature is on. */
+export const makeIsClubPro = (deps: Deps) => {
   const getSubscription = makeGetClubSubscription(deps);
-  return async (clubId: string) => isWritable((await getSubscription(clubId)).access);
+  return async (clubId: string) => (await getSubscription(clubId)).access.plan === "pro";
+};
+
+/** HU-50: events the club may create per month; null when there's no limit. */
+export const makeMonthlyEventLimit = (deps: Deps) => {
+  const getSubscription = makeGetClubSubscription(deps);
+  return async (clubId: string) => monthlyEventLimit((await getSubscription(clubId)).access);
 };
 
 /** HU-36: every club's subscription with its state, for the platform owner. */
@@ -63,7 +73,31 @@ export const makeRecordSubscriptionPayment =
     if (!recorded) throw new StaleSubscriptionError(input.clubId);
   };
 
-/** HU-36: suspending forces read-only; reactivating only lifts the suspension. */
+/** HU-50: the owner gives Pro days (a gift or a longer trial), added after the current Pro. */
+export const makeGiveProDays =
+  ({ subscriptions, now }: Deps) =>
+  async (input: { clubId: string; days: number }) => {
+    if (!Number.isInteger(input.days) || input.days < 1 || input.days > MAX_TRIAL_DAYS) {
+      throw new InvalidProDaysError(input.days);
+    }
+    const at = now();
+    const subscription = await subscriptions.ensure(input.clubId, addDays(at, TRIAL_DAYS));
+    await subscriptions.setAccessDates(input.clubId, {
+      trialEndsAt: proUntilAfterGift(subscription, at, input.days),
+      paidUntil: subscription.paidUntil,
+    });
+  };
+
+/** HU-50: the owner moves the club to the free plan now. */
+export const makeEndPro =
+  ({ subscriptions, now }: Deps) =>
+  async (clubId: string) => {
+    const at = now();
+    const subscription = await subscriptions.ensure(clubId, at);
+    await subscriptions.setAccessDates(clubId, datesWithoutPro(subscription, at));
+  };
+
+/** HU-36: suspending hides the club; reactivating only lifts the suspension. */
 export const makeSetClubSuspended =
   ({ subscriptions, now }: Deps) =>
   async (input: { clubId: string; suspended: boolean }) => {

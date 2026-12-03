@@ -6,6 +6,7 @@ import type {
 } from "../domain/event";
 import type { RecurrenceProps } from "../domain/recurrence";
 import type { TeamStructure } from "../domain/team-structure";
+import type { MonthlyEventUsage } from "../domain/monthly-quota";
 
 export interface ClubSummary {
   id: string;
@@ -15,6 +16,11 @@ export interface ClubSummary {
 }
 
 /** Club data owned by the `clubs` module, read through its public API. */
+/** HU-50: the club's monthly event allowance under its plan (free clubs have a limit). */
+export interface EventQuota {
+  usage(clubId: string, at: Date): Promise<MonthlyEventUsage>;
+}
+
 export interface ClubReader {
   findBySlug(slug: string): Promise<ClubSummary | null>;
 }
@@ -144,7 +150,7 @@ export interface RecurringEventRepository {
    * Creates the published events for these slots; a slot that already has one (even cancelled
    * or rescheduled) is skipped, so concurrent calls never duplicate a date.
    */
-  publishOccurrences(template: RecurringEvent, slots: Date[]): Promise<void>;
+  publishOccurrences(template: RecurringEvent, slots: Date[]): Promise<number>;
 }
 
 /** HU-34: stores the court cost of one of the club's events; false if it isn't the club's. */

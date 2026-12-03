@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Plataforma · Convoley", robots: { i
 const STATUS_LABELS: Record<SubscriptionStatus, string> = {
   trial: "Prueba",
   active: "Activo",
-  read_only: "Solo lectura",
+  free: "Gratis",
   suspended: "Suspendido · oculto",
 };
 

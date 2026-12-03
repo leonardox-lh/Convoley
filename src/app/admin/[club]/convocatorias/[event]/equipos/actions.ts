@@ -13,7 +13,7 @@ import {
   TEAM_NAME_MAX_LENGTH,
 } from "@/modules/registrations";
 import { NOT_ALLOWED_MESSAGE } from "../../event-form-schema";
-import { requireOrganizerToEdit } from "../../../require-organizer";
+import { requireProOrganizer } from "../../../require-organizer";
 
 export type TeamsState = { status: "idle" } | { status: "error"; message: string };
 
@@ -36,7 +36,7 @@ const renameSchema = targetSchema.extend({
 
 /** HU-31: admin and helper; only events of their club. */
 async function authorize(target: z.infer<typeof targetSchema>) {
-  if (!(await requireOrganizerToEdit(target.clubSlug, "run_game_day"))) return false;
+  if (!(await requireProOrganizer(target.clubSlug, "run_game_day"))) return false;
   return (await getOrganizerEvent(target)) !== null;
 }
 

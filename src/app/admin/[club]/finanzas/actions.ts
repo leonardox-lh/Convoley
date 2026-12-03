@@ -5,7 +5,7 @@ import { z } from "zod";
 import { solesToCents } from "@/lib/money";
 import { EventNotFoundError, InvalidCourtCostError, setCourtCost } from "@/modules/events";
 import { NOT_ALLOWED_MESSAGE } from "../convocatorias/event-form-schema";
-import { requireOrganizerToEdit } from "../require-organizer";
+import { requireProOrganizer } from "../require-organizer";
 
 export type CourtCostState =
   { status: "idle" } | { status: "saved"; savedAt: number } | { status: "error"; message: string };
@@ -38,7 +38,7 @@ export async function setCourtCostAction(
   const parsed = courtCostSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
   const { clubSlug, eventId, courtCost } = parsed.data;
-  if (!(await requireOrganizerToEdit(clubSlug, "manage_club"))) {
+  if (!(await requireProOrganizer(clubSlug, "manage_club"))) {
     return { status: "error", message: NOT_ALLOWED_MESSAGE };
   }
   try {

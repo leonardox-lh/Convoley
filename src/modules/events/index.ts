@@ -16,7 +16,8 @@ import { makeUpdateEvent } from "./application/update-event";
 import { makeListClubVenues, makeRemoveClubVenue } from "./application/venues";
 import { prismaVenueBook } from "./infrastructure/prisma-venue-book";
 import { prismaRecurringEventRepository } from "./infrastructure/prisma-recurring-event-repository";
-import { isClubWritable } from "./infrastructure/billing-adapter";
+import { isClubSuspended } from "./infrastructure/billing-adapter";
+import { prismaEventQuota } from "./infrastructure/prisma-event-quota";
 import { prismaCourtCostWriter } from "./infrastructure/prisma-event-summaries";
 import { clubsAdapter, groupPhotosAdapter } from "./infrastructure/clubs-adapter";
 import { paymentsAdapter } from "./infrastructure/payments-adapter";
@@ -30,13 +31,19 @@ const transactions = prismaTransactions(db);
 const now = () => new Date();
 const recurring = prismaRecurringEventRepository(db);
 const venues = prismaVenueBook(db);
-const publishDue = makePublishDueOccurrences({ recurring, now });
-// HU-35: a read-only club keeps its published dates but gets no new recurring ones.
+const quota = prismaEventQuota(db);
+const publishDue = makePublishDueOccurrences({ recurring, quota, now });
+// HU-36: a suspended club keeps its published dates but gets no new recurring ones.
 const publishDueOccurrences = async (clubId: string) => {
-  if (await isClubWritable(clubId)) await publishDue(clubId);
+  if (!(await isClubSuspended(clubId))) await publishDue(clubId);
 };
 
-export const createEvent = makeCreateEvent({ clubs: clubsAdapter, events, venues, now });
+export const createEvent = makeCreateEvent({ clubs: clubsAdapter, events, venues, quota, now });
+/** HU-50: events created this month and the plan's limit (null = none), for the panel counter. */
+export async function getMonthlyEventQuota(clubSlug: string) {
+  const club = await clubsAdapter.findBySlug(clubSlug);
+  return club ? quota.usage(club.id, now()) : null;
+}
 export const getPublicEvent = makeGetPublicEvent({ clubs: clubsAdapter, events });
 export const listOpenEvents = makeListOpenEvents({
   clubs: clubsAdapter,
@@ -110,7 +117,7 @@ export const setGroupPhoto = makeSetGroupPhoto({
 });
 
 // HU-28: weekly events.
-const recurringDeps = { clubs: clubsAdapter, recurring, venues, now };
+const recurringDeps = { clubs: clubsAdapter, recurring, venues, quota, now };
 export const createRecurringEvent = makeCreateRecurringEvent(recurringDeps);
 export const listRecurringEvents = makeListRecurringEvents(recurringDeps);
 export const setRecurringEventPaused = makeSetRecurringEventPaused(recurringDeps);
@@ -153,6 +160,7 @@ export {
   CommunityNotInClubError,
   EventAlreadyCancelledError,
   EventEndsBeforeStartError,
+  MonthlyEventLimitReachedError,
   EventInPastError,
   EventNotEditableError,
   EventNotFoundError,

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { isClubSuspended, isClubWritable } from "@/modules/billing";
+import { isClubPro, isClubSuspended } from "@/modules/billing";
 import { can, type ClubPermission, findClubMembership } from "@/modules/clubs";
 import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
 import { SUSPENDED_CLUB_PATH } from "../../club-suspendido/suspended-club";
@@ -21,11 +21,11 @@ export async function requireOrganizer(clubSlug: string, permission: ClubPermiss
 }
 
 /**
- * HU-35: like `requireOrganizer`, but also null while the club is read-only (trial over and
- * unpaid, or suspended). Every admin server action that writes uses this one.
+ * HU-50: like `requireOrganizer`, but also null while the club is on the free plan. Server
+ * actions and routes of Pro features (teams, matches, finances, store, player plans) use this one.
  */
-export async function requireOrganizerToEdit(clubSlug: string, permission: ClubPermission) {
+export async function requireProOrganizer(clubSlug: string, permission: ClubPermission) {
   const organizer = await requireOrganizer(clubSlug, permission);
-  if (!organizer || !(await isClubWritable(organizer.clubId))) return null;
+  if (!organizer || !(await isClubPro(organizer.clubId))) return null;
   return organizer;
 }
