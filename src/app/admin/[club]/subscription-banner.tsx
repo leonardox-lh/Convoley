@@ -12,8 +12,7 @@ export function SubscriptionBanner({ clubSlug, access }: { clubSlug: string; acc
         href={href}
         className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm text-primary"
       >
-        Estás en el plan <strong>Gratis</strong>: hasta {FREE_MONTHLY_EVENT_LIMIT} convocatorias al
-        mes, sin equipos, partidos, finanzas, tienda ni planes. <strong>Pásate a Pro</strong>.
+        Estás en el plan <strong>Gratis</strong>: {FREE_MONTHLY_EVENT_LIMIT} convocatorias por mes.
       </Link>
     );
   }
