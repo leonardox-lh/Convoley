@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  endPro,
+  giveProDays,
   recordSubscriptionPayment,
   setClubSuspended,
   StaleSubscriptionError,
@@ -49,6 +51,30 @@ export async function setSuspendedAction(formData: FormData) {
     clubId: parsed.data.clubId,
     suspended: parsed.data.suspended === "true",
   });
+  revalidatePath(PLATFORM_PATH);
+}
+
+const giveProDaysSchema = z.object({
+  clubId: z.string().min(1),
+  days: z.coerce.number().int().min(1).max(MAX_TRIAL_DAYS),
+});
+const clubSchema = z.object({ clubId: z.string().min(1) });
+
+/** HU-50: gift or longer trial, added after the Pro the club already has. */
+export async function giveProDaysAction(formData: FormData) {
+  await requirePlatformAdmin();
+  const parsed = giveProDaysSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  await giveProDays(parsed.data);
+  revalidatePath(PLATFORM_PATH);
+}
+
+/** HU-50: moves the club to the free plan now. */
+export async function endProAction(formData: FormData) {
+  await requirePlatformAdmin();
+  const parsed = clubSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  await endPro(parsed.data.clubId);
   revalidatePath(PLATFORM_PATH);
 }
 

@@ -17,6 +17,7 @@ import { countConfirmedRegistrationsByEvent } from "@/modules/registrations";
 import { listClubCreatorEmails } from "@/modules/identity";
 import { recordPaymentAction, setSuspendedAction } from "./actions";
 import { GrantClubAccess } from "./grant-club-access";
+import { ProControls } from "./pro-controls";
 import { RevokeCreatorButton } from "./revoke-creator-button";
 import { requirePlatformAdmin } from "./require-platform-admin";
 
@@ -116,7 +117,8 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
                 </span>
                 <span className="text-sm">
                   {entry ? STATUS_LABELS[entry.access.status] : "Sin suscripción"}
-                  {entry && ` · hasta el ${formatDateInLima(entry.access.accessEndsAt)}`}
+                  {entry?.access.plan === "pro" &&
+                    ` · Pro hasta el ${formatDateInLima(entry.access.accessEndsAt)}`}
                 </span>
               </div>
               <p className="text-sm text-zinc-500">
@@ -146,6 +148,12 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
                     {entry?.subscription.suspendedAt ? "Reactivar" : "Suspender"}
                   </Button>
                 </form>
+                <ProControls
+                  clubId={club.id}
+                  clubName={club.name}
+                  isPro={entry?.access.plan === "pro"}
+                  maxDays={MAX_TRIAL_DAYS}
+                />
               </div>
             </li>
           );
