@@ -59,13 +59,13 @@ export function ClubProfileForm(props: {
           defaultValue={defaults?.name}
         />
         <p className="px-1 text-xs text-muted-foreground">
-          Es único: tu link sale del nombre, sin espacios ni símbolos (Vóley Sora →
-          convoley.pe/voleysora).
+          Es único: tu link sale del nombre, sin espacios ni símbolos (Vóley Club →
+          convoley.pe/voleyclub).
           {props.clubSlug && (
             <>
               {" "}
               Hoy es{" "}
-              <span className="font-medium text-foreground">convoley.pe/{props.clubSlug}</span>; si
+              <span className="font-medium text-foreground">convoley/{props.clubSlug}</span>; si
               cambias el nombre, el link anterior lleva al nuevo.
             </>
           )}
