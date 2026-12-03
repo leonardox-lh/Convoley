@@ -41,7 +41,7 @@ async function PlansContent({ params, searchParams }: Props) {
   const communityName = new Map(club.communities.map((c) => [c.id, c.name]));
   const userId = await currentUserId();
   const signedIn = userId !== null;
-  // Signed-in buyers get their name and phone already filled in from Mi perfil.
+  // Signed-in buyers get their name already filled in from Mi perfil.
   const profile = userId ? await getPlayerProfile(userId) : null;
   const purchases = userId ? await listPlayerPlanPurchases({ clubId: club.id, userId }) : [];
   // Plans whose screenshot the organizer still has to review: no second purchase meanwhile.

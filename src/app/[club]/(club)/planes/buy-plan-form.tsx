@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { PlayerProfile } from "@/modules/identity";
 import { buyPlanAction, type BuyPlanState } from "./actions";
 
-/** HU-27: who buys the plan. The phone (or Google account) is how their credits are found. */
+/** HU-27: who buys the plan. Their Google account is how their credits are found. */
 export function BuyPlanForm({
   clubSlug,
   planId,
@@ -35,15 +35,6 @@ export function BuyPlanForm({
         name="lastName"
         autoComplete="family-name"
         defaultValue={profile?.lastName}
-      />
-      <TextField
-        label="Celular (con este número usas tus fechas)"
-        name="phone"
-        type="tel"
-        inputMode="numeric"
-        autoComplete="tel-national"
-        placeholder="987654321"
-        defaultValue={profile?.phone?.replace(/^\+51/, "")}
       />
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       {state.status === "blocked" && (

@@ -42,7 +42,7 @@ const PLAN = {
 
 interface Row extends CreditSource {
   clubId: string;
-  phone: string;
+  phone: string | null;
   userId: string;
   uses: { registrationId: string; credits: number }[];
 }

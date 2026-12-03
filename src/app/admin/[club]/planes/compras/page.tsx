@@ -93,13 +93,15 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
                     <p className="truncate font-semibold first-letter:uppercase">
                       {purchase.firstName} {purchase.lastName}
                     </p>
-                    <a
-                      href={`tel:${purchase.phone}`}
-                      className="flex w-fit items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
-                    >
-                      <Phone className="size-3.5 shrink-0" aria-hidden />
-                      {purchase.phone.replace(/^\+51/, "")}
-                    </a>
+                    {purchase.phone && (
+                      <a
+                        href={`tel:${purchase.phone}`}
+                        className="flex w-fit items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
+                      >
+                        <Phone className="size-3.5 shrink-0" aria-hidden />
+                        {purchase.phone.replace(/^\+51/, "")}
+                      </a>
+                    )}
                   </div>
                   <span
                     className={cn(

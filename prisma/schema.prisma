@@ -678,7 +678,7 @@ model PlanPurchase {
   userId           String?
   firstName        String
   lastName         String
-  phone            String
+  phone            String?
   status           PlanPurchaseStatus @default(pending_payment)
   // null = unlimited dates; set from the plan when it becomes active.
   creditsRemaining Int?

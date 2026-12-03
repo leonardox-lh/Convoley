@@ -4,10 +4,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isClubPro } from "@/modules/billing";
 import { findClubBySlug } from "@/modules/clubs";
-import { currentUserId, signIn } from "@/modules/identity";
+import { currentUserId, getPlayerProfile, signIn } from "@/modules/identity";
 import { buyPlan, PlanAlreadyOpenError, PlanNotFoundError } from "@/modules/plans";
-import { InvalidPhoneNumberError, PhoneNumber } from "@/modules/registrations";
-import { nameField, PHONE_FORMAT_MESSAGE } from "../../../player-schema";
+import { nameField } from "../../../player-schema";
 
 export type BuyPlanState =
   | { status: "idle" }
@@ -20,7 +19,6 @@ const buyPlanSchema = z.object({
   planId: z.string().min(1),
   firstName: nameField("Escribe tu nombre."),
   lastName: nameField("Escribe tu apellido."),
-  phone: z.string().trim().min(1, "Escribe tu celular."),
 });
 
 /** HU-27: the player picks a plan and goes to pay it. */
@@ -30,7 +28,7 @@ export async function buyPlanAction(
 ): Promise<BuyPlanState> {
   const parsed = buyPlanSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
-  const { clubSlug, planId, firstName, lastName, phone } = parsed.data;
+  const { clubSlug, planId, firstName, lastName } = parsed.data;
   const club = await findClubBySlug(clubSlug);
   if (!club) return { status: "error", message: "No encontramos este club." };
   if (!(await isClubPro(club.id)))
@@ -38,6 +36,9 @@ export async function buyPlanAction(
   // The plan belongs to a Google account: a phone alone would let anyone use it.
   const userId = await currentUserId();
   if (!userId) return { status: "error", message: "Entra con Google para comprar un plan." };
+
+  // The phone only helps the organizer reach the buyer; it comes from Mi perfil when there is one.
+  const phone = (await getPlayerProfile(userId))?.phone ?? null;
 
   let purchaseId: string;
   try {
@@ -47,14 +48,11 @@ export async function buyPlanAction(
       buyer: {
         firstName,
         lastName,
-        phone: PhoneNumber.parse(phone).value,
+        phone,
         userId,
       },
     }));
   } catch (error) {
-    if (error instanceof InvalidPhoneNumberError) {
-      return { status: "error", message: PHONE_FORMAT_MESSAGE };
-    }
     if (error instanceof PlanAlreadyOpenError) {
       return {
         status: "blocked",

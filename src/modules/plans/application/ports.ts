@@ -49,13 +49,12 @@ export interface ClubCommunities {
 export interface Buyer {
   firstName: string;
   lastName: string;
-  /** Normalized +519XXXXXXXX. */
-  phone: string;
+  /** Normalized +519XXXXXXXX from Mi perfil, only for the organizer to contact them. */
+  phone: string | null;
   /** Required: a plan is only bought signed in with Google, so nobody can use it by phone. */
   userId: string;
 }
 
-/** The player whose credits are looked up: same phone, or same Google account. */
 /** HU-27: plans belong to the buyer's Google account, the only identity Convoley verifies. */
 export interface PlayerKey {
   clubId: string;
