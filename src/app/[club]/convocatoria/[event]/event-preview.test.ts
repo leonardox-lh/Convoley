@@ -22,7 +22,7 @@ const event = {
 describe("HU-11 criterio 2: descripción dinámica del link", () => {
   it("HU-11: incluye fecha en Lima, lugar, precio y cupos libres", () => {
     const text = shareDescription(event);
-    expect(text).toMatch(/^Sábado, 5 de diciembre de 2026/);
+    expect(text).toMatch(/^Sábado, 05 de diciembre de 2026/);
     expect(text).toContain("Coliseo Miraflores");
     expect(text).toMatch(/S\/\s15\.00/);
     expect(text).toContain("6 cupos libres");

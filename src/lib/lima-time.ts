@@ -24,10 +24,19 @@ export function defaultEventDateInLima(now = new Date()): string {
   return todayInLima(new Date(now.getTime() + (24 - LATE_HOUR) * MS_PER_HOUR));
 }
 
+// Days always with two digits ("03 de diciembre"), like dateStyle "full" otherwise.
+const FULL_DATE = {
+  weekday: "long",
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+} as const;
+
 const limaFormatter = new Intl.DateTimeFormat("es-PE", {
   timeZone: LIMA_TIME_ZONE,
-  dateStyle: "full",
-  timeStyle: "short",
+  ...FULL_DATE,
+  hour: "numeric",
+  minute: "2-digit",
 });
 
 export function formatInLima(date: Date): string {
@@ -67,10 +76,12 @@ export function limaDateAndTime(date: Date): { date: string; time: string } {
 
 const limaDateFormatter = new Intl.DateTimeFormat("es-PE", {
   timeZone: LIMA_TIME_ZONE,
-  dateStyle: "long",
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
 });
 
-/** Only the date in Lima, like "25 de noviembre de 2026". */
+/** Only the date in Lima, like "03 de diciembre de 2026". */
 export function formatDateInLima(date: Date): string {
   return limaDateFormatter.format(date);
 }
@@ -106,10 +117,10 @@ export function formatEventTimeInLima(event: { startsAt: Date; endsAt?: Date | n
 
 const limaDayFormatter = new Intl.DateTimeFormat("es-PE", {
   timeZone: LIMA_TIME_ZONE,
-  dateStyle: "full",
+  ...FULL_DATE,
 });
 
-/** The day in Lima, like "miércoles, 2 de diciembre de 2026". */
+/** The day in Lima, like "miércoles, 02 de diciembre de 2026". */
 export function formatDayInLima(date: Date): string {
   return limaDayFormatter.format(date);
 }
@@ -123,7 +134,7 @@ export function formatTimeRangeInLima(event: { startsAt: Date; endsAt?: Date | n
 const limaWeekdayDateFormatter = new Intl.DateTimeFormat("es-PE", {
   timeZone: LIMA_TIME_ZONE,
   weekday: "long",
-  day: "numeric",
+  day: "2-digit",
   month: "long",
   year: "numeric",
 });
@@ -137,7 +148,7 @@ export function formatWeekdayDateInLima(date: Date): string {
 const limaDatePartsFormatter = new Intl.DateTimeFormat("es-PE", {
   timeZone: LIMA_TIME_ZONE,
   weekday: "long",
-  day: "numeric",
+  day: "2-digit",
   month: "short",
 });
 

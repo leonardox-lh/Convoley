@@ -21,7 +21,7 @@ const toIso = (year: number, month: number, day: number) => `${year}-${pad(month
 const longDate = new Intl.DateTimeFormat("es-PE", {
   timeZone: "UTC",
   weekday: "short",
-  day: "numeric",
+  day: "2-digit",
   month: "short",
   year: "numeric",
 });

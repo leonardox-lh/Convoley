@@ -23,7 +23,7 @@ export interface UpcomingEventCardData {
 export const EVENT_LIST_CLASS = "grid grid-cols-1 gap-3 md:grid-cols-2";
 
 const LIMA = "America/Lima";
-const limaDay = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, day: "numeric" });
+const limaDay = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, day: "2-digit" });
 const limaMonth = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, month: "short" });
 const limaWeekday = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, weekday: "long" });
 
