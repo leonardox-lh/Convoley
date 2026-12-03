@@ -8,7 +8,7 @@ Fuente de verdad: [`prisma/schema.prisma`](../prisma/schema.prisma). Migraciones
 - **Fechas**: `DateTime` en UTC. Se muestran en `America/Lima` (UTC−5 todo el año) en la interfaz.
 - **Celulares**: guardados normalizados `+519XXXXXXXX`. Un `CHECK` en SQL lo exige en `User`, `Registration` y `Order`.
 - **Archivos**: solo la key del bucket (`logoKey`, `imageKeys`, `proofFileKey`), nunca una URL. Los vouchers se leen con URL firmada (HT-04).
-- **IDs**: `cuid()` en texto.
+- **IDs**: `cuid()` en texto. Excepción: `Event` usa `nanoid(5)` (link corto); las convocatorias antiguas conservan su cuid.
 - **Borrado**: `Cascade` solo en hijos sin historial (`Account`, `Session`, `PasswordResetToken`, `ClubMember`, `Community`, `ProductVariant`, `OrderItem`). `Restrict` en todo lo que tiene dinero o historial. `SetNull` en los vínculos opcionales a `User`. Los clubes y convocatorias no se borran: se cancelan.
 
 ## Diagrama

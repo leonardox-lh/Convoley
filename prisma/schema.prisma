@@ -311,7 +311,7 @@ model Community {
 // ─── events ────────────────────────────────────────────────────────────────
 
 model Event {
-  id                  String               @id @default(cuid())
+  id                  String               @id @default(nanoid(5))
   // Duplicated from the community so `events` can filter by club on its own.
   clubId              String
   communityId         String
