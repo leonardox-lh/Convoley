@@ -8,7 +8,7 @@ import { cache, Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { clubLogoPath, getClubProfile as readClubProfile } from "@/modules/clubs";
 import { listOpenEvents } from "@/modules/events";
-import { EVENT_LIST_CLASS, UpcomingEventCard } from "../../upcoming-event-card";
+import { UpcomingEventCard } from "../../upcoming-event-card";
 
 type Params = PageProps<"/[club]">["params"];
 
@@ -67,7 +67,7 @@ async function PublicClubContent({ params }: { params: Params }) {
           </EmptyTab>
         ) : (
           // The same card as the home page's upcoming events.
-          <ul className={EVENT_LIST_CLASS}>
+          <ul className="grid gap-3">
             {events.map((event) => (
               <UpcomingEventCard
                 key={event.id}
