@@ -124,10 +124,13 @@ export function ChampionBanner({ gameDay }: { gameDay: GameDay }) {
   const photoUrl = gameDay.championPhotoKey && clubLogoPath(gameDay.championPhotoKey);
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#0a1a4a] text-white shadow-xl ring-1 ring-amber-300/30 animate-in fade-in zoom-in-95 duration-500">
+    <div
+      data-ball-on-dark
+      className="relative overflow-hidden rounded-3xl bg-[#0a1a4a] text-white shadow-xl ring-1 ring-amber-300/30 animate-in fade-in zoom-in-95 duration-500"
+    >
       {/* Soft gold light behind the medal. */}
       <div className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-amber-400/25 blur-3xl" />
-      <VolleyballIcon className="pointer-events-none absolute -right-10 -bottom-10 size-40 opacity-10" />
+      <VolleyballIcon className="pointer-events-none absolute -right-10 -bottom-10 size-40 opacity-15" />
       {photoUrl && (
         // Tap to see only the photo, full screen with zoom; the banner's decoration stays here.
         <PhotoViewer

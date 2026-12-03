@@ -77,23 +77,26 @@ export async function ProfileLinks({ exclude }: { exclude?: string }) {
         ]
       : SIGNED_OUT_LINKS
   ).filter((link) => link.href !== exclude);
+  // Columns follow the list's own width: /perfil is a narrow column even on a wide screen.
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {links.map(({ href, title, text, icon: Icon }) => (
-        <li key={href}>
-          <Link href={href} className="card-interactive group flex items-center gap-4 p-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="font-medium">{title}</span>
-              <span className="text-sm text-muted-foreground">{text}</span>
-            </span>
-            <Chevron />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="@container">
+      <ul className="grid gap-3 @xl:grid-cols-2">
+        {links.map(({ href, title, text, icon: Icon }) => (
+          <li key={href}>
+            <Link href={href} className="card-interactive group flex items-center gap-4 p-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-medium">{title}</span>
+                <span className="text-sm text-muted-foreground">{text}</span>
+              </span>
+              <Chevron />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
