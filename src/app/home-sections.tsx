@@ -9,6 +9,7 @@ import { heroBackground } from "@/components/page-heading";
 import { listSuspendedClubIds } from "@/modules/billing";
 import { clubLogoPath, listAllClubs } from "@/modules/clubs";
 import { ProfileButton } from "./profile-button";
+import { loadMoreUpcomingEventsAction } from "./convocatorias/actions";
 import { InfiniteEventList } from "./convocatorias/infinite-event-list";
 import { UPCOMING_PAGE_SIZE } from "./convocatorias/page-size";
 import { loadUpcomingEventCards } from "./convocatorias/upcoming-event-cards";
@@ -213,7 +214,11 @@ async function UpcomingEvents({ title, limit }: { title: string; limit?: number 
           ))}
         </ul>
       ) : (
-        <InfiniteEventList initial={cards} hasMore={hasMore} />
+        <InfiniteEventList
+          initial={cards}
+          hasMore={hasMore}
+          loadMore={loadMoreUpcomingEventsAction}
+        />
       )}
     </HomeSection>
   );

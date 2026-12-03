@@ -65,6 +65,11 @@ export interface EventRepository {
     tx: TransactionContext,
   ): Promise<void>;
   setGroupPhotoKey(eventId: string, key: string): Promise<void>;
+  /** HU-49: the club's events already over in these statuses, newest first; `offset` skips (paging). */
+  listPastInClub(
+    clubId: string,
+    filter: { statuses: readonly EventStatus[]; endedBefore: Date; limit: number; offset: number },
+  ): Promise<EventDetails[]>;
 }
 
 /** Public photos, stored like the club's logo (owned by `clubs`); returns the stored key. */

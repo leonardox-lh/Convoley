@@ -98,6 +98,29 @@ export class PrismaEventRepository implements EventRepository {
     });
   }
 
+  async listPastInClub(
+    clubId: string,
+    filter: { statuses: readonly EventStatus[]; endedBefore: Date; limit: number; offset: number },
+  ): Promise<EventDetails[]> {
+    const rows = await this.db.event.findMany({
+      where: {
+        clubId,
+        status: { in: [...filter.statuses] },
+        // Older events may have no end time: then their start counts as the end.
+        OR: [
+          { endsAt: { lt: filter.endedBefore } },
+          { endsAt: null, startsAt: { lt: filter.endedBefore } },
+        ],
+      },
+      include: EVENT_INCLUDE,
+      // The id breaks ties so pages never repeat or skip events that start at the same time.
+      orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+      skip: filter.offset,
+      take: filter.limit,
+    });
+    return rows.map(toEventDetails);
+  }
+
   async setGroupPhotoKey(eventId: string, key: string): Promise<void> {
     await this.db.event.update({ where: { id: eventId }, data: { groupPhotoKey: key } });
   }

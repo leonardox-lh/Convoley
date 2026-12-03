@@ -58,6 +58,19 @@ export async function listClubEvents(clubSlug: string) {
     .reverse()
     .map((event) => ({ ...event, isPast: (event.endsAt ?? event.startsAt).getTime() < nowMs }));
 }
+/** HU-49: one page of the club's played events, newest first; null if the club doesn't exist. */
+export async function listPastClubEvents(
+  clubSlug: string,
+  page: { limit: number; offset: number },
+) {
+  const club = await clubsAdapter.findBySlug(clubSlug);
+  if (!club) return null;
+  return events.listPastInClub(club.id, {
+    statuses: ["published", "full", "closed"],
+    endedBefore: now(),
+    ...page,
+  });
+}
 // shortcut: weekly dates are published when a club page opens, so a club nobody visited yet
 // shows its next recurring date late here; publish them from a cron job if that matters.
 export const listUpcomingEvents = makeListUpcomingEvents({

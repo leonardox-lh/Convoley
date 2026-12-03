@@ -22,6 +22,7 @@ export function fakeEventRepository(overrides: Partial<EventRepository> = {}): E
     update: async () => undefined,
     markCancelled: async () => undefined,
     setGroupPhotoKey: async () => undefined,
+    listPastInClub: async () => [],
     ...overrides,
   };
 }

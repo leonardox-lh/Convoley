@@ -8,13 +8,20 @@ import {
   UpcomingEventCard,
   type UpcomingEventCardData,
 } from "../upcoming-event-card";
-import { loadMoreUpcomingEventsAction } from "./actions";
 
 // Start loading a bit before the end shows, so scrolling rarely has to wait.
 const PRELOAD_MARGIN = "400px";
 
+type EventCardsPage = { cards: UpcomingEventCardData[]; hasMore: boolean };
+
 /** The first page comes from the server; the next ones load as the end comes into view. */
-export function InfiniteEventList(props: { initial: UpcomingEventCardData[]; hasMore: boolean }) {
+export function InfiniteEventList(props: {
+  initial: UpcomingEventCardData[];
+  hasMore: boolean;
+  /** Server action for the page starting at `offset`. */
+  loadMore: (offset: number) => Promise<EventCardsPage>;
+}) {
+  const { loadMore } = props;
   const [cards, setCards] = useState(props.initial);
   const [hasMore, setHasMore] = useState(props.hasMore);
   const [loading, setLoading] = useState(false);
@@ -30,7 +37,7 @@ export function InfiniteEventList(props: { initial: UpcomingEventCardData[]; has
         observer.disconnect();
         setLoading(true);
         try {
-          const page = await loadMoreUpcomingEventsAction(cards.length);
+          const page = await loadMore(cards.length);
           // A card already shown (e.g. a new event shifted the pages) isn't repeated.
           setCards((current) => [
             ...current,
@@ -47,7 +54,7 @@ export function InfiniteEventList(props: { initial: UpcomingEventCardData[]; has
     );
     observer.observe(target);
     return () => observer.disconnect();
-  }, [cards.length, hasMore, loading, failed]);
+  }, [cards.length, hasMore, loading, failed, loadMore]);
 
   return (
     <>
