@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoViewer } from "@/components/photo-viewer";
 import { PhotoUploadButton } from "@/components/photo-upload-button";
 import { uploadGroupPhotoAction } from "./group-photo-actions";
 
@@ -15,8 +16,7 @@ export function GroupPhotoSection(props: {
         Foto del grupo
       </h2>
       {props.photoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- stored image of any size, like the champion photo
-        <img
+        <PhotoViewer
           src={props.photoUrl}
           alt="Foto de todos los que jugaron"
           className="w-full rounded-2xl object-cover"

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Info } from "lucide-react";
+import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballLoader } from "@/components/volleyball";
 
 import { clubLogoPath } from "@/modules/clubs";
@@ -121,8 +122,7 @@ async function PublicEventContent({ params }: { params: Params }) {
     <>
       {event.groupPhotoKey && (
         <figure className="flex flex-col gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element -- stored club image, already sized */}
-          <img
+          <PhotoViewer
             src={clubLogoPath(event.groupPhotoKey)}
             alt="Foto de todos los que jugaron"
             className="w-full rounded-2xl object-cover"
