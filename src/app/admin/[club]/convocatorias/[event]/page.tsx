@@ -27,6 +27,7 @@ import { loadPositionAvailability } from "../../../../position-availability";
 import { PositionSummary } from "../../../../position-summary";
 import { CheckInButton } from "./check-in-button";
 import { EditPlayerForm } from "./edit-player-form";
+import { GroupPhotoSection } from "./group-photo-section";
 import { RegistrationActions } from "./registration-actions";
 import { RegistrationFilters } from "./registration-filters";
 import { ShareImageSection } from "./share-image-section";
@@ -155,6 +156,15 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
         <PositionSummary
           positions={positions}
           teams={event.capacity / teamSize(event.teamStructure)}
+        />
+      )}
+
+      {/* HU-49: once it started, the photo of everyone who came. */}
+      {!status && event.status !== "cancelled" && event.startsAt <= new Date() && (
+        <GroupPhotoSection
+          clubSlug={clubSlug}
+          eventId={event.id}
+          photoUrl={event.groupPhotoKey && clubLogoPath(event.groupPhotoKey)}
         />
       )}
 

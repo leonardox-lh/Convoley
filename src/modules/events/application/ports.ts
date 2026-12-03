@@ -24,6 +24,8 @@ export type EventDetails = Omit<NewEvent, "status"> & {
   status: EventStatus;
   communityName: string;
   cancellationOutcome: CancellationOutcome | null;
+  /** HU-49: stored image key of the photo of everyone who played. */
+  groupPhotoKey: string | null;
 };
 
 declare const transactionBrand: unique symbol;
@@ -62,6 +64,12 @@ export interface EventRepository {
     cancellation: { at: Date; outcome: CancellationOutcome },
     tx: TransactionContext,
   ): Promise<void>;
+  setGroupPhotoKey(eventId: string, key: string): Promise<void>;
+}
+
+/** Public photos, stored like the club's logo (owned by `clubs`); returns the stored key. */
+export interface GroupPhotos {
+  save(clubSlug: string, image: { bytes: Uint8Array; contentType: string }): Promise<string>;
 }
 
 export interface SavedVenue {

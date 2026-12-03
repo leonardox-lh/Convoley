@@ -123,3 +123,10 @@ export class TeamStructureCapacityMismatchError extends Error {
     this.name = "TeamStructureCapacityMismatchError";
   }
 }
+
+export class EventNotStartedError extends Error {
+  constructor(readonly startsAt: Date) {
+    super(`Event has not started yet, it starts at ${startsAt.toISOString()}`);
+    this.name = "EventNotStartedError";
+  }
+}

@@ -1,4 +1,5 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronRight } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { EmptyTab } from "./empty-tab";
 import { notFound } from "next/navigation";
@@ -81,6 +82,13 @@ async function PublicClubContent({ params }: { params: Params }) {
             ))}
           </ul>
         )}
+        <Link
+          href={`/${slug}/pasadas`}
+          className="flex items-center justify-center gap-1 self-center rounded-full px-4 py-2.5 text-sm font-medium text-primary hover:bg-primary/10"
+        >
+          Ver convocatorias pasadas
+          <ChevronRight className="size-4" aria-hidden />
+        </Link>
       </section>
     </>
   );

@@ -342,6 +342,8 @@ model Event {
   // Players per position in one team ({"setter":1,"middle_blocker":2,...}); when set, sign-ups
   // must pick a position with free spots. Null = any position goes.
   teamStructure       Json?
+  // HU-49: photo of everyone who played, added once the event started; public like the logo.
+  groupPhotoKey       String?
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
 

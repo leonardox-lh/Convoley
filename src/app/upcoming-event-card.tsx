@@ -16,6 +16,8 @@ export interface UpcomingEventCardData {
   remainingSpots: number;
   venueName: string;
   priceCents: number;
+  /** Replaces the free-spots badge; past events show whether they have a group photo. */
+  badge?: { text: string; className: string };
 }
 
 export const EVENT_LIST_CLASS = "grid grid-cols-1 gap-3 md:grid-cols-2";
@@ -25,8 +27,15 @@ const limaDay = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, day: "numeric
 const limaMonth = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, month: "short" });
 const limaWeekday = new Intl.DateTimeFormat("es-PE", { timeZone: LIMA, weekday: "long" });
 
+const FULL_BADGE_CLASS = "bg-muted text-muted-foreground";
+const SPOTS_BADGE_CLASS = "bg-emerald-50 text-emerald-700";
+
 export function UpcomingEventCard({ event }: { event: UpcomingEventCardData }) {
   const isFull = event.remainingSpots === 0;
+  const badge = event.badge ?? {
+    text: isFull ? "Llena" : `${event.remainingSpots} cupos`,
+    className: isFull ? FULL_BADGE_CLASS : SPOTS_BADGE_CLASS,
+  };
   return (
     <li className="min-w-0">
       <Link href={event.href} className="card-interactive flex gap-3 p-3">
@@ -49,13 +58,9 @@ export function UpcomingEventCard({ event }: { event: UpcomingEventCardData }) {
           <span className="flex items-start justify-between gap-2">
             <span className="truncate font-medium">{event.title}</span>
             <span
-              className={
-                isFull
-                  ? "shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground"
-                  : "shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"
-              }
+              className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${badge.className}`}
             >
-              {isFull ? "Llena" : `${event.remainingSpots} cupos`}
+              {badge.text}
             </span>
           </span>
           <span className="truncate text-sm font-medium text-primary">{event.clubName}</span>

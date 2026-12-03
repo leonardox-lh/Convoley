@@ -36,7 +36,9 @@ export function ClubTabs({
       className="relative z-[1] -mb-px flex gap-1 max-sm:mb-0 max-sm:border-b"
     >
       {tabs.map(({ href, label, icon: Icon }) => {
-        const active = activeHref === href;
+        // Past events belong to the Convocatorias tab.
+        const active =
+          activeHref === href || (!admin && href === base && activeHref === `${base}/pasadas`);
         return (
           <Link
             key={href}

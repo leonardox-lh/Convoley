@@ -21,6 +21,7 @@ export function fakeEventRepository(overrides: Partial<EventRepository> = {}): E
     lockInClub: async () => null,
     update: async () => undefined,
     markCancelled: async () => undefined,
+    setGroupPhotoKey: async () => undefined,
     ...overrides,
   };
 }
@@ -76,6 +77,7 @@ export function eventDetails(overrides: Partial<EventDetails> = {}): EventDetail
     rules: null,
     status: "published",
     cancellationOutcome: null,
+    groupPhotoKey: null,
     ...overrides,
   };
 }

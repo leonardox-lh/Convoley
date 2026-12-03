@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Info } from "lucide-react";
 import { VolleyballLoader } from "@/components/volleyball";
 
+import { clubLogoPath } from "@/modules/clubs";
 import { teamSize, type CancellationOutcome, type EventStatus } from "@/modules/events";
 import { currentUserId, getPlayerProfile, SIGN_IN_PATH } from "@/modules/identity";
 import { RETURN_PATH_PARAM } from "../../../ingresar/sign-in-with-password";
@@ -118,6 +119,19 @@ async function PublicEventContent({ params }: { params: Params }) {
 
   return (
     <>
+      {event.groupPhotoKey && (
+        <figure className="flex flex-col gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- stored club image, already sized */}
+          <img
+            src={clubLogoPath(event.groupPhotoKey)}
+            alt="Foto de todos los que jugaron"
+            className="w-full rounded-2xl object-cover"
+          />
+          <figcaption className="text-center text-sm text-muted-foreground">
+            ¡Gracias a todos los que vinieron!
+          </figcaption>
+        </figure>
+      )}
       {notice && (
         <div
           role="status"

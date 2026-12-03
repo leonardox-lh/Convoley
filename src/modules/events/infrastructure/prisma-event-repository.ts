@@ -97,6 +97,10 @@ export class PrismaEventRepository implements EventRepository {
       },
     });
   }
+
+  async setGroupPhotoKey(eventId: string, key: string): Promise<void> {
+    await this.db.event.update({ where: { id: eventId }, data: { groupPhotoKey: key } });
+  }
 }
 
 async function findInClub(
@@ -135,5 +139,6 @@ function toEventDetails(
     teamStructure: fromTeamStructureColumn(row.teamStructure),
     status: row.status,
     cancellationOutcome: row.cancellationOutcome,
+    groupPhotoKey: row.groupPhotoKey,
   };
 }

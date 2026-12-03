@@ -11,13 +11,14 @@ import {
   makeSetRecurringEventPaused,
 } from "./application/recurring-events";
 import { makeSetCourtCost } from "./application/set-court-cost";
+import { makeSetGroupPhoto } from "./application/set-group-photo";
 import { makeUpdateEvent } from "./application/update-event";
 import { makeListClubVenues, makeRemoveClubVenue } from "./application/venues";
 import { prismaVenueBook } from "./infrastructure/prisma-venue-book";
 import { prismaRecurringEventRepository } from "./infrastructure/prisma-recurring-event-repository";
 import { isClubWritable } from "./infrastructure/billing-adapter";
 import { prismaCourtCostWriter } from "./infrastructure/prisma-event-summaries";
-import { clubsAdapter } from "./infrastructure/clubs-adapter";
+import { clubsAdapter, groupPhotosAdapter } from "./infrastructure/clubs-adapter";
 import { paymentsAdapter } from "./infrastructure/payments-adapter";
 import { creditsAdapter } from "./infrastructure/plans-adapter";
 import { PrismaEventRepository } from "./infrastructure/prisma-event-repository";
@@ -87,6 +88,14 @@ export const cancelEvent = makeCancelEvent({
   now,
 });
 
+// HU-49: the group photo.
+export const setGroupPhoto = makeSetGroupPhoto({
+  clubs: clubsAdapter,
+  events,
+  photos: groupPhotosAdapter,
+  now,
+});
+
 // HU-28: weekly events.
 const recurringDeps = { clubs: clubsAdapter, recurring, venues, now };
 export const createRecurringEvent = makeCreateRecurringEvent(recurringDeps);
@@ -134,6 +143,7 @@ export {
   EventInPastError,
   EventNotEditableError,
   EventNotFoundError,
+  EventNotStartedError,
   InvalidCapacityError,
   InvalidMapsUrlError,
   InvalidPlanCreditCostError,

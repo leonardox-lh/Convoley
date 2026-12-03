@@ -336,3 +336,9 @@ Como organizador, quiero crear torneos con inscripción y pago por equipos, fixt
 Como jugador, quiero recibir un recordatorio por WhatsApp antes del partido, para no olvidarme.
 - Requiere la API oficial de WhatsApp (costo por mensaje)
 - Candidata a un plan superior
+
+### HU-49 · Comunidad · Should · 3 pts
+Como jugador, quiero ver la foto de todos los que jugaron y las convocatorias pasadas del club, para recordar cada fecha.
+- El organizador sube una foto del grupo desde que empieza la convocatoria (no en borradores ni canceladas); una nueva reemplaza la anterior
+- La foto se ve arriba en la página pública de la convocatoria
+- La página del club tiene "Ver convocatorias pasadas": las jugadas, de la más nueva a la más antigua, marcando las que tienen foto
