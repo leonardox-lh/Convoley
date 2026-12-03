@@ -1,4 +1,5 @@
 import { Trophy } from "lucide-react";
+import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballIcon } from "@/components/volleyball";
 import { cn } from "@/lib/utils";
 import { clubLogoPath } from "@/modules/clubs";
@@ -128,8 +129,8 @@ export function ChampionBanner({ gameDay }: { gameDay: GameDay }) {
       <div className="pointer-events-none absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-amber-400/25 blur-3xl" />
       <VolleyballIcon className="pointer-events-none absolute -right-10 -bottom-10 size-40 opacity-10" />
       {photoUrl && (
-        // eslint-disable-next-line @next/next/no-img-element -- stored club image, already sized
-        <img
+        // Tap to see only the photo, full screen with zoom; the banner's decoration stays here.
+        <PhotoViewer
           src={photoUrl}
           alt={`Foto de ${champion.name}`}
           className="relative aspect-4/3 w-full object-cover [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
