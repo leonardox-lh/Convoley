@@ -4,8 +4,12 @@ import { PageHeading, SectionCard } from "@/components/page-heading";
 import { VolleyballLoader } from "@/components/volleyball";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { formatDateInLima } from "@/lib/lima-time";
+import { getClubSubscription } from "@/modules/billing";
+import { findClubBySlug, findFirstClubSlugForMember } from "@/modules/clubs";
 import { currentUserId, getPlayerProfile, SIGN_IN_PATH, signOut } from "@/modules/identity";
 import { RETURN_PATH_PARAM } from "../ingresar/sign-in-with-password";
+import { PlanCards } from "../plan-cards";
 import { ProfileLinks } from "../profile-links";
 import { ProfileForm } from "./profile-form";
 import { SignOutButton } from "./sign-out-button";
@@ -46,6 +50,7 @@ async function Profile() {
       <SectionCard title="Mi actividad">
         <ProfileLinks exclude={PROFILE_PATH} />
       </SectionCard>
+      <MyPlan userId={userId} />
       <SignOutButton
         signOutAction={async () => {
           "use server";
@@ -53,5 +58,22 @@ async function Profile() {
         }}
       />
     </>
+  );
+}
+
+/** Organizers see their club's plan, the same cards as "Crea tu club" with theirs marked. */
+async function MyPlan({ userId }: { userId: string }) {
+  const clubSlug = await findFirstClubSlugForMember(userId);
+  const club = clubSlug ? await findClubBySlug(clubSlug) : null;
+  if (!club) return null;
+  const { access } = await getClubSubscription(club.id);
+  const description =
+    access.plan === "pro"
+      ? `${club.name} está en el plan Pro hasta el ${formatDateInLima(access.accessEndsAt)}.`
+      : `${club.name} está en el plan Gratis.`;
+  return (
+    <SectionCard title="Mi plan" description={description}>
+      <PlanCards current={access.plan} />
+    </SectionCard>
   );
 }
