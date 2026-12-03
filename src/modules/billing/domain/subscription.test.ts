@@ -77,3 +77,17 @@ describe("HU-50: el dueño da o quita días Pro", () => {
     );
   });
 });
+
+describe("aviso de vencimiento de Pro", () => {
+  const paidUntil = (days: number) =>
+    subscriptionState(sub({ trialEndsAt: addDays(NOW, -20), paidUntil: addDays(NOW, days) }), NOW);
+
+  it("no avisa si falta más de una semana", () => {
+    expect(paidUntil(8).warn).toBe(false);
+  });
+
+  it("avisa en la última semana", () => {
+    expect(paidUntil(7).warn).toBe(true);
+    expect(paidUntil(1).warn).toBe(true);
+  });
+});
