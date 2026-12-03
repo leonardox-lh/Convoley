@@ -12,12 +12,11 @@ type Params = PageProps<"/[club]/pasadas">["params"];
 
 // shortcut: only the latest ones, no paging; add "Ver más" if a club needs older dates.
 const MAX_PAST_EVENTS = 60;
-const PHOTO_BADGE = { text: "Con foto", className: "bg-emerald-50 text-emerald-700" };
 const PLAYED_BADGE = { text: "Jugada", className: "bg-muted text-muted-foreground" };
 
 export const metadata: Metadata = { title: "Convocatorias pasadas · Convoley" };
 
-/** convoley.pe/<club>/pasadas: the dates already played, newest first, each with its photo. */
+/** convoley.pe/<club>/pasadas: the dates already played, newest first. */
 export default function PastEventsPage({ params }: PageProps<"/[club]/pasadas">) {
   return (
     <main className="p-4">
@@ -52,7 +51,7 @@ async function PastEvents({ params }: { params: Params }) {
                 ...event,
                 endsAt: event.endsAt ?? null,
                 remainingSpots: 0,
-                badge: event.groupPhotoKey ? PHOTO_BADGE : PLAYED_BADGE,
+                badge: PLAYED_BADGE,
                 href: `/${slug}/convocatoria/${event.id}`,
                 clubName: club.name,
                 clubLogoUrl: club.logoKey ? clubLogoPath(club.logoKey) : null,

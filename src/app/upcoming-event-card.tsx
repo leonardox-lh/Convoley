@@ -16,7 +16,7 @@ export interface UpcomingEventCardData {
   remainingSpots: number;
   venueName: string;
   priceCents: number;
-  /** Replaces the free-spots badge; past events show whether they have a group photo. */
+  /** Replaces the free-spots badge; past events say Jugada. */
   badge?: { text: string; className: string };
 }
 
