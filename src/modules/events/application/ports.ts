@@ -15,12 +15,12 @@ export interface ClubSummary {
   communities: { id: string; name: string }[];
 }
 
-/** Club data owned by the `clubs` module, read through its public API. */
 /** HU-50: the club's monthly event allowance under its plan (free clubs have a limit). */
 export interface EventQuota {
   usage(clubId: string, at: Date): Promise<MonthlyEventUsage>;
 }
 
+/** Club data owned by the `clubs` module, read through its public API. */
 export interface ClubReader {
   findBySlug(slug: string): Promise<ClubSummary | null>;
 }
