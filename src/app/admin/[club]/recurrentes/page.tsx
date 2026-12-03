@@ -1,4 +1,5 @@
 import { VolleyballLoader } from "@/components/volleyball";
+import { isClubPro } from "@/modules/billing";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SectionCard } from "@/components/page-heading";
@@ -105,7 +106,11 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
           communities={club.communities}
           savedVenues={await listClubVenues(club.slug)}
           maxPublishDaysBefore={MAX_PUBLISH_DAYS_BEFORE}
-          hasPlans={(await listPlans(club.id, { onlyActive: true })).length > 0}
+          hasPlans={
+            // HU-50: player plans are Pro.
+            (await isClubPro(club.id)) &&
+            (await listPlans(club.id, { onlyActive: true })).length > 0
+          }
         />
       </SectionCard>
     </div>

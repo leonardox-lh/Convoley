@@ -7,6 +7,8 @@ import { findPlan } from "@/modules/plans";
 import { addPlanPhotoAction, removePlanPhotoAction } from "../../(panel)/planes/actions";
 import { PlanForm, TogglePlanForm } from "../../(panel)/planes/plan-forms";
 import { PanelIntro } from "../../panel-hero";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
 
 type Props = PageProps<"/admin/[club]/planes/[plan]">;
@@ -24,7 +26,11 @@ export default function EditPlanPage({ params }: Props) {
 
 async function EditPlanContent({ params }: Pick<Props, "params">) {
   const { club: clubSlug, plan: planId } = await params;
-  if (!(await requireOrganizer(clubSlug, "manage_club"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Planes para jugadores" />;
+  }
   const club = await findClubBySlug(clubSlug);
   const plan = club && (await findPlan(club.id, planId));
   if (!plan) notFound();

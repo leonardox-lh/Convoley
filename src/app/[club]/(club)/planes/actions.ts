@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isClubPro } from "@/modules/billing";
 import { findClubBySlug } from "@/modules/clubs";
 import { currentUserId, signIn } from "@/modules/identity";
 import { buyPlan, PlanAlreadyOpenError, PlanNotFoundError } from "@/modules/plans";
@@ -32,6 +33,8 @@ export async function buyPlanAction(
   const { clubSlug, planId, firstName, lastName, phone } = parsed.data;
   const club = await findClubBySlug(clubSlug);
   if (!club) return { status: "error", message: "No encontramos este club." };
+  if (!(await isClubPro(club.id)))
+    return { status: "error", message: "Este club no tiene planes activos." };
   // The plan belongs to a Google account: a phone alone would let anyone use it.
   const userId = await currentUserId();
   if (!userId) return { status: "error", message: "Entra con Google para comprar un plan." };

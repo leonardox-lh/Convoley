@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isClubPro } from "@/modules/billing";
 import { findClubBySlug } from "@/modules/clubs";
 import { currentUserId } from "@/modules/identity";
 import { InvalidPhoneNumberError, PhoneNumber } from "@/modules/registrations";
@@ -69,6 +70,8 @@ export async function placeOrderAction(
   if (!userId) return { status: "error", message: "Debes iniciar sesión para comprar." };
   const club = await findClubBySlug(clubSlug);
   if (!club) return { status: "error", message: "No encontramos este club." };
+  if (!(await isClubPro(club.id)))
+    return { status: "error", message: "Este club no tiene tienda activa." };
 
   let orderId: string;
   try {

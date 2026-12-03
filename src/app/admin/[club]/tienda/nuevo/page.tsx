@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { PanelIntro } from "../../panel-hero";
 import { MAX_PRODUCT_PHOTOS } from "@/modules/store";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
 import { ProductForm } from "../product-forms";
 
@@ -21,7 +23,11 @@ export default function NewProductPage({ params }: Props) {
 
 async function NewProductContent({ params }: Pick<Props, "params">) {
   const clubSlug = (await params).club;
-  if (!(await requireOrganizer(clubSlug, "manage_club"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Tienda" />;
+  }
 
   return (
     <div className="flex flex-col gap-6">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { formatInLima } from "@/lib/lima-time";
+import { isClubPro } from "@/modules/billing";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { listOpenEvents } from "@/modules/events";
 import { currentUserId, getPlayerProfile } from "@/modules/identity";
@@ -30,7 +31,8 @@ export default function PublicStorePage({ params }: Props) {
 async function StoreContent({ params }: Pick<Props, "params">) {
   const slug = (await params).club;
   const club = await findClubBySlug(slug);
-  if (!club) notFound();
+  // HU-50: the store and player plans are Pro; a free club has neither.
+  if (!club || !(await isClubPro(club.id))) notFound();
   const [products, events] = await Promise.all([
     listProducts(club.id, { onlyActive: true }),
     listOpenEvents(slug),

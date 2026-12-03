@@ -1,4 +1,5 @@
 import { VolleyballLoader } from "@/components/volleyball";
+import { isClubPro } from "@/modules/billing";
 import { Link2, Users } from "lucide-react";
 import { BLUE_OUTLINE_BUTTON } from "../../../(panel)/panel-buttons";
 import Link from "next/link";
@@ -79,7 +80,11 @@ async function EditEventContent({ params }: { params: Props["params"] }) {
           minDate={todayInLima()}
           confirmedCount={event.confirmedCount}
           savedVenues={savedVenues}
-          hasPlans={(await listPlans(event.clubId, { onlyActive: true })).length > 0}
+          hasPlans={
+            // HU-50: player plans are Pro.
+            (await isClubPro(event.clubId)) &&
+            (await listPlans(event.clubId, { onlyActive: true })).length > 0
+          }
           defaults={{
             communityId: event.communityId,
             title: event.title,

@@ -7,7 +7,8 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { VolleyballIcon } from "@/components/volleyball";
 import { heroBackground } from "@/components/page-heading";
-import { clubLogoPath, getClubProfile } from "@/modules/clubs";
+import { isClubPro } from "@/modules/billing";
+import { clubLogoPath, findClubBySlug, getClubProfile } from "@/modules/clubs";
 import { isClubHidden } from "../../hidden-club";
 import { TIKTOK_PATH } from "../../player-details";
 import { ProfileButton } from "../../profile-button";
@@ -50,7 +51,9 @@ export default function PublicClubLayout({ children, params }: LayoutProps<"/[cl
 }
 
 async function ClubTabsFor({ params }: Pick<LayoutProps<"/[club]">, "params">) {
-  return <ClubTabs slug={(await params).club} />;
+  const slug = (await params).club;
+  const club = await findClubBySlug(slug);
+  return <ClubTabs slug={slug} proTabs={!!club && (await isClubPro(club.id))} />;
 }
 
 async function ClubHeader({ params }: Pick<LayoutProps<"/[club]">, "params">) {

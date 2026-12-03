@@ -6,6 +6,7 @@ import { VolleyballLoader } from "@/components/volleyball";
 import { formatDateInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import { Button } from "@/components/ui/button";
+import { isClubPro } from "@/modules/billing";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { currentUserId, getPlayerProfile, isGoogleSignInEnabled } from "@/modules/identity";
 import { Toast } from "@/components/toast";
@@ -34,7 +35,8 @@ export default function PublicPlansPage({ params, searchParams }: Props) {
 async function PlansContent({ params, searchParams }: Props) {
   const slug = (await params).club;
   const club = await findClubBySlug(slug);
-  if (!club) notFound();
+  // HU-50: the store and player plans are Pro; a free club has neither.
+  if (!club || !(await isClubPro(club.id))) notFound();
   const plans = await listPlans(club.id, { onlyActive: true });
   const communityName = new Map(club.communities.map((c) => [c.id, c.name]));
   const userId = await currentUserId();

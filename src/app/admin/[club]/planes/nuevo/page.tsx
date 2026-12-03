@@ -4,6 +4,8 @@ import { VolleyballLoader } from "@/components/volleyball";
 import { findClubBySlug } from "@/modules/clubs";
 import { PlanForm } from "../../(panel)/planes/plan-forms";
 import { PanelIntro } from "../../panel-hero";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
 
 type Props = PageProps<"/admin/[club]/planes/nuevo">;
@@ -21,7 +23,11 @@ export default function NewPlanPage({ params }: Props) {
 
 async function NewPlanContent({ params }: Pick<Props, "params">) {
   const clubSlug = (await params).club;
-  if (!(await requireOrganizer(clubSlug, "manage_club"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Planes para jugadores" />;
+  }
   const club = await findClubBySlug(clubSlug);
   if (!club) notFound();
 

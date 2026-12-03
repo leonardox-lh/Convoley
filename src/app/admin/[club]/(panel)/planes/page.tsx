@@ -9,6 +9,8 @@ import { listPlans } from "@/modules/plans";
 import { planTermsText } from "../../../../plan-terms";
 import { PlanThumb } from "../../../../plan-thumb";
 import { VolleyballLoader } from "@/components/volleyball";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
 import { TogglePlanForm } from "./plan-forms";
 import { BLUE_BUTTON, BLUE_OUTLINE_BUTTON } from "../panel-buttons";
@@ -26,7 +28,11 @@ export default function PlansPage(props: Props) {
 
 async function PlansContent({ params }: Pick<Props, "params">) {
   const clubSlug = (await params).club;
-  if (!(await requireOrganizer(clubSlug, "manage_club"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Planes para jugadores" />;
+  }
   const club = await findClubBySlug(clubSlug);
   if (!club) notFound();
   const plans = await listPlans(club.id, { onlyActive: false });

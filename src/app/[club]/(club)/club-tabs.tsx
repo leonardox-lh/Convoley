@@ -13,9 +13,12 @@ import { cn } from "@/lib/utils";
 export function ClubTabs({
   slug,
   admin = false,
+  proTabs = true,
 }: {
   slug: string;
   /** The club panel's tabs. */ admin?: boolean;
+  /** HU-50: Tienda and Planes, which only Pro clubs offer to players. */
+  proTabs?: boolean;
 }) {
   const pathname = usePathname();
   // The tapped tab lights up at once, before the new section finishes loading.
@@ -26,8 +29,12 @@ export function ClubTabs({
     admin
       ? { href: base, label: "Mi club", icon: LayoutGrid }
       : { href: base, label: "Convocatorias", icon: CalendarDays },
-    { href: `${base}/tienda`, label: "Tienda", icon: ShoppingBag },
-    { href: `${base}/planes`, label: "Planes", icon: Ticket },
+    ...(proTabs
+      ? [
+          { href: `${base}/tienda`, label: "Tienda", icon: ShoppingBag },
+          { href: `${base}/planes`, label: "Planes", icon: Ticket },
+        ]
+      : []),
   ];
 
   return (

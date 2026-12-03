@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { centsToSolesText } from "@/lib/money";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { findProduct, MAX_PRODUCT_PHOTOS } from "@/modules/store";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
 import { SavedPhotos } from "@/components/saved-photos";
 import { addPhotoAction, removePhotoAction } from "../actions";
@@ -26,7 +28,11 @@ export default function ProductPage({ params }: Props) {
 
 async function ProductContent({ params }: Pick<Props, "params">) {
   const { club: clubSlug, product: productId } = await params;
-  if (!(await requireOrganizer(clubSlug, "manage_club"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Tienda" />;
+  }
   const club = await findClubBySlug(clubSlug);
   const product = club && (await findProduct(club.id, productId));
   if (!product) notFound();

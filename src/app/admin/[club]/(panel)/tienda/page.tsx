@@ -6,6 +6,8 @@ import { formatSoles } from "@/lib/money";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { listProducts } from "@/modules/store";
 import { VolleyballLoader } from "@/components/volleyball";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
 import { BLUE_BUTTON, BLUE_OUTLINE_BUTTON } from "../panel-buttons";
 import { stockInputText } from "../../tienda/stock-input";
@@ -23,7 +25,11 @@ export default function StorePage({ params }: Props) {
 
 async function StoreContent({ params }: Pick<Props, "params">) {
   const clubSlug = (await params).club;
-  if (!(await requireOrganizer(clubSlug, "manage_club"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Tienda" />;
+  }
   const club = await findClubBySlug(clubSlug);
   if (!club) notFound();
   const products = await listProducts(club.id, { onlyActive: false });
