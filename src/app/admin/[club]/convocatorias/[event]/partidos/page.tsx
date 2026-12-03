@@ -9,6 +9,8 @@ import {
   MIN_TEAMS_TO_PLAY,
   MAX_MATCH_SCORE,
 } from "@/modules/registrations";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../../pro-upsell";
 import { requireOrganizer } from "../../../require-organizer";
 import { ShareImageSection } from "../share-image-section";
 import { ChampionPhotoForm, MatchScoreForm, StartGameDayForm } from "./game-day-forms";
@@ -31,7 +33,11 @@ export default function GameDayPage({ params }: Props) {
 
 async function GameDayContent({ params }: Pick<Props, "params">) {
   const { club: clubSlug, event: eventId } = await params;
-  if (!(await requireOrganizer(clubSlug, "run_game_day"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "run_game_day");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Partidos" />;
+  }
   const event = await getOrganizerEvent({ clubSlug, eventId });
   if (!event) notFound();
   const [gameDay, { teams }] = await Promise.all([getGameDay(event.id), listEventTeams(event.id)]);

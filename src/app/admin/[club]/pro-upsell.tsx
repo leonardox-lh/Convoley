@@ -11,7 +11,7 @@ export function ProUpsell({ clubSlug, feature }: { clubSlug: string; feature: st
       <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
         <Lock className="size-6" aria-hidden />
       </span>
-      <h2 className="text-lg font-semibold">{feature} está disponible en Pro</h2>
+      <h2 className="text-lg font-semibold">{feature}: disponible en Pro</h2>
       <p className="text-sm text-muted-foreground">
         Tu club está en el plan Gratis. Con Pro ({formatSoles(MONTHLY_PRICE_CENTS)} al mes) tienes
         equipos, partidos, finanzas, tienda, planes y convocatorias sin límite. Nada de lo que

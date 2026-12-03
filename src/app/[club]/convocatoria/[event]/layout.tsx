@@ -46,7 +46,7 @@ async function EventHeader({ params }: Pick<Props, "params">) {
           />
         }
       />
-      <PublicEventSteps club={club} eventId={event.id} />
+      <PublicEventSteps club={club} clubId={event.clubId} eventId={event.id} />
     </>
   );
 }

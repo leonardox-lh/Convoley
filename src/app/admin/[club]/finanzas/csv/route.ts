@@ -1,6 +1,6 @@
 import { limaDateAndTime, parseLimaMonth } from "@/lib/lima-time";
 import { centsToSolesText } from "@/lib/money";
-import { requireOrganizer } from "../../require-organizer";
+import { requireProOrganizer } from "../../require-organizer";
 import { buildFinanceReport } from "../finance-report";
 
 // Excel only reads UTF-8 (tildes) when the file starts with a byte order mark.
@@ -17,7 +17,7 @@ const amount = (cents: number | null) =>
 /** HU-34: the month's finance report as a CSV that Excel opens. */
 export async function GET(request: Request, context: RouteContext<"/admin/[club]/finanzas/csv">) {
   const { club: clubSlug } = await context.params;
-  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  const organizer = await requireProOrganizer(clubSlug, "manage_club");
   if (!organizer) return new Response(null, { status: 404 });
   const month = parseLimaMonth(new URL(request.url).searchParams.get("mes"));
   const report = await buildFinanceReport(organizer.clubId, month);

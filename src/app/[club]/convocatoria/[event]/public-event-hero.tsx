@@ -1,4 +1,5 @@
 import { clubLogoPath, getClubProfile } from "@/modules/clubs";
+import { isClubPro } from "@/modules/billing";
 import { listEventTeams, MIN_TEAMS_TO_PLAY } from "@/modules/registrations";
 import { EventHero } from "../../../event-hero";
 import { EventSteps } from "../../../event-steps";
@@ -41,7 +42,10 @@ export async function PublicEventHero(props: {
 }
 
 /** Convocatoria · Equipos · Partidos for players: the organizer's same steps, only to look. */
-export async function PublicEventSteps({ club, eventId }: { club: string; eventId: string }) {
+export async function PublicEventSteps(props: { club: string; clubId: string; eventId: string }) {
+  const { club, eventId } = props;
+  // HU-50: teams and matches are Pro; a free club's event is only its list.
+  if (!(await isClubPro(props.clubId))) return null;
   const { teams } = await listEventTeams(eventId);
   return (
     <EventSteps

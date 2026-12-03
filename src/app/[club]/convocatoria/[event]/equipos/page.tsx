@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GenderIcon } from "@/components/gender-icon";
 import { VolleyballLoader } from "@/components/volleyball";
+import { isClubPro } from "@/modules/billing";
 import { listEventTeams } from "@/modules/registrations";
 import { EmptyTab } from "../../../(club)/empty-tab";
 import { POSITION_LABELS } from "../../../../player-labels";
@@ -24,7 +25,7 @@ export default function PublicTeamsPage({ params }: Props) {
 async function PublicTeams({ params }: Pick<Props, "params">) {
   const { club, event: eventId } = await params;
   const event = await loadEventPreview(club, eventId);
-  if (!event) notFound();
+  if (!event || !(await isClubPro(event.clubId))) notFound();
   const { teams } = await listEventTeams(event.id);
 
   return (

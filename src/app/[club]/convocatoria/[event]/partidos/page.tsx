@@ -2,6 +2,7 @@ import { Trophy } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
+import { isClubPro } from "@/modules/billing";
 import { cn } from "@/lib/utils";
 import { getGameDay, listEventTeams, MIN_TEAMS_TO_PLAY } from "@/modules/registrations";
 import { EmptyTab } from "../../../(club)/empty-tab";
@@ -25,7 +26,7 @@ export default function PublicGameDayPage({ params }: Props) {
 async function PublicGameDay({ params }: Pick<Props, "params">) {
   const { club, event: eventId } = await params;
   const event = await loadEventPreview(club, eventId);
-  if (!event) notFound();
+  if (!event || !(await isClubPro(event.clubId))) notFound();
   const [gameDay, { teams }] = await Promise.all([getGameDay(event.id), listEventTeams(event.id)]);
   if (teams.length < MIN_TEAMS_TO_PLAY) redirect(`/${club}/convocatoria/${event.id}/equipos`);
   // Who plays in each team only when the organizer made the list public.

@@ -34,7 +34,7 @@ async function NewEventContent({ params }: { params: Params }) {
       <div className="flex flex-col gap-6">
         <PanelIntro />
         <MonthlyEventQuotaNote clubSlug={clubSlug} />
-        <ProUpsell clubSlug={clubSlug} feature="Crear más convocatorias este mes" />
+        <ProUpsell clubSlug={clubSlug} feature="Más convocatorias este mes" />
       </div>
     );
   }

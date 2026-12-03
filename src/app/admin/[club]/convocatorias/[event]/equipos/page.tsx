@@ -11,6 +11,8 @@ import {
   type EventTeam,
 } from "@/modules/registrations";
 import { LEVEL_LABELS, POSITION_LABELS } from "../../../../../player-labels";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../../../pro-upsell";
 import { requireOrganizer } from "../../../require-organizer";
 import { ShareImageSection } from "../share-image-section";
 import { BuildTeamsForm, MoveToTeamSelect, RenameTeamForm } from "./team-forms";
@@ -41,7 +43,11 @@ function playerDetails(player: Player): string {
 
 async function TeamsContent({ params }: Pick<Props, "params">) {
   const { club: clubSlug, event: eventId } = await params;
-  if (!(await requireOrganizer(clubSlug, "run_game_day"))) notFound();
+  const organizer = await requireOrganizer(clubSlug, "run_game_day");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Armar equipos" />;
+  }
   const event = await getOrganizerEvent({ clubSlug, eventId });
   if (!event) notFound();
   const { teams, unassigned } = await listEventTeams(event.id);

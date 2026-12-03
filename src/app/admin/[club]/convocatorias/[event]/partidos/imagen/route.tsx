@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { z } from "zod";
 import { getOrganizerEvent } from "@/modules/events";
 import { getGameDay, listEventTeams } from "@/modules/registrations";
-import { requireOrganizer } from "../../../../require-organizer";
+import { requireProOrganizer } from "../../../../require-organizer";
 import { loadImageBrand, storedImage } from "../../imagen/image-assets";
 import { LIST_IMAGE_FORMATS, type ListImageFormat } from "../../imagen/image-layout";
 import {
@@ -26,7 +26,7 @@ export async function GET(
   context: RouteContext<"/admin/[club]/convocatorias/[event]/partidos/imagen">,
 ) {
   const { club: clubSlug, event: eventId } = await context.params;
-  if (!(await requireOrganizer(clubSlug, "run_game_day"))) {
+  if (!(await requireProOrganizer(clubSlug, "run_game_day"))) {
     return new Response(null, { status: 404 });
   }
   const event = await getOrganizerEvent({ clubSlug, eventId });

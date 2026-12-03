@@ -13,6 +13,8 @@ import {
 } from "@/lib/lima-time";
 import { centsToSolesText, formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { isClubPro } from "@/modules/billing";
+import { ProUpsell } from "../pro-upsell";
 import { requireOrganizer } from "../require-organizer";
 import { CourtCostForm } from "./court-cost-form";
 import { buildFinanceReport } from "./finance-report";
@@ -34,6 +36,9 @@ async function FinanceContent({ params, searchParams }: Props) {
   const clubSlug = (await params).club;
   const organizer = await requireOrganizer(clubSlug, "manage_club");
   if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Finanzas" />;
+  }
   const month = parseLimaMonth((await searchParams).mes);
   const report = await buildFinanceReport(organizer.clubId, month);
 
