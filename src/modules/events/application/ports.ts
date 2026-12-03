@@ -4,6 +4,7 @@ import type {
   EventStatus,
   NewEvent,
 } from "../domain/event";
+import type { NewFinanceEntry } from "../domain/finance-entry";
 import type { RecurrenceProps } from "../domain/recurrence";
 import type { TeamStructure } from "../domain/team-structure";
 import type { MonthlyEventUsage } from "../domain/monthly-quota";
@@ -156,4 +157,10 @@ export interface RecurringEventRepository {
 /** HU-34: stores the court cost of one of the club's events; false if it isn't the club's. */
 export interface CourtCostWriter {
   set(clubId: string, eventId: string, courtCostCents: number | null): Promise<boolean>;
+}
+
+/** Extra incomes and expenses of the club's events; false if the event or entry isn't the club's. */
+export interface FinanceEntryWriter {
+  add(clubId: string, eventId: string, entry: NewFinanceEntry): Promise<boolean>;
+  remove(clubId: string, entryId: string): Promise<boolean>;
 }

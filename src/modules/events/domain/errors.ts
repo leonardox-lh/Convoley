@@ -138,3 +138,17 @@ export class EventNotStartedError extends Error {
     this.name = "EventNotStartedError";
   }
 }
+
+export class InvalidFinanceEntryError extends Error {
+  constructor(readonly reason: "amount" | "description") {
+    super(`Invalid finance entry ${reason}`);
+    this.name = "InvalidFinanceEntryError";
+  }
+}
+
+export class FinanceEntryNotFoundError extends Error {
+  constructor(readonly entryId: string) {
+    super(`Finance entry ${entryId} not found`);
+    this.name = "FinanceEntryNotFoundError";
+  }
+}

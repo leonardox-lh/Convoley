@@ -98,6 +98,12 @@ enum PlanPurchaseStatus {
   active
 }
 
+// Other money of an event besides sign-ups, store and court (finance panel).
+enum FinanceEntryKind {
+  income
+  expense
+}
+
 enum OrderStatus {
   pending_payment
   in_review
@@ -354,10 +360,25 @@ model Event {
   pickupOrders   Order[]
   teamNames      TeamName[]
   teamMatches    TeamMatch[]
+  financeEntries EventFinanceEntry[]
 
   @@unique([recurringEventId, recurringSlot])
   @@index([clubId, startsAt])
   @@index([communityId])
+}
+
+// An extra income or expense the organizer records for an event: balls, a sponsor, a referee.
+model EventFinanceEntry {
+  id          String           @id @default(cuid())
+  eventId     String
+  kind        FinanceEntryKind
+  description String
+  amountCents Int
+  createdAt   DateTime         @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
 }
 
 // The club's own list of courts, filled as events are saved so organizers don't search the

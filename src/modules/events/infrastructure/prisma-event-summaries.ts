@@ -1,4 +1,4 @@
-import type { CourtCostWriter } from "../application/ports";
+import type { CourtCostWriter, FinanceEntryWriter } from "../application/ports";
 import { findClubNamesByIds } from "@/modules/clubs";
 import { db } from "@/lib/db";
 
@@ -67,6 +67,28 @@ export function listClubEventsForFinance(input: { clubId: string; from: Date; to
       endsAt: true,
       status: true,
       courtCostCents: true,
+      financeEntries: {
+        orderBy: { createdAt: "asc" },
+        select: { id: true, kind: true, description: true, amountCents: true },
+      },
     },
   });
 }
+
+export const prismaFinanceEntryWriter: FinanceEntryWriter = {
+  async add(clubId, eventId, entry) {
+    const event = await db.event.findFirst({
+      where: { id: eventId, clubId },
+      select: { id: true },
+    });
+    if (!event) return false;
+    await db.eventFinanceEntry.create({ data: { eventId, ...entry } });
+    return true;
+  },
+  async remove(clubId, entryId) {
+    const { count } = await db.eventFinanceEntry.deleteMany({
+      where: { id: entryId, event: { clubId } },
+    });
+    return count > 0;
+  },
+};

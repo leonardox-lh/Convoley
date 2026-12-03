@@ -11,6 +11,7 @@ import {
   makeSetRecurringEventPaused,
 } from "./application/recurring-events";
 import { makeSetCourtCost } from "./application/set-court-cost";
+import { makeAddFinanceEntry, makeRemoveFinanceEntry } from "./application/finance-entries";
 import { makeSetGroupPhoto } from "./application/set-group-photo";
 import { makeUpdateEvent } from "./application/update-event";
 import { makeListClubVenues, makeRemoveClubVenue } from "./application/venues";
@@ -18,7 +19,10 @@ import { prismaVenueBook } from "./infrastructure/prisma-venue-book";
 import { prismaRecurringEventRepository } from "./infrastructure/prisma-recurring-event-repository";
 import { isClubSuspended } from "./infrastructure/billing-adapter";
 import { prismaEventQuota } from "./infrastructure/prisma-event-quota";
-import { prismaCourtCostWriter } from "./infrastructure/prisma-event-summaries";
+import {
+  prismaCourtCostWriter,
+  prismaFinanceEntryWriter,
+} from "./infrastructure/prisma-event-summaries";
 import { clubsAdapter, groupPhotosAdapter } from "./infrastructure/clubs-adapter";
 import { paymentsAdapter } from "./infrastructure/payments-adapter";
 import { creditsAdapter } from "./infrastructure/plans-adapter";
@@ -139,6 +143,14 @@ export const setCourtCost = makeSetCourtCost({
   clubs: clubsAdapter,
   courtCosts: prismaCourtCostWriter,
 });
+const financeEntryDeps = { clubs: clubsAdapter, entries: prismaFinanceEntryWriter };
+export const addFinanceEntry = makeAddFinanceEntry(financeEntryDeps);
+export const removeFinanceEntry = makeRemoveFinanceEntry(financeEntryDeps);
+export {
+  FINANCE_ENTRY_KINDS,
+  type FinanceEntryKind,
+  MAX_FINANCE_ENTRY_DESCRIPTION_LENGTH,
+} from "./domain/finance-entry";
 export type { CreateEventInput } from "./application/create-event";
 export type { UpdateEventInput } from "./application/update-event";
 export type { CancelEventInput } from "./application/cancel-event";
@@ -169,6 +181,8 @@ export {
   InvalidMapsUrlError,
   InvalidPlanCreditCostError,
   InvalidCourtCostError,
+  InvalidFinanceEntryError,
+  FinanceEntryNotFoundError,
   InvalidPriceError,
   InvalidRecurrenceError,
   InvalidTeamStructureError,
