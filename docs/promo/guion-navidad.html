@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convoley · Promo Navidad (guion ≈25 s)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;800&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f6f7fb;--surface:#fff;--fg:#141a2e;--muted:#5b6380;--line:#e2e5ef;--brand:#1f4fd1;--ball:#f2a32c;--xmas:#c9372c;--pine:#127040;
+  --font:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--font);padding:32px 16px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:22px}.eyebrow{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--xmas)}
+.lede{color:var(--muted);max-width:62ch}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:12px var(--mono);padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted)}
+section{display:flex;flex-direction:column;gap:16px}
+.preview{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start}
+@media(max-width:760px){.preview{grid-template-columns:1fr;justify-items:center}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:280px;aspect-ratio:9/19;border-radius:40px;background:#0b0e18;padding:10px;box-shadow:0 30px 60px -20px rgba(15,25,70,.45)}
+.screen{position:relative;height:100%;border-radius:31px;overflow:hidden;background:#0f1d4d;color:#fff}
+.notch{position:absolute;top:8px;left:50%;translate:-50%;width:80px;height:22px;border-radius:12px;background:#0b0e18;z-index:9}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity .35s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px 18px 90px;text-align:center}
+.scene.on{opacity:1}
+.cap{position:absolute;left:10px;right:10px;bottom:16px;z-index:8;background:rgba(10,14,30,.82);border-radius:12px;padding:8px 10px;font-weight:700;font-size:13px;line-height:1.3;text-align:center;min-height:2.6em}
+.cap .w{opacity:.35}.cap .w.said{opacity:1}.cap .w.hot{color:#ffc65c}
+.controls{display:flex;gap:8px;align-items:center;width:280px}
+.btn{font:600 13px var(--font);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn.sel{border-color:var(--xmas);color:var(--xmas)}
+.btn:focus-visible,.rail button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--xmas)}
+.time{font:12px var(--mono);color:var(--muted);min-width:44px;text-align:right}
+.rail{display:flex;flex-direction:column;gap:6px;width:100%}
+.rail button{display:grid;grid-template-columns:64px 1fr;gap:12px;text-align:left;border:1px solid transparent;background:none;color:var(--fg);padding:8px 10px;border-radius:10px;cursor:pointer;font:inherit}
+.rail button.cur{background:var(--surface);border-color:var(--xmas)}
+.rail .t{font:12px var(--mono);color:var(--muted)}.rail .v{font-size:13px;color:var(--muted)}
+.hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.pick{border-color:var(--xmas);box-shadow:0 0 0 3px #c9372c22}
+.vo{font-size:17px;font-weight:600}.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+th{font:12px var(--mono);text-transform:uppercase;color:var(--muted)}td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+
+/* In-phone visuals */
+.snow{position:absolute;inset:0;pointer-events:none;z-index:7;background-image:radial-gradient(2px 2px at 20% 30%,#fff9,transparent),radial-gradient(2px 2px at 70% 10%,#fff8,transparent),radial-gradient(3px 3px at 40% 70%,#fff7,transparent),radial-gradient(2px 2px at 85% 55%,#fff9,transparent),radial-gradient(2px 2px at 10% 85%,#fff8,transparent);background-size:140px 200px;animation:snow 6s linear infinite}
+@keyframes snow{to{background-position:0 200px,0 200px,0 200px,0 200px,0 200px}}
+.ball{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe1a8 40%,var(--ball));position:relative;box-shadow:inset -8px -10px 0 #0002}
+.ball::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 30%,#1f4fd155 30% 33%,transparent 33% 63%,#1f4fd155 63% 66%,transparent 66%)}
+.hat{position:absolute;top:-34px;left:22px;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:44px solid var(--xmas);rotate:18deg;z-index:2}
+.hat::before{content:"";position:absolute;left:-30px;top:40px;width:60px;height:12px;border-radius:6px;background:#fff}
+.hat::after{content:"";position:absolute;left:-6px;top:-8px;width:12px;height:12px;border-radius:50%;background:#fff}
+.on .drop{animation:drop .9s cubic-bezier(.5,0,.75,0) forwards}
+@keyframes drop{0%{translate:0 -260px}70%{translate:0 0;scale:1}80%{scale:1.25 .8}100%{scale:1}}
+.on .spike{animation:spike .5s 3.6s ease-in forwards}
+@keyframes spike{to{translate:0 420px;scale:2.2}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}.on .flash{animation:flash .5s 4s}
+@keyframes flash{0%,100%{opacity:0}30%{opacity:.9}}
+.big{font-weight:800;font-size:30px;line-height:1.05;letter-spacing:-.02em}
+.gift{width:110px;height:96px;position:relative;margin-top:30px}
+.gift .box{position:absolute;inset:26px 6px 0;background:var(--xmas);border-radius:8px}
+.gift .lid{position:absolute;left:0;right:0;top:8px;height:26px;background:#e04a3e;border-radius:6px}
+.gift .rib{position:absolute;top:8px;bottom:0;left:50%;width:14px;translate:-50%;background:#ffc65c}
+.gift .bow{position:absolute;left:50%;top:-10px;translate:-50%;width:44px;height:22px;border-radius:50%;border:7px solid #ffc65c}
+.on .shake{animation:shake .25s 6 alternate}
+@keyframes shake{from{rotate:-8deg}to{rotate:8deg}}
+.on .pop .lid,.on .pop .bow{animation:lid .5s forwards}
+.on .pop.late .lid,.on .pop.late .bow{animation-delay:1.6s}
+@keyframes lid{to{translate:30px -120px;rotate:40deg;opacity:0}}
+.notif{width:100%;background:#fffffff2;color:#141a2e;border-radius:16px;padding:10px 12px;text-align:left;font-size:12px;display:flex;gap:10px;align-items:center;translate:0 -200px}
+.notif b{display:block;font-size:13px}.notif .av{width:34px;height:34px;border-radius:50%;background:var(--xmas);display:grid;place-items:center;font-size:18px;flex:none}
+.on .notif{animation:slide .5s .3s forwards}@keyframes slide{to{translate:0 0}}
+.plan{width:100%;border-radius:18px;padding:14px;text-align:left;opacity:0;translate:0 30px}
+.plan h4{margin:0;font-size:18px}.plan .p{font:600 12px var(--mono);opacity:.8}
+.plan ul{list-style:none;padding:0;margin:8px 0 0;font-size:12px;display:grid;gap:3px}
+.plan li::before{content:"✓ ";color:#3ccf7f;font-weight:800}
+.plan.free{background:#fff;color:#141a2e}.plan.pro{background:linear-gradient(135deg,#1f4fd1,#173a9c);box-shadow:0 0 0 3px #ffc65c}
+.on .plan{animation:up .45s forwards}.on .plan.d2{animation-delay:.25s}
+@keyframes up{to{opacity:1;translate:0 0}}
+.tag{display:inline-block;font:800 10px var(--font);letter-spacing:.06em;padding:3px 8px;border-radius:999px;background:#ffc65c;color:#141a2e}
+.fifteen{font-weight:800;font-size:88px;line-height:.9;color:#ffc65c;text-shadow:0 4px 0 var(--xmas);scale:0}
+.on .fifteen{animation:boom .6s .9s cubic-bezier(.3,1.6,.5,1) forwards}@keyframes boom{to{scale:1}}
+.logo{font-weight:800;font-size:34px;letter-spacing:-.03em}.logo span{color:#ffc65c}
+.cta{background:#ffc65c;color:#141a2e;font-weight:800;border-radius:12px;padding:10px 16px;font-size:15px}
+.xmas-bg{background:radial-gradient(circle at 50% 30%,#2a1414,#120a0a)}
+.blue-bg{background:radial-gradient(circle at 50% 20%,#2b5cf0,#0f1d4d 70%)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <p class="eyebrow">Campaña Navidad · diciembre 2026</p>
+    <h1>Promo navideña de Convoley: 15 días de Pro de regalo</h1>
+    <p class="lede">Video vertical de unos 25 s para Reels, TikTok y estados de WhatsApp. Abre con un gancho fuerte, presenta los dos planes y cierra con el regalo. Elige abajo el gancho de entrada y dale play para verlo y escucharlo en el celular (voz: David C; al inicio, la risa de Santa).</p>
+    <div class="chips"><span class="chip">9:16 · 1080×1920</span><span class="chip">≈25 s</span><span class="chip">Voz: David C (ElevenLabs)</span><span class="chip">Intro: «¡Jo, jo, jo!» de Santa</span><span class="chip">«Convóley» en TTS, «Convoley» en textos</span></div>
+  </header>
+
+  <section>
+    <h2>1. Ideas para el gancho inicial (0–3,5 s)</h2>
+    <p class="lede">Los primeros 2 segundos deciden si la gente sigue mirando. Tres opciones; mi recomendada es la A.</p>
+    <div class="hooks" id="hooks">
+      <article class="card pick" data-hook="a"><span class="tag">A · Recomendada</span><h3>El saque de Santa</h3>
+        <p class="vo">«¡Jo, jo, jo!» (risa de Santa) + «¡Wooow! ¡Santa también juega vóley!»</p>
+        <p class="muted">Cae una pelota con gorro de Santa, rebota, y un remate la manda contra la cámara: flash blanco y nieve. Es la marca (la pelota) haciendo algo inesperado.</p></article>
+      <article class="card" data-hook="b"><span class="tag">B</span><h3>El regalo que se mueve</h3>
+        <p class="vo">«¿Qué le regalas a tu club esta Navidad?»</p>
+        <p class="muted">Una caja de regalo tiembla en pantalla negra; se abre de golpe y sale disparada la pelota. Pregunta directa al organizador.</p></article>
+      <article class="card" data-hook="c"><span class="tag">C</span><h3>Notificación de Santa</h3>
+        <p class="vo">«Santa acaba de inscribir a tu club…»</p>
+        <p class="muted">Llega una notificación tipo WhatsApp: «🎅 Santa: Te inscribí al plan Pro». Juega con que todos entran a Convoley por WhatsApp.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Vista previa</h2>
+    <div class="preview">
+      <div class="stage">
+        <div class="phone"><div class="screen" id="screen">
+          <div class="notch"></div><div class="snow"></div>
+          <!-- Hook A -->
+          <div class="scene xmas-bg" data-s="0" data-hook="a"><div class="ball drop"><div class="spike" style="position:absolute;inset:0"></div><span class="hat"></span></div><div class="flash"></div></div>
+          <!-- Hook B -->
+          <div class="scene" style="background:#000" data-s="0" data-hook="b"><div class="gift shake pop late"><div class="box"></div><div class="lid"></div><div class="rib"></div><div class="bow"></div></div></div>
+          <!-- Hook C -->
+          <div class="scene xmas-bg" data-s="0" data-hook="c" style="justify-content:flex-start;padding-top:60px"><div class="notif"><span class="av">🎅</span><span><b>Santa</b>Te inscribí al plan Pro 🎁</span></div></div>
+          <!-- Plans -->
+          <div class="scene blue-bg" data-s="1"><p class="big">2 planes<br>para tu club</p>
+            <div class="plan free"><span class="p">S/ 0 · siempre</span><h4>Gratis</h4><ul><li>4 convocatorias al mes</li><li>Lista de inscritos</li></ul></div></div>
+          <div class="scene blue-bg" data-s="2"><span class="tag">PRO</span>
+            <div class="plan pro"><span class="p">Todo para tu club</span><h4>Pro</h4><ul><li>Convocatorias ilimitadas</li><li>Armar equipos y partidos</li><li>Finanzas y descargas</li><li>Tienda del club</li><li>Planes para jugadores</li></ul></div></div>
+          <!-- Gift -->
+          <div class="scene xmas-bg" data-s="3"><div class="gift pop"><div class="box"></div><div class="lid"></div><div class="rib"></div><div class="bow"></div></div>
+            <div class="fifteen">15</div><p class="big" style="font-size:24px">días de <span style="color:#ffc65c">Pro</span><br>de regalo 🎁</p></div>
+          <!-- CTA -->
+          <div class="scene blue-bg" data-s="4"><p class="logo">Convo<span>ley</span></p><p style="font-weight:600">Solo hasta el 31 de diciembre</p><span class="cta">convoley.com</span><p style="font-size:12px;opacity:.8">Para todos los clubes afiliados</p></div>
+          <div class="cap" id="cap"></div>
+        </div></div>
+        <div class="controls"><button class="btn" id="play">▶ Play</button><div class="bar"><i id="prog"></i></div><span class="time" id="time">0,0 s</span></div>
+      </div>
+      <div class="rail" id="rail"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Guion completo</h2>
+    <table><thead><tr><th>Tiempo</th><th>Voz en off</th><th>En pantalla</th></tr></thead><tbody id="script"></tbody></table>
+    <p class="muted">≈ 45 palabras en unos 25 s, con medio segundo de pausa entre frases para que se entienda bien. Música: jingle navideño con beat (campanas + bombo), golpe de remate en el segundo 2 y «ding» al aparecer el 15.</p>
+  </section>
+
+  <section>
+    <h2>4. Audio con ElevenLabs</h2>
+    <div class="card"><p>Voz: <b>David C – Viral Storytelling</b>, modelo v3 con etiquetas de emoción ([amazed], [excited], [cheerful], [enthusiastic]) para que todo el video mantenga la energía del «wow». Cada línea es un mp3 aparte en <code>audio-navidad/</code>, con «Convóley» escrito así para que lo pronuncie con-VÓ-ley.</p>
+    <p class="muted">Intro: risa de Santa de Freesound (santa-claus-laughing-63389), suena completa 2 s y se desvanece hasta 3,8 s; David entra en 2,5 s sobre la cola (<code>audio-navidad/jojojo.mp3</code>). Música: jingle navideño generado con ElevenLabs Music (<code>audio-navidad/musica.mp3</code>), baja sola cuando habla la voz. Mezcla final: <code>audio-navidad/promo-navidad-final.mp3</code>.</p></div>
+  </section>
+</div>
+
+<script>
+// Scene list: [start, end, title, voice text (captions), on-screen note]; scene 0 depends on the chosen hook.
+const HOOKS = {
+  a: ["El saque de Santa", "¡Jo, jo, jo! ¡Wooow! ¡Santa también juega vóley!", "Risa de Santa (0–2 s) que se desvanece mientras entra la voz en 2,5 s + pelota con gorro cae, remate, flash y nieve"],
+  b: ["El regalo que se mueve", "¿Qué le regalas a tu club esta Navidad?", "Caja tiembla en negro y se abre de golpe"],
+  c: ["Notificación de Santa", "Santa acaba de inscribir a tu club…", "Notificación: «🎅 Santa: Te inscribí al plan Pro»"],
+};
+const BODY = [
+  [6.0, 10.6, "Dos planes", "¡En Convoley tienes dos planes! El Gratis, para todos los clubes…", "Título «2 planes» + tarjeta Gratis (S/ 0)"],
+  [10.6, 16.2, "Plan Pro", "¡Y el Pro! Con equipos, finanzas, tienda… ¡y convocatorias ilimitadas!", "Tarjeta Pro con borde dorado, beneficios entrando uno a uno"],
+  [16.2, 20.0, "El regalo", "Y esta Navidad… ¡te regalamos quince días de Pro!", "Regalo se abre, «15» gigante, confeti"],
+  [20.0, 25.0, "Cierre", "Para todos los clubes afiliados, solo en diciembre. ¡Convoley punto com!", "Logo, «Solo hasta el 31 de diciembre», botón convoley.com"],
+];
+const HOT = /^(jo|gratis|pro!?|quince|navidad|regalamos|diciembre\.?|convoley|santa|wo+w)/i;
+const TOTAL = 25;
+let hook = "a", t = 0, playing = false, last = 0;
+const $ = (s) => document.querySelector(s);
+const scenes = () => [[0, 6.0, ...HOOKS[hook]], ...BODY];
+// Final mix: Santa's laugh, David's voice and the Christmas jingle in one track.
+const VOICE = [["audio-navidad/promo-navidad-final.mp3", 0]]
+  .map(([src, at]) => ({ at, el: Object.assign(new Audio(src), { preload: "auto" }) }));
+function syncAudio() {
+  VOICE.forEach((v) => {
+    const d = v.el.duration || 0, local = t - v.at, inside = playing && local >= 0 && local < d;
+    if (!inside) { if (!v.el.paused) v.el.pause(); return; }
+    if (v.el.paused) { v.el.currentTime = local; v.el.play().catch(() => {}); }
+  });
+}
+
+function render() {
+  $("#rail").innerHTML = scenes().map(([a, b, n, v], i) =>
+    `<button data-i="${i}"><span class="t">${a.toFixed(1)}–${b.toFixed(1)}</span><span><b>${n}</b><br><span class="v">${v}</span></span></button>`).join("");
+  $("#script").innerHTML = scenes().map(([a, b, , v, s]) =>
+    `<tr><td class="t">${a.toFixed(1)}–${b.toFixed(1)} s</td><td>${v}</td><td class="muted">${s}</td></tr>`).join("");
+  $("#rail").querySelectorAll("button").forEach((btn) => btn.onclick = () => { t = scenes()[btn.dataset.i][0]; VOICE.forEach((v) => v.el.pause()); restart(); draw(); });
+}
+let shown = -1;
+function restart() { shown = -1; }
+function draw() {
+  const list = scenes();
+  const i = Math.max(0, list.findIndex(([a, b]) => t >= a && t < b) === -1 ? list.length - 1 : list.findIndex(([a, b]) => t >= a && t < b));
+  if (i !== shown) {
+    document.querySelectorAll(".scene").forEach((el) => {
+      const on = +el.dataset.s === i && (i > 0 || el.dataset.hook === hook);
+      el.classList.remove("on"); if (on) { void el.offsetWidth; el.classList.add("on"); }
+    });
+    shown = i;
+  }
+  document.querySelectorAll("#rail button").forEach((b, k) => b.classList.toggle("cur", k === i));
+  const [a, b, , text] = list[i], words = text.split(" ");
+  const said = Math.floor(((t - a) / (b - a - 0.3)) * words.length);
+  $("#cap").innerHTML = words.map((w, k) => `<span class="w${k <= said ? " said" : ""}${HOT.test(w.replace(/[¡¿,…]/g, "")) ? " hot" : ""}">${w}</span>`).join(" ");
+  $("#prog").style.width = (t / TOTAL) * 100 + "%";
+  $("#time").textContent = t.toFixed(1).replace(".", ",") + " s";
+}
+function tick(now) {
+  if (!playing) return;
+  t += (now - last) / 1000; last = now;
+  if (t >= TOTAL) { t = TOTAL - 0.01; playing = false; $("#play").textContent = "↺ Otra vez"; }
+  draw(); syncAudio(); requestAnimationFrame(tick);
+}
+$("#play").onclick = () => {
+  if (playing) { playing = false; syncAudio(); $("#play").textContent = "▶ Play"; return; }
+  if (t >= TOTAL - 0.05) { t = 0; restart(); }
+  playing = true; $("#play").textContent = "❚❚ Pausa"; last = performance.now(); requestAnimationFrame(tick);
+};
+document.querySelectorAll("#hooks .card").forEach((c) => c.onclick = () => {
+  hook = c.dataset.hook;
+  document.querySelectorAll("#hooks .card").forEach((x) => x.classList.toggle("pick", x === c));
+  t = 0; restart(); render(); draw();
+});
+render(); draw();
+</script>
+</body>
+</html>
