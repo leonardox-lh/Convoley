@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Info } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballLoader } from "@/components/volleyball";
 
@@ -234,16 +234,17 @@ const GENDER_LABEL = { male: "chico", female: "chica" } as const;
 
 /** Two-column tiles: number badge colored by gender and the name in one line. The waitlist is E1, E2… */
 function RosterGrid(props: {
-  players: (PlayerDetails & { number: number })[];
+  players: (PlayerDetails & { number: number; paid?: boolean })[];
   waitlist?: boolean;
   "aria-labelledby"?: string;
 }) {
   const males = props.players.filter((player) => player.gender === "male").length;
   const females = props.players.filter((player) => player.gender === "female").length;
+  const paid = props.players.filter((player) => player.paid).length;
   return (
     <>
-      {!props.waitlist && males + females > 0 && (
-        <p className="flex gap-3 text-xs text-muted-foreground">
+      {!props.waitlist && males + females + paid > 0 && (
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <span aria-hidden className="size-2.5 rounded-full bg-sky-500" />
             {males} {males === 1 ? "chico" : "chicos"}
@@ -252,6 +253,12 @@ function RosterGrid(props: {
             <span aria-hidden className="size-2.5 rounded-full bg-pink-500" />
             {females} {females === 1 ? "chica" : "chicas"}
           </span>
+          {paid > 0 && (
+            <span className="flex items-center gap-1">
+              <PaidMark />
+              {paid} {paid === 1 ? "pagó" : "pagaron"}
+            </span>
+          )}
         </p>
       )}
       <ol aria-labelledby={props["aria-labelledby"]} className="grid grid-cols-2 gap-1.5">
@@ -263,8 +270,14 @@ function RosterGrid(props: {
             <li key={player.number} className="min-w-0">
               <PlayerDetailsTrigger
                 player={player}
-                className="flex w-full min-w-0 items-center gap-1.5 rounded-lg border bg-card py-1.5 pr-2 pl-1.5 text-sm transition-colors hover:border-primary/40"
+                className="relative flex w-full min-w-0 items-center gap-1.5 rounded-lg border bg-card py-1.5 pr-2 pl-1.5 text-sm transition-colors hover:border-primary/40"
               >
+                {player.paid && (
+                  <PaidMark
+                    className="absolute -top-1.5 -right-1.5"
+                    label={`${player.name} pagó`}
+                  />
+                )}
                 <span
                   aria-label={gender ? `${number}, ${GENDER_LABEL[gender]}` : number}
                   className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-semibold tabular-nums ${NUMBER_COLOR[gender ?? "none"]}`}
@@ -280,5 +293,19 @@ function RosterGrid(props: {
         })}
       </ol>
     </>
+  );
+}
+
+/** Green check on the players the organizer marked as paid; unpaid ones show nothing. */
+function PaidMark(props: { className?: string; label?: string }) {
+  return (
+    <span
+      role={props.label ? "img" : undefined}
+      aria-label={props.label}
+      aria-hidden={props.label ? undefined : true}
+      className={`flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-background ${props.className ?? ""}`}
+    >
+      <Check className="size-2.5" strokeWidth={3.5} aria-hidden />
+    </span>
   );
 }
