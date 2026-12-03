@@ -1,11 +1,16 @@
 import { VolleyballLoader } from "@/components/volleyball";
 import { PanelIntro } from "../panel-hero";
-import { CalendarDays, Clock, FileSpreadsheet } from "lucide-react";
+import { CalendarDays, Clock, FileSpreadsheet, Search } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Field, fieldClass } from "@/components/form";
+import { MonthPicker } from "@/components/date-time-pickers";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { formatTimeRangeInLima, formatWeekdayDateInLima, parseLimaMonth } from "@/lib/lima-time";
+import {
+  currentLimaMonth,
+  formatTimeRangeInLima,
+  formatWeekdayDateInLima,
+  parseLimaMonth,
+} from "@/lib/lima-time";
 import { centsToSolesText, formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { requireOrganizer } from "../require-organizer";
@@ -35,12 +40,23 @@ async function FinanceContent({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro />
-      <form className="flex items-end gap-2">
-        <Field label="Mes" float="always" className="flex-1">
-          <input type="month" name="mes" defaultValue={month} className={fieldClass} />
-        </Field>
-        <Button type="submit" variant="outline" className="h-11">
-          Ver
+      <form className="flex items-start gap-2">
+        <div className="flex-1">
+          <MonthPicker
+            label="Mes"
+            name="mes"
+            defaultValue={month}
+            currentMonth={currentLimaMonth()}
+          />
+        </div>
+        <Button
+          type="submit"
+          variant="outline"
+          size="icon"
+          aria-label="Ver mes"
+          className="size-11 shrink-0 border-primary text-primary hover:bg-primary/10 hover:text-primary"
+        >
+          <Search aria-hidden />
         </Button>
       </form>
       <dl className="grid grid-cols-3 gap-2">

@@ -193,6 +193,104 @@ export function DatePicker(props: {
   );
 }
 
+const monthShort = new Intl.DateTimeFormat("es-PE", { timeZone: "UTC", month: "short" });
+const MONTHS_IN_YEAR = 12;
+
+/** Like DatePicker, but picks a whole month ("YYYY-MM"): a year to page and its 12 months. */
+export function MonthPicker(props: {
+  label: string;
+  name: string;
+  defaultValue: string;
+  /** "YYYY-MM" for the "Este mes" button (the caller knows the time zone that counts). */
+  currentMonth: string;
+}) {
+  const { open, setOpen, ref } = usePopover();
+  const id = useId();
+  const [value, setValue] = useState(props.defaultValue);
+  const [year, setYear] = useState(() => Number(props.defaultValue.slice(0, 4)));
+  const asDate = (month: string) => new Date(`${month}-01T12:00:00Z`);
+  const pick = (month: string) => {
+    setValue(month);
+    setYear(Number(month.slice(0, 4)));
+    setOpen(false);
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-labelledby={`${id}-label ${id}-value`}
+        onClick={() => setOpen(!open)}
+        className={cn(fieldClass, "flex items-center gap-2 text-left")}
+      >
+        <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden />
+        <span id={`${id}-value`} className="truncate first-letter:uppercase">
+          {monthTitle.format(asDate(value))}
+        </span>
+      </button>
+      <span id={`${id}-label`} className={pickerLabelClass}>
+        {props.label}
+      </span>
+      <RequiredValue name={props.name} value={value} />
+      {open && (
+        <div role="dialog" aria-label={props.label} className={panelClass}>
+          <div className="mb-2 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setYear(year - 1)}
+              className="rounded-full p-1.5 hover:bg-secondary"
+              aria-label="Año anterior"
+            >
+              <ChevronLeft className="size-4" />
+            </button>
+            <span className="font-semibold">{year}</span>
+            <button
+              type="button"
+              onClick={() => setYear(year + 1)}
+              className="rounded-full p-1.5 hover:bg-secondary"
+              aria-label="Año siguiente"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {Array.from({ length: MONTHS_IN_YEAR }, (_, i) => {
+              const month = `${year}-${pad(i + 1)}`;
+              const selected = month === value;
+              return (
+                <button
+                  key={month}
+                  type="button"
+                  aria-label={monthTitle.format(asDate(month))}
+                  aria-pressed={selected}
+                  onClick={() => pick(month)}
+                  className={cn(
+                    "h-11 rounded-full text-sm font-medium capitalize text-foreground transition-colors hover:bg-secondary",
+                    month === props.currentMonth && !selected && "text-primary",
+                    selected && "bg-primary text-primary-foreground hover:bg-primary",
+                  )}
+                >
+                  {monthShort.format(asDate(month)).replace(".", "")}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex justify-end border-t pt-2">
+            <button
+              type="button"
+              onClick={() => pick(props.currentMonth)}
+              className="rounded-full px-3 py-1.5 text-sm font-semibold text-primary hover:bg-primary/10"
+            >
+              Este mes
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Clock face: 12 positions around the dial, for hours (12, 1…11) and for minutes (00, 05…55).
 const HOUR_FACE = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const MINUTE_FACE = Array.from({ length: 12 }, (_, i) => i * 5);
