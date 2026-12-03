@@ -2,7 +2,7 @@ import Link from "next/link";
 import { formatDateInLima } from "@/lib/lima-time";
 import { type ClubAccess, FREE_MONTHLY_EVENT_LIMIT } from "@/modules/billing";
 
-/** HU-35: the club's subscription state on the admin home, loud when it ends soon or ended. */
+/** HU-35: the free plan on the admin home, or a warning in the last week of Pro. */
 export function SubscriptionBanner({ clubSlug, access }: { clubSlug: string; access: ClubAccess }) {
   const href = `/admin/${clubSlug}/suscripcion`;
   // A suspended club never gets here: its organizers are sent to /club-suspendido.
@@ -16,23 +16,18 @@ export function SubscriptionBanner({ clubSlug, access }: { clubSlug: string; acc
       </Link>
     );
   }
-  // Hidden for now: the free trial isn't announced until the club is about to lose access.
-  if (access.status === "trial" && !access.warn) return null;
+  // Pro clubs only hear about the end in its last week (EXPIRY_WARNING_DAYS).
+  if (!access.warn) return null;
   const text =
     access.status === "trial"
       ? `Prueba gratis: te quedan ${access.daysLeft} días.`
       : `Tu suscripción vence el ${formatDateInLima(access.accessEndsAt)}.`;
   return (
-    <Link
-      href={href}
-      className={
-        access.warn
-          ? "rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
-          : "text-sm text-zinc-500 underline"
-      }
+    <p
+      role="status"
+      className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
     >
-      {text}
-      {access.warn && " Paga a tiempo para no pasar al plan Gratis."}
-    </Link>
+      {text} Paga a tiempo para no pasar al plan Gratis.
+    </p>
   );
 }
