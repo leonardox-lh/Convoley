@@ -1,5 +1,6 @@
 import { LayoutGrid, UserRound } from "lucide-react";
 import Link from "next/link";
+import { SantaHat } from "@/components/santa-hat";
 import { findFirstClubSlugForMember } from "@/modules/clubs";
 import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
 import { RETURN_PATH_PARAM } from "./ingresar/sign-in-with-password";
@@ -30,6 +31,7 @@ export async function ProfileButton({ myClub = true }: { myClub?: boolean }) {
       )}
       <Link href="/perfil" aria-label="Mi perfil" className={PROFILE_BUTTON_CLASS}>
         <UserRound className="size-5" aria-hidden />
+        <SantaHat className="absolute -top-3.5 left-3 w-9 max-w-none rotate-[12deg]" />
       </Link>
     </div>
   );
