@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { EventDetails, EventRepository, TransactionContext } from "../application/ports";
 import type {
   CancellationOutcome,
@@ -9,6 +9,11 @@ import type {
 import { toPrismaTx } from "./prisma-transactions";
 import { fromTeamStructureColumn, toTeamStructureColumn } from "./team-structure-column";
 
+// A manual event has no recurring slot, so its only unique column that can clash is the id.
+const isUniqueViolation = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+const MAX_ID_ATTEMPTS = 5;
+
 // Older events may have no end time: then their start counts as the end.
 const endingAfter = (moment: Date) => ({
   OR: [{ endsAt: { gte: moment } }, { endsAt: null, startsAt: { gte: moment } }],
@@ -18,10 +23,17 @@ export class PrismaEventRepository implements EventRepository {
   constructor(private readonly db: PrismaClient) {}
 
   async create(event: NewEvent): Promise<{ id: string }> {
-    return this.db.event.create({
-      data: { ...event, teamStructure: toTeamStructureColumn(event.teamStructure) },
-      select: { id: true },
-    });
+    // The id is a short random nanoid(5): on the rare collision, try again with a fresh one.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await this.db.event.create({
+          data: { ...event, teamStructure: toTeamStructureColumn(event.teamStructure) },
+          select: { id: true },
+        });
+      } catch (error) {
+        if (!isUniqueViolation(error) || attempt === MAX_ID_ATTEMPTS) throw error;
+      }
+    }
   }
 
   async findInClub(clubId: string, eventId: string): Promise<EventDetails | null> {
