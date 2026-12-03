@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Check, Info } from "lucide-react";
+import { DollarSign, Info } from "lucide-react";
 import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballLoader } from "@/components/volleyball";
 
@@ -246,10 +246,9 @@ function RosterGrid(props: {
 }) {
   const males = props.players.filter((player) => player.gender === "male").length;
   const females = props.players.filter((player) => player.gender === "female").length;
-  const paid = props.players.filter((player) => player.paid).length;
   return (
     <>
-      {!props.waitlist && males + females + paid > 0 && (
+      {!props.waitlist && males + females > 0 && (
         <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <span aria-hidden className="size-2.5 rounded-full bg-sky-500" />
@@ -259,12 +258,6 @@ function RosterGrid(props: {
             <span aria-hidden className="size-2.5 rounded-full bg-pink-500" />
             {females} {females === 1 ? "chica" : "chicas"}
           </span>
-          {paid > 0 && (
-            <span className="flex items-center gap-1">
-              <PaidMark />
-              {paid} {paid === 1 ? "pagó" : "pagaron"}
-            </span>
-          )}
         </p>
       )}
       <ol aria-labelledby={props["aria-labelledby"]} className="grid grid-cols-2 gap-1.5">
@@ -302,16 +295,15 @@ function RosterGrid(props: {
   );
 }
 
-/** Green check on the players the organizer marked as paid; unpaid ones show nothing. */
-function PaidMark(props: { className?: string; label?: string }) {
+/** Green dollar on the players the organizer marked as paid; unpaid ones show nothing. */
+function PaidMark(props: { className: string; label: string }) {
   return (
     <span
-      role={props.label ? "img" : undefined}
+      role="img"
       aria-label={props.label}
-      aria-hidden={props.label ? undefined : true}
-      className={`flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-background ${props.className ?? ""}`}
+      className={`flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-background ${props.className}`}
     >
-      <Check className="size-2.5" strokeWidth={3.5} aria-hidden />
+      <DollarSign className="size-2.5" strokeWidth={3.5} aria-hidden />
     </span>
   );
 }
