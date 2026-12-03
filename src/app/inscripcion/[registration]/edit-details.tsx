@@ -27,12 +27,12 @@ export function EditDetailsButton(props: {
       <Button
         type="button"
         variant="outline"
-        size="lg"
-        className={`h-11 gap-1.5 ${BLUE_OUTLINE}`}
+        size="icon"
+        className={`size-9 ${BLUE_OUTLINE}`}
+        aria-label="Editar mis datos"
         onClick={() => setOpen(true)}
       >
         <Pencil aria-hidden />
-        Editar
       </Button>
       {open && (
         <EditDetailsModal

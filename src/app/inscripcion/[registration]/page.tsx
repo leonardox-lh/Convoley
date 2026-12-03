@@ -20,12 +20,8 @@ import {
   MAX_VOUCHER_BYTES,
 } from "@/modules/payments";
 import { getBalance, getCreditBalance } from "@/modules/plans";
-import {
-  CancellationNotAllowedError,
-  type CancellationResult,
-  findRegistrationOverview,
-  getCancellationPreview,
-} from "@/modules/registrations";
+import { findRegistrationOverview } from "@/modules/registrations";
+import { cancellationOutcome } from "./cancellation-outcome";
 import { PaymentInstructions } from "../../[club]/convocatoria/[event]/payment-instructions";
 import { loadPaymentInfo } from "../../payment-info";
 import {
@@ -304,25 +300,12 @@ async function RegistrationContent({ params, searchParams }: Props) {
 
 /** HU-29: "¿No puedes ir?", with what the player keeps under the club's policy (HU-30). */
 async function CancelSection(props: { registrationId: string; priceCents: number }) {
-  let preview: CancellationResult;
-  try {
-    preview = await getCancellationPreview(props.registrationId);
-  } catch (error) {
-    if (error instanceof CancellationNotAllowedError) return null;
-    throw error;
-  }
-  const outcome: Record<CancellationResult, string> = {
-    nothing_paid: "Tu cupo quedará libre para otro jugador.",
-    balance: `Te quedará ${formatSoles(props.priceCents)} de saldo a favor para otra fecha del club.`,
-    returned: "Recuperas tu fecha del plan o tu saldo.",
-    forfeited: "Ya pasó el límite para cancelar: perderás lo que pagaste.",
-    guest_forfeited:
-      "Te inscribiste sin cuenta de Google, así que lo que pagaste no se puede guardar como saldo.",
-  };
+  const outcome = await cancellationOutcome(props.registrationId, props.priceCents);
+  if (!outcome) return null;
   return (
     <section className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
       <h2 className="text-lg font-semibold">¿No puedes ir?</h2>
-      <CancelRegistrationForm registrationId={props.registrationId} outcome={outcome[preview]} />
+      <CancelRegistrationForm registrationId={props.registrationId} outcome={outcome} />
     </section>
   );
 }

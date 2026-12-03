@@ -21,6 +21,7 @@ import {
 import { loadEventPreview, shareDescription } from "./event-preview";
 import { loadPaymentInfo } from "../../../payment-info";
 import { MyRegistration } from "./my-registration";
+import { cancellationOutcome } from "../../../inscripcion/[registration]/cancellation-outcome";
 import { RegistrationForm } from "./registration-form";
 import { PlayerDetailsTrigger, type PlayerDetails } from "../../../player-details";
 import { CANCELLED_MESSAGES, isCancellationResult } from "./cancellation-messages";
@@ -171,6 +172,11 @@ async function PublicEventContent({ params }: { params: Params }) {
           paymentInfo={await loadPaymentInfo(club, event.priceCents)}
           editableDetails={await getEditableOwnDetails(myRegistration.id)}
           isMixed={event.category === "mixed"}
+          cancellationOutcome={
+            event.status === "cancelled"
+              ? null
+              : await cancellationOutcome(myRegistration.id, event.priceCents)
+          }
         />
       ) : (
         (isOpenForRegistration(event, now) || waitlistOnly) && (
