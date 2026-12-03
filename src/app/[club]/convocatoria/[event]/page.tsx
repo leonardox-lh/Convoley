@@ -271,12 +271,6 @@ function RosterGrid(props: {
                 player={player}
                 className="relative flex w-full min-w-0 items-center gap-1.5 rounded-lg border bg-card py-1.5 pr-2 pl-1.5 text-sm transition-colors hover:border-primary/40"
               >
-                {player.paid && (
-                  <PaidMark
-                    className="absolute -top-1.5 -right-1.5"
-                    label={`${player.name} pagó`}
-                  />
-                )}
                 <span
                   aria-label={gender ? `${number}, ${GENDER_LABEL[gender]}` : number}
                   className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-semibold tabular-nums ${NUMBER_COLOR[gender ?? "none"]}`}
@@ -286,6 +280,7 @@ function RosterGrid(props: {
                 <span className="min-w-0 flex-1 truncate text-left" title={player.name}>
                   {player.name}
                 </span>
+                {player.paid && <PaidMark label={`${player.name} pagó`} />}
               </PlayerDetailsTrigger>
             </li>
           );
@@ -296,14 +291,10 @@ function RosterGrid(props: {
 }
 
 /** Green dollar on the players the organizer marked as paid; unpaid ones show nothing. */
-function PaidMark(props: { className: string; label: string }) {
+function PaidMark(props: { label: string }) {
   return (
-    <span
-      role="img"
-      aria-label={props.label}
-      className={`flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-background ${props.className}`}
-    >
-      <DollarSign className="size-2.5" strokeWidth={3.5} aria-hidden />
+    <span role="img" aria-label={props.label} className="flex shrink-0 text-emerald-600">
+      <DollarSign className="size-4" strokeWidth={3} aria-hidden />
     </span>
   );
 }
