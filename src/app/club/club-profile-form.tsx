@@ -64,9 +64,8 @@ export function ClubProfileForm(props: {
           {props.clubSlug && (
             <>
               {" "}
-              Hoy es{" "}
-              <span className="font-medium text-foreground">convoley/{props.clubSlug}</span>; si
-              cambias el nombre, el link anterior lleva al nuevo.
+              Hoy es <span className="font-medium text-foreground">convoley/{props.clubSlug}</span>;
+              si cambias el nombre, el link anterior lleva al nuevo.
             </>
           )}
         </p>
