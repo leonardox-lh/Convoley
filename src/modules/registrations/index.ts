@@ -224,7 +224,9 @@ export {
   countConfirmedRegistrationsByEvent,
   listRegistrationEventIds,
   listEventRegistrationIds,
+  listEventRegistrants,
 } from "./infrastructure/prisma-registration-reader";
+export { rankRegistrants, type RankedRegistrant } from "./domain/registrant-ranking";
 
 export {
   positionAvailability,

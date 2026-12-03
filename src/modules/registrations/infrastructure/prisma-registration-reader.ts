@@ -32,6 +32,14 @@ export async function countConfirmedRegistrationsByEvent(eventIds: string[]) {
   return new Map(groups.map((group) => [group.eventId, group._count._all]));
 }
 
+/** Seat-holding registrations of many events, for the registrants report. */
+export function listEventRegistrants(eventIds: string[]) {
+  return db.registration.findMany({
+    where: { eventId: { in: eventIds }, ...holdingSeat() },
+    select: { userId: true, firstName: true, lastName: true, phone: true },
+  });
+}
+
 export async function listEventRegistrationIds(eventId: string, tx: Client = db) {
   const rows = await tx.registration.findMany({ where: { eventId }, select: { id: true } });
   return rows.map((row) => row.id);

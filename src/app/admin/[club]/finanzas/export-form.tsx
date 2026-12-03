@@ -1,13 +1,13 @@
 "use client";
 
-import { FileSpreadsheet } from "lucide-react";
+import { FileSpreadsheet, Users } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { DatePicker } from "@/components/date-time-pickers";
 import { FormMessage } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { parseExportRange } from "./export-range";
 
-/** Picks a range of up to 3 months and downloads its finance report as Excel. */
+/** Picks a range of up to 3 months and downloads its finance or registrants report as Excel. */
 export function ExportForm(props: { clubSlug: string; defaultFrom: string; defaultTo: string }) {
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +33,17 @@ export function ExportForm(props: { clubSlug: string; defaultFrom: string; defau
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <Button type="submit" size="lg" className="h-11 gap-2">
         <FileSpreadsheet aria-hidden />
-        Generar Excel
+        Exportar finanzas
+      </Button>
+      <Button
+        type="submit"
+        formAction={`/admin/${props.clubSlug}/finanzas/inscritos`}
+        variant="outline"
+        size="lg"
+        className="h-11 gap-2 border-primary text-primary hover:bg-primary/10 hover:text-primary"
+      >
+        <Users aria-hidden />
+        Exportar inscritos
       </Button>
     </form>
   );
