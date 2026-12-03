@@ -35,12 +35,13 @@ export function Logo({
   );
 }
 
-function BouncingBall() {
+/** The logo ball hopping every few seconds; sized by the surrounding font, like the logo. */
+export function BouncingBall({ ballClassName }: { ballClassName?: string }) {
   return (
     <span className="relative inline-flex items-baseline">
       <span className="logo-ball-shadow" />
       <span className="logo-ball-bounce inline-flex items-baseline">
-        <Ball />
+        <Ball className={ballClassName} />
       </span>
     </span>
   );
