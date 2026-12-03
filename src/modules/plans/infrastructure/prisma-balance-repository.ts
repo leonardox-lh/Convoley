@@ -39,6 +39,12 @@ export function prismaBalanceRepository(db: PrismaClient): BalanceRepository {
       return true;
     },
 
+    async forfeitUses(registrationIds, tx) {
+      await toPrismaTx(tx).balanceUse.deleteMany({
+        where: { registrationId: { in: registrationIds } },
+      });
+    },
+
     async returnUses(registrationIds, tx) {
       if (registrationIds.length === 0) return;
       const client = toPrismaTx(tx);

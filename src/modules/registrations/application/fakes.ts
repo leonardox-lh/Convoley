@@ -154,6 +154,7 @@ export function fakeRegistrationRepository(initial: StoredRegistration[] = []) {
 export function fakeCredits(options: { available?: boolean; balanceCents?: number } = {}) {
   const used: string[] = [];
   const returned: string[] = [];
+  const forfeited: string[] = [];
   const earned: number[] = [];
   const creditCosts: number[] = [];
   let balanceCents = options.balanceCents ?? 0;
@@ -175,8 +176,11 @@ export function fakeCredits(options: { available?: boolean; balanceCents?: numbe
     giveBack: async (registrationIds) => {
       returned.push(...registrationIds);
     },
+    forfeit: async (registrationIds) => {
+      forfeited.push(...registrationIds);
+    },
   };
-  return { credits, used, returned, earned, creditCosts, balance: () => balanceCents };
+  return { credits, used, returned, forfeited, earned, creditCosts, balance: () => balanceCents };
 }
 
 export function fakeRegistrationListReader(items: RegistrationListItem[]): RegistrationListReader {

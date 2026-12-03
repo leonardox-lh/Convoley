@@ -92,6 +92,8 @@ export interface PurchaseRepository {
   ): Promise<void>;
   /** Gives back the credits these registrations used, if any. */
   returnCredits(registrationIds: string[], tx: TransactionContext): Promise<void>;
+  /** Forgets what these registrations spent without giving it back (lost by cancelling late). */
+  forfeitCredits(registrationIds: string[], tx: TransactionContext): Promise<void>;
 }
 
 export interface ChargeReport {
@@ -205,6 +207,8 @@ export interface BalanceRepository {
   ): Promise<boolean>;
   /** Deletes these registrations' uses and puts their amounts back. */
   returnUses(registrationIds: string[], tx: TransactionContext): Promise<void>;
+  /** Forgets these registrations' uses without giving the amounts back (lost by cancelling late). */
+  forfeitUses(registrationIds: string[], tx: TransactionContext): Promise<void>;
   /** How the registration was paid without money: plan credit, balance or neither. */
   paidWithoutMoney(
     registrationId: string,

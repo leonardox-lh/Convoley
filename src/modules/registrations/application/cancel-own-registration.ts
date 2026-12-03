@@ -61,6 +61,8 @@ export function makeCancelOwnRegistration(deps: Deps) {
         );
       }
       if (result === "returned") await deps.credits.giveBack([registration.id], tx);
+      // Lost, but forgotten: signing up again reuses this registration and must be payable again.
+      if (result === "forfeited") await deps.credits.forfeit([registration.id], tx);
       await deps.registrations.setStatus(registration.id, "cancelled", tx);
       if (holdsSeat(current.status)) await fillFreedSeats(deps, event, 1, tx);
       return result;

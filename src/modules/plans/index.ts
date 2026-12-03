@@ -96,6 +96,15 @@ export const returnCredits = async (registrationIds: string[], tx: PrismaTransac
   await balances.returnUses(registrationIds, fromPrismaTx(tx));
 };
 
+/**
+ * A sign-up cancelled too late loses what it spent: its uses are forgotten, not given back, so
+ * the same sign-up reused later can be paid again (one use per registration).
+ */
+export const forfeitSpentFunds = async (registrationIds: string[], tx: PrismaTransaction) => {
+  await purchases.forfeitCredits(registrationIds, fromPrismaTx(tx));
+  await balances.forfeitUses(registrationIds, fromPrismaTx(tx));
+};
+
 // ─── Balance in favor (HU-30): also inside the registrations module's transaction ───
 const balances = prismaBalanceRepository(db);
 const earn = makeEarnBalance({ balances });

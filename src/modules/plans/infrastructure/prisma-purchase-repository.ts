@@ -100,6 +100,12 @@ export function prismaPurchaseRepository(db: PrismaClient): PurchaseRepository {
       });
     },
 
+    async forfeitCredits(registrationIds, tx) {
+      await toPrismaTx(tx).creditUse.deleteMany({
+        where: { registrationId: { in: registrationIds } },
+      });
+    },
+
     async returnCredits(registrationIds, tx) {
       if (registrationIds.length === 0) return;
       const client = toPrismaTx(tx);

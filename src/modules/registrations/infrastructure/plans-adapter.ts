@@ -1,6 +1,7 @@
 import {
   consumeCredit,
   earnBalance,
+  forfeitSpentFunds,
   NoBalanceAvailableError,
   NoCreditAvailableError,
   paidWithoutMoney,
@@ -22,6 +23,7 @@ export const creditsAdapter: Credits = {
     }
   },
   giveBack: (registrationIds, tx) => returnCredits(registrationIds, toPrismaTx(tx)),
+  forfeit: (registrationIds, tx) => forfeitSpentFunds(registrationIds, toPrismaTx(tx)),
   paidWithoutMoney: async (registrationId, tx) =>
     (await paidWithoutMoney(registrationId, toPrismaTx(tx))) !== null,
   earnBalance: (input, tx) => earnBalance(input, toPrismaTx(tx)),

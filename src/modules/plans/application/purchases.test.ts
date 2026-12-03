@@ -106,6 +106,11 @@ function fakePurchases(initial: Partial<Row>[] = []) {
       if (row.creditsRemaining !== null) row.creditsRemaining -= credits;
       row.uses.push({ registrationId, credits });
     },
+    forfeitCredits: async (registrationIds) => {
+      for (const row of rows) {
+        row.uses = row.uses.filter((use) => !registrationIds.includes(use.registrationId));
+      }
+    },
     returnCredits: async (registrationIds) => {
       for (const row of rows) {
         const returned = row.uses.filter((use) => registrationIds.includes(use.registrationId));
