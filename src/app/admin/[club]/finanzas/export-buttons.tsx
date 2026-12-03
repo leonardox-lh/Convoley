@@ -2,7 +2,7 @@
 
 import { FileSpreadsheet } from "lucide-react";
 import { type FormEvent, useState } from "react";
-import { DateRangeCalendar } from "@/components/date-time-pickers";
+import { DateRangePicker } from "@/components/date-time-pickers";
 import { FormMessage } from "@/components/form";
 import { Modal } from "@/components/modal";
 import { Button } from "@/components/ui/button";
@@ -78,9 +78,9 @@ function ExportModal(props: {
       >
         <input type="hidden" name="desde" value={range.from} />
         <input type="hidden" name="hasta" value={range.to} />
-        <DateRangeCalendar
-          from={range.from}
-          to={range.to}
+        <DateRangePicker
+          label="Fechas"
+          value={range}
           maxEnd={lastExportDay}
           onChange={(next) => {
             setRange(next);

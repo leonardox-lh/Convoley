@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock,
   type LucideIcon,
+  X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,8 @@ function CalendarMonth(props: {
   isDisabled?: (iso: string) => boolean;
   dayClass?: (iso: string) => string | undefined;
   onPick: (iso: string) => void;
+  /** No gap between days, so a marked range reads as one band. */
+  band?: boolean;
 }) {
   const [view, setView] = useState(() => ({
     year: Number(props.initial.slice(0, 4)),
@@ -127,7 +130,12 @@ function CalendarMonth(props: {
           <ChevronRight className="size-4" />
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
+      <div
+        className={cn(
+          "grid grid-cols-7 text-center text-xs text-muted-foreground",
+          props.band ? "gap-y-1" : "gap-1",
+        )}
+      >
         {WEEKDAYS.map((day) => (
           <span key={day} className="py-1 uppercase">
             {day}
@@ -170,49 +178,77 @@ export function nextRange(current: DateRange, iso: string): DateRange {
     : { from: iso, to: "" };
 }
 
+const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
 /**
- * Picks a range on one calendar: the first tap is the start, the second the end (a tap before
- * the start begins again). `maxEnd` limits how far the end can go from the start.
+ * One field for a date range: it shows "DD/MM/AAAA - DD/MM/AAAA" and opens a calendar where the
+ * first tap is the start and the second the end. `maxEnd` limits how far the end can go.
  */
-export function DateRangeCalendar(props: {
-  from: string;
-  to: string;
+export function DateRangePicker(props: {
+  label: string;
+  value: DateRange;
   maxEnd?: (from: string) => string;
-  onChange: (range: { from: string; to: string }) => void;
+  onChange: (range: DateRange) => void;
 }) {
-  const choosingEnd = props.from !== "" && props.to === "";
-  const limit = choosingEnd && props.maxEnd ? props.maxEnd(props.from) : null;
-  const show = (iso: string) => (iso ? longDate.format(new Date(`${iso}T12:00:00Z`)) : "—");
+  const { open, setOpen, ref } = usePopover();
+  const id = useId();
+  const { from, to } = props.value;
+  const choosingEnd = from !== "" && to === "";
+  const limit = choosingEnd && props.maxEnd ? props.maxEnd(from) : null;
+  const text = from ? `${shortDate(from)} - ${to ? shortDate(to) : ""}` : "";
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="grid grid-cols-2 gap-2 text-sm">
-        <span className="flex flex-col rounded-xl bg-secondary/60 px-3 py-2">
-          <span className="text-xs text-muted-foreground">Desde</span>
-          <span className="font-medium first-letter:uppercase">{show(props.from)}</span>
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-labelledby={`${id}-label ${id}-value`}
+        onClick={() => setOpen(!open)}
+        className={cn(
+          fieldClass,
+          "flex items-center gap-2 pr-10 text-left",
+          !text && "text-muted-foreground/70",
+        )}
+      >
+        <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden />
+        <span id={`${id}-value`} className="truncate">
+          {text || "Elige las fechas"}
         </span>
-        <span className="flex flex-col rounded-xl bg-secondary/60 px-3 py-2">
-          <span className="text-xs text-muted-foreground">Hasta</span>
-          <span className="font-medium first-letter:uppercase">{show(props.to)}</span>
-        </span>
-      </p>
-      <p className="text-xs text-muted-foreground" aria-live="polite">
-        {choosingEnd ? "Ahora toca el último día." : "Toca el primer día y luego el último."}
-      </p>
-      <CalendarMonth
-        initial={props.from || new Date().toISOString().slice(0, 10)}
-        isDisabled={(iso) => Boolean(limit && iso > limit)}
-        dayClass={(iso) => {
-          if (iso === props.from || iso === props.to) {
-            return "bg-primary text-primary-foreground hover:bg-primary";
-          }
-          if (props.from && props.to && iso > props.from && iso < props.to) {
-            return "rounded-none bg-primary/15";
-          }
-          return undefined;
-        }}
-        onPick={(iso) => props.onChange(nextRange(props, iso))}
-      />
+      </button>
+      <span id={`${id}-label`} className={pickerLabelClass}>
+        {props.label}
+      </span>
+      {from && (
+        <button
+          type="button"
+          onClick={() => props.onChange({ from: "", to: "" })}
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1.5 text-muted-foreground hover:bg-secondary"
+          aria-label="Limpiar fechas"
+        >
+          <X className="size-4" aria-hidden />
+        </button>
+      )}
+      {open && (
+        <div role="dialog" aria-label={props.label} className={panelClass}>
+          <CalendarMonth
+            band
+            initial={from || new Date().toISOString().slice(0, 10)}
+            isDisabled={(iso) => Boolean(limit && iso > limit)}
+            dayClass={(iso) => {
+              if (iso === from || iso === to) {
+                return "bg-primary text-primary-foreground hover:bg-primary";
+              }
+              if (from && to && iso > from && iso < to) return "rounded-none bg-primary/15";
+              return undefined;
+            }}
+            onPick={(iso) => {
+              const next = nextRange(props.value, iso);
+              props.onChange(next);
+              if (next.to) setOpen(false);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
