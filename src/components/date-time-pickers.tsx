@@ -85,6 +85,138 @@ function RequiredValue({
   );
 }
 
+/** One month of days to page through; the caller decides which days are disabled or marked. */
+function CalendarMonth(props: {
+  initial: string;
+  isDisabled?: (iso: string) => boolean;
+  dayClass?: (iso: string) => string | undefined;
+  onPick: (iso: string) => void;
+}) {
+  const [view, setView] = useState(() => ({
+    year: Number(props.initial.slice(0, 4)),
+    month: Number(props.initial.slice(5, 7)) - 1,
+  }));
+  const firstWeekday = (new Date(Date.UTC(view.year, view.month, 1)).getUTCDay() + 6) % 7; // Monday first
+  const daysInMonth = new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate();
+  const shiftMonth = (delta: number) =>
+    setView(({ year, month }) => {
+      const date = new Date(Date.UTC(year, month + delta, 1));
+      return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
+    });
+
+  return (
+    <>
+      <div className="mb-2 flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => shiftMonth(-1)}
+          className="rounded-full p-1.5 hover:bg-secondary"
+          aria-label="Mes anterior"
+        >
+          <ChevronLeft className="size-4" />
+        </button>
+        <span className="font-semibold first-letter:uppercase">
+          {monthTitle.format(new Date(Date.UTC(view.year, view.month, 1)))}
+        </span>
+        <button
+          type="button"
+          onClick={() => shiftMonth(1)}
+          className="rounded-full p-1.5 hover:bg-secondary"
+          aria-label="Mes siguiente"
+        >
+          <ChevronRight className="size-4" />
+        </button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
+        {WEEKDAYS.map((day) => (
+          <span key={day} className="py-1 uppercase">
+            {day}
+          </span>
+        ))}
+        {Array.from({ length: firstWeekday }, (_, i) => (
+          <span key={`blank-${i}`} />
+        ))}
+        {Array.from({ length: daysInMonth }, (_, i) => {
+          const iso = toIso(view.year, view.month, i + 1);
+          return (
+            <button
+              key={iso}
+              type="button"
+              data-date={iso}
+              aria-label={longDate.format(new Date(`${iso}T12:00:00Z`))}
+              disabled={props.isDisabled?.(iso)}
+              onClick={() => props.onPick(iso)}
+              className={cn(
+                "aspect-square rounded-full text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-30",
+                props.dayClass?.(iso),
+              )}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+type DateRange = { from: string; to: string };
+
+/** A tap on the range calendar: it ends the range after its start, or starts a new one. */
+export function nextRange(current: DateRange, iso: string): DateRange {
+  const choosingEnd = current.from !== "" && current.to === "";
+  return choosingEnd && iso >= current.from
+    ? { from: current.from, to: iso }
+    : { from: iso, to: "" };
+}
+
+/**
+ * Picks a range on one calendar: the first tap is the start, the second the end (a tap before
+ * the start begins again). `maxEnd` limits how far the end can go from the start.
+ */
+export function DateRangeCalendar(props: {
+  from: string;
+  to: string;
+  maxEnd?: (from: string) => string;
+  onChange: (range: { from: string; to: string }) => void;
+}) {
+  const choosingEnd = props.from !== "" && props.to === "";
+  const limit = choosingEnd && props.maxEnd ? props.maxEnd(props.from) : null;
+  const show = (iso: string) => (iso ? longDate.format(new Date(`${iso}T12:00:00Z`)) : "—");
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="grid grid-cols-2 gap-2 text-sm">
+        <span className="flex flex-col rounded-xl bg-secondary/60 px-3 py-2">
+          <span className="text-xs text-muted-foreground">Desde</span>
+          <span className="font-medium first-letter:uppercase">{show(props.from)}</span>
+        </span>
+        <span className="flex flex-col rounded-xl bg-secondary/60 px-3 py-2">
+          <span className="text-xs text-muted-foreground">Hasta</span>
+          <span className="font-medium first-letter:uppercase">{show(props.to)}</span>
+        </span>
+      </p>
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {choosingEnd ? "Ahora toca el último día." : "Toca el primer día y luego el último."}
+      </p>
+      <CalendarMonth
+        initial={props.from || new Date().toISOString().slice(0, 10)}
+        isDisabled={(iso) => Boolean(limit && iso > limit)}
+        dayClass={(iso) => {
+          if (iso === props.from || iso === props.to) {
+            return "bg-primary text-primary-foreground hover:bg-primary";
+          }
+          if (props.from && props.to && iso > props.from && iso < props.to) {
+            return "rounded-none bg-primary/15";
+          }
+          return undefined;
+        }}
+        onPick={(iso) => props.onChange(nextRange(props, iso))}
+      />
+    </div>
+  );
+}
+
 export function DatePicker(props: {
   label: string;
   name: string;
@@ -95,19 +227,6 @@ export function DatePicker(props: {
   const id = useId();
   const [value, setValue] = useState(props.defaultValue ?? "");
   const start = value || props.min || new Date().toISOString().slice(0, 10);
-  const [view, setView] = useState(() => ({
-    year: Number(start.slice(0, 4)),
-    month: Number(start.slice(5, 7)) - 1,
-  }));
-
-  const firstWeekday = (new Date(Date.UTC(view.year, view.month, 1)).getUTCDay() + 6) % 7; // Monday first
-  const daysInMonth = new Date(Date.UTC(view.year, view.month + 1, 0)).getUTCDate();
-  const shiftMonth = (delta: number) =>
-    setView(({ year, month }) => {
-      const date = new Date(Date.UTC(year, month + delta, 1));
-      return { year: date.getUTCFullYear(), month: date.getUTCMonth() };
-    });
-
   return (
     <div ref={ref} className="relative">
       <button
@@ -132,61 +251,17 @@ export function DatePicker(props: {
       <RequiredValue name={props.name} value={value} />
       {open && (
         <div role="dialog" aria-label={props.label} className={panelClass}>
-          <div className="mb-2 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => shiftMonth(-1)}
-              className="rounded-full p-1.5 hover:bg-secondary"
-              aria-label="Mes anterior"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
-            <span className="font-semibold first-letter:uppercase">
-              {monthTitle.format(new Date(Date.UTC(view.year, view.month, 1)))}
-            </span>
-            <button
-              type="button"
-              onClick={() => shiftMonth(1)}
-              className="rounded-full p-1.5 hover:bg-secondary"
-              aria-label="Mes siguiente"
-            >
-              <ChevronRight className="size-4" />
-            </button>
-          </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground">
-            {WEEKDAYS.map((day) => (
-              <span key={day} className="py-1 uppercase">
-                {day}
-              </span>
-            ))}
-            {Array.from({ length: firstWeekday }, (_, i) => (
-              <span key={`blank-${i}`} />
-            ))}
-            {Array.from({ length: daysInMonth }, (_, i) => {
-              const iso = toIso(view.year, view.month, i + 1);
-              const disabled = Boolean(props.min && iso < props.min);
-              const selected = iso === value;
-              return (
-                <button
-                  key={iso}
-                  type="button"
-                  data-date={iso}
-                  aria-label={longDate.format(new Date(`${iso}T12:00:00Z`))}
-                  disabled={disabled}
-                  onClick={() => {
-                    setValue(iso);
-                    setOpen(false);
-                  }}
-                  className={cn(
-                    "aspect-square rounded-full text-sm font-medium text-foreground transition-colors hover:bg-secondary disabled:pointer-events-none disabled:opacity-30",
-                    selected && "bg-primary text-primary-foreground hover:bg-primary",
-                  )}
-                >
-                  {i + 1}
-                </button>
-              );
-            })}
-          </div>
+          <CalendarMonth
+            initial={start}
+            isDisabled={(iso) => Boolean(props.min && iso < props.min)}
+            dayClass={(iso) =>
+              iso === value ? "bg-primary text-primary-foreground hover:bg-primary" : undefined
+            }
+            onPick={(iso) => {
+              setValue(iso);
+              setOpen(false);
+            }}
+          />
         </div>
       )}
     </div>

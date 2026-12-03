@@ -18,7 +18,7 @@ import { isClubPro } from "@/modules/billing";
 import { ProUpsell } from "../pro-upsell";
 import { requireOrganizer } from "../require-organizer";
 import { CourtCostForm } from "./court-cost-form";
-import { ExportForm } from "./export-form";
+import { ExportButtons } from "./export-buttons";
 import { EXPENSE_TEXT_CLASS, FinanceEntries, INCOME_TEXT_CLASS } from "./finance-entries";
 import { buildFinanceReport, type FinanceRow } from "./finance-report";
 
@@ -74,6 +74,11 @@ async function FinanceContent({ params, searchParams }: Props) {
         <Stat label="Gastos" cents={report.expensesCents} tone="expense" />
         <Stat label="Ganancia" cents={report.profitCents} highlight />
       </dl>
+      <ExportButtons
+        clubSlug={clubSlug}
+        defaultFrom={`${month}-01`}
+        defaultTo={`${month}-${String(lastDay).padStart(2, "0")}`}
+      />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Por convocatoria</h2>
         {report.rows.length === 0 ? (
@@ -112,11 +117,6 @@ async function FinanceContent({ params, searchParams }: Props) {
           </ul>
         )}
       </section>
-      <ExportForm
-        clubSlug={clubSlug}
-        defaultFrom={`${month}-01`}
-        defaultTo={`${month}-${String(lastDay).padStart(2, "0")}`}
-      />
     </div>
   );
 }
