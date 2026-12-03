@@ -121,7 +121,7 @@ th{font:12px var(--mono);text-transform:uppercase;color:var(--muted)}td.t{font-f
         <div class="phone"><div class="screen" id="screen">
           <div class="notch"></div><div class="snow"></div>
           <!-- Hook A -->
-          <div class="scene xmas-bg" data-s="0" data-hook="a"><div class="ball drop"><div class="spike" style="position:absolute;inset:0"></div><span class="hat"></span></div><div class="flash"></div></div>
+          <div class="scene xmas-bg" data-s="0" data-hook="a"><div class="spike"><div class="ball drop"><span class="hat"></span></div></div><div class="flash"></div></div>
           <!-- Hook B -->
           <div class="scene" style="background:#000" data-s="0" data-hook="b"><div class="gift shake pop late"><div class="box"></div><div class="lid"></div><div class="rib"></div><div class="bow"></div></div></div>
           <!-- Hook C -->
@@ -220,7 +220,8 @@ function tick(now) {
 }
 $("#play").onclick = () => {
   if (playing) { playing = false; syncAudio(); $("#play").textContent = "▶ Play"; return; }
-  if (t >= TOTAL - 0.05) { t = 0; restart(); }
+  if (t >= TOTAL - 0.05) t = 0;
+  if (t === 0) { restart(); draw(); } // replay the hook animation from the start
   playing = true; $("#play").textContent = "❚❚ Pausa"; last = performance.now(); requestAnimationFrame(tick);
 };
 document.querySelectorAll("#hooks .card").forEach((c) => c.onclick = () => {
