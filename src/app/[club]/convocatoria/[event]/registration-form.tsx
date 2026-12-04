@@ -154,15 +154,20 @@ export function RegistrationForm({
         {profile?.phone ? (
           <input type="hidden" name="phone" value={profile.phone} />
         ) : (
-          <TextField
-            label="Celular (opcional)"
-            required={false}
-            name="phone"
-            type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
-            placeholder="987654321"
-          />
+          <div className="flex flex-col gap-1">
+            <TextField
+              label="Celular (opcional)"
+              required={false}
+              name="phone"
+              type="tel"
+              inputMode="numeric"
+              autoComplete="tel-national"
+              placeholder="987654321"
+            />
+            <p className="px-1 text-xs text-muted-foreground">
+              Solo lo verá el organizador, no se muestra en la lista.
+            </p>
+          </div>
         )}
         {/* The line-up's hint needs the full width; without it both fit side by side. */}
         <div className={positions ? "flex flex-col gap-3" : "grid grid-cols-2 gap-3"}>
