@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Modal } from "@/components/modal";
+import { PhotoViewer } from "@/components/photo-viewer";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { REGISTRATION_STATUS_BADGE_CLASSES } from "../../../registration-status";
@@ -37,8 +38,7 @@ export function PlanCard(props: { plan: PublicPlan; footer: React.ReactNode }) {
       {open && (
         <Modal title={plan.name} onClose={() => setOpen(false)} className="max-w-sm">
           {plan.photoUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- served by our own route
-            <img
+            <PhotoViewer
               src={plan.photoUrl}
               alt={plan.name}
               className="max-h-[60vh] w-full rounded-xl bg-muted object-contain"

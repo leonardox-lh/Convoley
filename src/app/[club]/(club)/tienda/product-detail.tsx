@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Plus, ShoppingBag } from "lucide-react";
 import { useRef, useState } from "react";
 import { Modal } from "@/components/modal";
+import { FullScreenPhotos } from "@/components/photo-viewer";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { CatalogProduct } from "./store-cart";
@@ -93,6 +94,8 @@ export function ProductDetail({
 function PhotoCarousel({ name, urls }: { name: string; urls: string[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
+  // Index of the photo open full screen, or null.
+  const [viewing, setViewing] = useState<number | null>(null);
 
   if (urls.length === 0) {
     return (
@@ -107,6 +110,10 @@ function PhotoCarousel({ name, urls }: { name: string; urls: string[] }) {
     track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
   };
   const several = urls.length > 1;
+  const photos = urls.map((src, index) => ({
+    src,
+    alt: several ? `${name}, foto ${index + 1} de ${urls.length}` : name,
+  }));
 
   return (
     <div className="relative">
@@ -118,16 +125,22 @@ function PhotoCarousel({ name, urls }: { name: string; urls: string[] }) {
         }}
         className="flex aspect-square snap-x snap-mandatory overflow-x-auto rounded-2xl bg-muted [scrollbar-width:none]"
       >
-        {urls.map((url, index) => (
-          // eslint-disable-next-line @next/next/no-img-element -- served by our own route
-          <img
-            key={url}
-            src={url}
-            alt={several ? `${name}, foto ${index + 1} de ${urls.length}` : name}
-            className="size-full shrink-0 snap-start object-cover"
-          />
+        {photos.map((photo, index) => (
+          <button
+            key={photo.src}
+            type="button"
+            onClick={() => setViewing(index)}
+            aria-label={`Ver en grande: ${photo.alt}`}
+            className="size-full shrink-0 cursor-zoom-in snap-start"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route */}
+            <img src={photo.src} alt={photo.alt} className="size-full object-cover" />
+          </button>
         ))}
       </div>
+      {viewing !== null && (
+        <FullScreenPhotos photos={photos} startIndex={viewing} onClose={() => setViewing(null)} />
+      )}
       {several && (
         <>
           <CarouselArrow
