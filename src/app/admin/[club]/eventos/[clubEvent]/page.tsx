@@ -1,0 +1,58 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { VolleyballLoader } from "@/components/volleyball";
+import { limaDateAndTime, todayInLima } from "@/lib/lima-time";
+import { isClubPro } from "@/modules/billing";
+import { findClubEvent } from "@/modules/club-events";
+import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
+import { PanelIntro } from "../../panel-hero";
+import { ProUpsell } from "../../pro-upsell";
+import { requireOrganizer } from "../../require-organizer";
+import { ClubEventForm, DeleteClubEventButton } from "../club-event-forms";
+
+type Props = PageProps<"/admin/[club]/eventos/[clubEvent]">;
+
+export default function ClubEventPage({ params }: Props) {
+  return (
+    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-8">
+      <Suspense fallback={<VolleyballLoader />}>
+        <ClubEventContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ClubEventContent({ params }: Pick<Props, "params">) {
+  const { club: clubSlug, clubEvent: clubEventId } = await params;
+  const organizer = await requireOrganizer(clubSlug, "manage_club");
+  if (!organizer) notFound();
+  if (!(await isClubPro(organizer.clubId))) {
+    return <ProUpsell clubSlug={clubSlug} feature="Eventos" />;
+  }
+  const club = await findClubBySlug(clubSlug);
+  const event = club && (await findClubEvent(club.id, clubEventId));
+  if (!event) notFound();
+  const start = limaDateAndTime(event.startsAt);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PanelIntro eyebrow="Volver a eventos" eyebrowHref={`/admin/${clubSlug}/eventos`} />
+      <ClubEventForm
+        clubSlug={clubSlug}
+        minDate={todayInLima()}
+        values={{
+          clubEventId: event.id,
+          title: event.title,
+          kind: event.kind,
+          date: start.date,
+          time: start.time,
+          endTime: limaDateAndTime(event.endsAt).time,
+          venueName: event.venueName,
+          description: event.description ?? "",
+          posterUrl: event.posterKey ? clubLogoPath(event.posterKey) : null,
+        }}
+      />
+      <DeleteClubEventButton clubSlug={clubSlug} clubEventId={event.id} title={event.title} />
+    </div>
+  );
+}
