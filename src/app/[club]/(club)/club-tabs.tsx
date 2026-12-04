@@ -28,6 +28,8 @@ export function ClubTabs({
   const pathname = usePathname();
   // The tapped tab lights up at once, before the new section finishes loading.
   const [tapped, setTapped] = useState<{ from: string; href: string } | null>(null);
+  // Forget the tap once we've left the page it came from, or going back there would show it again.
+  if (tapped && tapped.from !== pathname) setTapped(null);
   const activeHref = tapped && tapped.from === pathname ? tapped.href : pathname;
   const base = admin ? `/admin/${slug}` : `/${slug}`;
   const tabs = [
