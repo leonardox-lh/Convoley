@@ -1,8 +1,9 @@
-import { Package, Plus, ShoppingBag } from "lucide-react";
+import { EyeOff, Images, Package, Pencil, Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { formatSoles } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { listProducts } from "@/modules/store";
 import { VolleyballLoader } from "@/components/volleyball";
@@ -46,49 +47,63 @@ async function StoreContent({ params }: Pick<Props, "params">) {
           Agregar producto
         </Link>
       </div>
-      <ul aria-label="Productos" className="flex flex-col gap-2">
-        {products.map((product) => (
-          <li key={product.id}>
-            <Link
-              href={`/admin/${clubSlug}/tienda/${product.id}`}
-              className="card-interactive flex items-center gap-3 p-3"
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-medium">
-                  {product.name}
+      {products.length === 0 ? (
+        <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+          Aún no tienes productos.
+        </p>
+      ) : (
+        // The players' store grid, so the organizer sees what they see; each card opens the editor.
+        <ul aria-label="Productos" className="grid grid-cols-2 gap-3">
+          {products.map((product) => (
+            <li key={product.id}>
+              <Link
+                href={`/admin/${clubSlug}/tienda/${product.id}`}
+                className={cn(
+                  "card-interactive flex h-full flex-col overflow-hidden p-0",
+                  !product.isActive && "opacity-70",
+                )}
+              >
+                <span className="relative flex aspect-square items-center justify-center bg-primary/10 text-primary">
+                  {product.imageKeys[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- served by our own route
+                    <img
+                      src={clubLogoPath(product.imageKeys[0])}
+                      alt=""
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <ShoppingBag className="size-10" aria-hidden />
+                  )}
+                  {product.imageKeys.length > 1 && (
+                    <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs font-semibold text-white">
+                      <Images className="size-3.5" aria-hidden />
+                      {product.imageKeys.length}
+                    </span>
+                  )}
                   {!product.isActive && (
-                    <span className="text-sm text-muted-foreground"> · oculto</span>
+                    <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
+                      <EyeOff className="size-3.5" aria-hidden />
+                      Oculto
+                    </span>
                   )}
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {formatSoles(product.priceCents)} · Stock{" "}
-                  {stockInputText(product) || "sin límite"}
+                <span className="flex flex-1 flex-col gap-0.5 p-3">
+                  <span className="leading-tight font-semibold first-letter:uppercase">
+                    {product.name}
+                  </span>
+                  <span className="text-lg font-extrabold tracking-tight text-primary">
+                    {formatSoles(product.priceCents)}
+                  </span>
+                  <span className="mt-auto flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    Stock: {stockInputText(product) || "sin límite"}
+                    <Pencil className="size-3.5 shrink-0" aria-label="Editar" />
+                  </span>
                 </span>
-                <span className="text-sm text-muted-foreground">
-                  {product.imageKeys.length} {product.imageKeys.length === 1 ? "foto" : "fotos"}
-                </span>
-              </span>
-              {product.imageKeys[0] ? (
-                // eslint-disable-next-line @next/next/no-img-element -- served by our own route
-                <img
-                  src={clubLogoPath(product.imageKeys[0])}
-                  alt=""
-                  className="size-20 shrink-0 rounded-xl object-cover"
-                />
-              ) : (
-                <span className="flex size-20 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <ShoppingBag className="size-8" aria-hidden />
-                </span>
-              )}
-            </Link>
-          </li>
-        ))}
-        {products.length === 0 && (
-          <li className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-            Aún no tienes productos.
-          </li>
-        )}
-      </ul>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
