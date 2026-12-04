@@ -185,6 +185,8 @@ export function MatchScoreForm(
 const SIDE_ACCENTS = ["bg-primary", "bg-amber-500"];
 const POINT_VIBRATION = 40;
 const SET_WON_VIBRATION = [120, 80, 120];
+/** How long "Restaurar" waits for the confirming second tap. */
+const RESET_CONFIRM_MS = 3000;
 
 /**
  * Full-screen scoreboard for keeping score courtside: always landscape (rotated when the phone is
@@ -201,6 +203,18 @@ function ScoreBoard(props: {
 }) {
   const { onClose } = props;
   const [swapped, setSwapped] = useState(false);
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  useEffect(() => {
+    if (!confirmingReset) return;
+    const timer = setTimeout(() => setConfirmingReset(false), RESET_CONFIRM_MS);
+    return () => clearTimeout(timer);
+  }, [confirmingReset]);
+  // Two taps instead of ConfirmDialog: the dialog would not turn with the rotated board.
+  const reset = () => {
+    if (!confirmingReset) return setConfirmingReset(true);
+    props.teams.forEach((team) => team.setScore(0));
+    setConfirmingReset(false);
+  };
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     document.addEventListener("keydown", closeOnEscape);
@@ -242,6 +256,16 @@ function ScoreBoard(props: {
           {props.label}
         </span>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={reset}
+            className={`flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium ${
+              confirmingReset ? "bg-destructive text-white" : "text-zinc-600 hover:bg-zinc-100"
+            }`}
+          >
+            <RotateCcw className="size-4" aria-hidden />
+            {confirmingReset ? "¿Restaurar a 0–0?" : "Restaurar"}
+          </button>
           <button
             type="button"
             onClick={() => setSwapped((value) => !value)}
