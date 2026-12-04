@@ -53,9 +53,18 @@ export function prismaClubMemberRepository(db: PrismaClient): ClubMemberReposito
       const rows = await db.clubMember.findMany({
         where: { clubId },
         orderBy: { createdAt: "asc" },
-        select: { userId: true, role: true, user: { select: { name: true, email: true } } },
+        select: {
+          userId: true,
+          role: true,
+          user: { select: { name: true, email: true } },
+          club: { select: { ownerUserId: true } },
+        },
       });
-      return rows.map(({ user, ...member }) => ({ ...member, ...user }));
+      return rows.map(({ user, club, ...member }) => ({
+        ...member,
+        ...user,
+        isOwner: member.userId === club.ownerUserId,
+      }));
     },
 
     async removeMember(clubId, userId) {

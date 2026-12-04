@@ -111,6 +111,7 @@ export {
   InvitationExpiredError,
   InvitationInvalidError,
   LastAdminError,
+  ClubOwnerRemovalError,
 } from "./domain/errors";
 export type { ClubMemberView } from "./application/ports";
 const members = prismaClubMemberRepository(db);

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { InvitationExpiredError, InvitationInvalidError, LastAdminError } from "../domain/errors";
+import {
+  ClubOwnerRemovalError,
+  InvitationExpiredError,
+  InvitationInvalidError,
+  LastAdminError,
+} from "../domain/errors";
 import type { ClubRole } from "../domain/permissions";
 import {
   hashInvitationToken,
@@ -15,7 +20,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** In-memory members and invitations with the database's single-use rule. */
 function fakeMembers(initial: { userId: string; role: ClubRole }[]) {
-  const members = initial.map((member) => ({ ...member, name: member.userId, email: null }));
+  // "owner" created the club.
+  const members = initial.map((member) => ({
+    ...member,
+    name: member.userId,
+    email: null,
+    isOwner: member.userId === "owner",
+  }));
   const invitations: (PendingInvitation & { tokenHash: string })[] = [];
   const repository: ClubMemberRepository = {
     findClubId: async (slug) => (slug === "club-1" ? "club-1" : null),
@@ -34,7 +45,7 @@ function fakeMembers(initial: { userId: string; role: ClubRole }[]) {
       if (invitation.usedAt) return false;
       invitation.usedAt = now;
       if (!members.some((member) => member.userId === userId)) {
-        members.push({ userId, role: invitation.role, name: userId, email: null });
+        members.push({ userId, role: invitation.role, name: userId, email: null, isOwner: false });
       }
       return true;
     },
@@ -142,12 +153,25 @@ describe("HU-33 criterio 1: roles administrador y ayudante", () => {
   });
 
   it("HU-33: no se puede quitar al último administrador", async () => {
+    // A club without its owner among the members (e.g. created before owners were tracked).
     const club = setup([
-      { userId: "owner", role: "admin" },
-      { userId: "ana", role: "helper" },
+      { userId: "ana", role: "admin" },
+      { userId: "luis", role: "helper" },
     ]);
-    await expect(club.remove({ clubSlug: "club-1", userId: "owner" })).rejects.toThrow(
+    await expect(club.remove({ clubSlug: "club-1", userId: "ana" })).rejects.toThrow(
       LastAdminError,
     );
+  });
+
+  it("otro administrador no puede quitar al dueño del club", async () => {
+    const club = setup([
+      { userId: "owner", role: "admin" },
+      { userId: "ana", role: "admin" },
+    ]);
+    await expect(club.remove({ clubSlug: "club-1", userId: "owner" })).rejects.toThrow(
+      ClubOwnerRemovalError,
+    );
+    await club.remove({ clubSlug: "club-1", userId: "ana" });
+    expect(club.members.map((member) => member.userId)).toEqual(["owner"]);
   });
 });

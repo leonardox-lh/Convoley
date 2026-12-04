@@ -83,6 +83,8 @@ export interface ClubMemberView {
   name: string | null;
   email: string | null;
   role: ClubRole;
+  /** Created the club: no other admin can remove them. */
+  isOwner: boolean;
 }
 
 export interface PendingInvitation {

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { listClubMembers } from "@/modules/clubs";
 import { CLUB_ROLE_LABELS } from "../../../club-roles";
 import { requireOrganizer } from "../require-organizer";
-import { InviteForm, RemoveMemberForm } from "./member-forms";
+import { InviteForm, RemoveMemberForm, RolesInfoButton } from "./member-forms";
 
 type Props = PageProps<"/admin/[club]/organizadores">;
 
@@ -27,8 +27,8 @@ async function OrganizersContent({ params }: Pick<Props, "params">) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PanelIntro>
-        Invita a quien te ayuda sin darle tu cuenta. El ayudante no ve cobros ni finanzas.
+      <PanelIntro footer={<RolesInfoButton />}>
+        Suma ayudantes a tu club para que te ayuden con la gestión.
       </PanelIntro>
       <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
         {members.map((member) => (
@@ -42,10 +42,13 @@ async function OrganizersContent({ params }: Pick<Props, "params">) {
                   </span>
                 )}
               </span>
-              <span className="text-sm text-zinc-500">{CLUB_ROLE_LABELS[member.role]}</span>
+              <span className="text-sm text-zinc-500">
+                {member.isOwner ? "Dueño · " : ""}
+                {CLUB_ROLE_LABELS[member.role]}
+              </span>
             </div>
-            {/* Nobody removes themselves from here: another admin does it. */}
-            {member.userId !== organizer.userId && (
+            {/* Nobody removes themselves from here: another admin does it. The owner stays. */}
+            {member.userId !== organizer.userId && !member.isOwner && (
               <RemoveMemberForm
                 clubSlug={clubSlug}
                 userId={member.userId}

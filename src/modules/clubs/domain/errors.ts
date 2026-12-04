@@ -146,6 +146,14 @@ export class InvitationExpiredError extends Error {
   }
 }
 
+/** Whoever created the club can't be removed by the admins they invited. */
+export class ClubOwnerRemovalError extends Error {
+  constructor() {
+    super("The club owner can't be removed");
+    this.name = "ClubOwnerRemovalError";
+  }
+}
+
 /** HU-33: a club always keeps an admin who can manage it. */
 export class LastAdminError extends Error {
   constructor() {

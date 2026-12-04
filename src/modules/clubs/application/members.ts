@@ -3,6 +3,7 @@ import { assertInvitationUsable, invitationExpiresAt } from "../domain/invitatio
 import {
   ClubMemberNotFoundError,
   ClubNotFoundError,
+  ClubOwnerRemovalError,
   InvitationInvalidError,
   LastAdminError,
 } from "../domain/errors";
@@ -79,6 +80,7 @@ export function makeRemoveClubMember(deps: Pick<Deps, "members">) {
     const members = await deps.members.listMembers(clubId);
     const target = members.find((member) => member.userId === input.userId);
     if (!target) throw new ClubMemberNotFoundError(input.userId);
+    if (target.isOwner) throw new ClubOwnerRemovalError();
     const admins = members.filter((member) => member.role === "admin");
     // shortcut: two admins removing each other at the same instant could both pass; lock the
     // club's members if co-organizers ever get that busy.

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { appUrl } from "@/lib/app-url";
 import {
   ClubMemberNotFoundError,
+  ClubOwnerRemovalError,
   createInvitation,
   LastAdminError,
   removeClubMember,
@@ -48,6 +49,9 @@ export async function removeMemberAction(
   try {
     await removeClubMember(parsed.data);
   } catch (error) {
+    if (error instanceof ClubOwnerRemovalError) {
+      return { status: "error", message: "No puedes quitar al dueño del club." };
+    }
     if (error instanceof LastAdminError) {
       return { status: "error", message: "Tu club necesita al menos un administrador." };
     }
