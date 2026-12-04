@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize2, Minus, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowLeftRight, Maximize2, Minus, RotateCcw, X } from "lucide-react";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -183,9 +183,13 @@ export function MatchScoreForm(
   );
 }
 
+// Each side keeps its colour when the teams swap ends, so it is easy to follow who is who.
+const SIDE_ACCENTS = ["bg-primary", "bg-amber-500"];
+
 /**
- * Full-screen scoreboard: big numbers and big +/- buttons for keeping score courtside.
- * It edits the same state as the match's inputs and saves through the match's form.
+ * Full-screen scoreboard for keeping score courtside: always landscape (rotated when the phone is
+ * upright), tap a team's half to add a point. It edits the same state as the match's inputs and
+ * saves through the match's form.
  */
 function ScoreBoard(props: {
   formId: string;
@@ -196,11 +200,20 @@ function ScoreBoard(props: {
   onClose: () => void;
 }) {
   const { onClose } = props;
+  const [swapped, setSwapped] = useState(false);
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
+  // A match lasts longer than the phone's screen timeout; unsupported browsers just skip it.
+  useEffect(() => {
+    const lock = navigator.wakeLock?.request("screen").catch(() => undefined);
+    return () => void lock?.then((sentinel) => sentinel?.release());
+  }, []);
+
+  const sides = props.teams.map((team, index) => ({ ...team, accent: SIDE_ACCENTS[index] }));
+  if (swapped) sides.reverse();
 
   // In <body>, like Modal: "fixed" inside a blurred ancestor would not cover the screen.
   return createPortal(
@@ -208,60 +221,68 @@ function ScoreBoard(props: {
       role="dialog"
       aria-modal="true"
       aria-label={`Tablero · ${props.label}`}
-      className="fixed inset-0 z-50 flex flex-col bg-zinc-950 text-white"
+      className="fixed top-0 left-0 z-50 flex h-dvh w-screen flex-col bg-white text-zinc-950 portrait:left-[100vw] portrait:h-[100vw] portrait:w-[100dvh] portrait:origin-top-left portrait:rotate-90"
     >
-      <div className="flex items-center justify-between px-4 py-3">
-        <span className="text-sm font-medium uppercase text-zinc-400">{props.label}</span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar tablero"
-          className="rounded-full p-2 text-zinc-300 hover:bg-white/10"
-        >
-          <X className="size-6" aria-hidden />
-        </button>
-      </div>
-      <div className="grid flex-1 grid-rows-2 gap-px bg-zinc-800 landscape:grid-cols-2 landscape:grid-rows-1">
-        {props.teams.map((team, index) => (
-          <div
-            key={index}
-            className="flex flex-col items-center justify-center gap-2 bg-zinc-950 px-4"
+      <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2">
+        <span className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
+          {props.label}
+        </span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setSwapped((value) => !value)}
+            className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100"
           >
-            <span className="max-w-full truncate text-xl font-semibold">{team.name}</span>
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => team.setScore(Math.max(0, team.score - 1))}
-                disabled={team.score <= 0}
-                aria-label={`Restar un punto a ${team.name}`}
-                className="flex size-16 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-30"
-              >
-                <Minus className="size-8" aria-hidden />
-              </button>
+            <ArrowLeftRight className="size-4" aria-hidden />
+            Cambiar lados
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar tablero"
+            className="rounded-full p-2 text-zinc-600 hover:bg-zinc-100"
+          >
+            <X className="size-6" aria-hidden />
+          </button>
+        </div>
+      </div>
+      <div className="grid flex-1 grid-cols-2 divide-x divide-zinc-200">
+        {sides.map((team) => (
+          <div key={team.accent} className="relative flex flex-col">
+            <div className={`h-2 ${team.accent}`} />
+            <button
+              type="button"
+              onClick={() => team.setScore(Math.min(props.maxScore, team.score + 1))}
+              disabled={team.score >= props.maxScore}
+              aria-label={`Sumar un punto a ${team.name}`}
+              className="flex flex-1 flex-col items-center justify-center gap-1 px-4 active:bg-zinc-100"
+            >
+              <span className="max-w-full truncate text-[6vmin] font-semibold">{team.name}</span>
               <span
                 aria-live="polite"
-                className="min-w-[2ch] text-center text-8xl font-bold tabular-nums"
+                className="text-[38vmin] leading-none font-black tabular-nums tracking-tighter"
               >
                 {team.score}
               </span>
-              <button
-                type="button"
-                onClick={() => team.setScore(Math.min(props.maxScore, team.score + 1))}
-                disabled={team.score >= props.maxScore}
-                aria-label={`Sumar un punto a ${team.name}`}
-                className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-30"
-              >
-                <Plus className="size-8" aria-hidden />
-              </button>
-            </div>
+              <span className="text-xs text-zinc-400">Toca para sumar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => team.setScore(Math.max(0, team.score - 1))}
+              disabled={team.score <= 0}
+              aria-label={`Restar un punto a ${team.name}`}
+              className="absolute bottom-3 left-3 flex size-12 items-center justify-center rounded-full border border-zinc-300 bg-white text-zinc-700 shadow-sm hover:bg-zinc-100 disabled:opacity-30"
+            >
+              <Minus className="size-6" aria-hidden />
+            </button>
           </div>
         ))}
       </div>
-      <div className="p-4">
+      <div className="border-t border-zinc-200 px-4 py-2">
         <Button
           type="button"
           size="lg"
-          className="h-12 w-full text-base"
+          className="h-11 w-full text-base"
           disabled={props.pending}
           onClick={() => {
             // Submit before closing: the board unmounts on close.
