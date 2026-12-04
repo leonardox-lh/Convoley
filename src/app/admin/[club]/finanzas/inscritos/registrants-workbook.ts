@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import type { RankedRegistrant } from "@/modules/registrations";
-import { addReportSheet, type ReportColumn } from "../report-excel";
+import { addReportSheet, monthSheetName, type ReportColumn } from "../report-excel";
 
 const COLUMNS: ReportColumn[] = [
   { header: "N.°", width: 6, kind: "number" },
@@ -23,7 +23,7 @@ export async function buildRegistrantsWorkbook(input: {
   const workbook = new ExcelJS.Workbook();
   addReportSheet(workbook, {
     ...input,
-    name: "Inscritos",
+    name: monthSheetName(input.month),
     title: "Reporte de inscritos",
     columns: COLUMNS,
     rows: input.ranking.map((person, index) => [

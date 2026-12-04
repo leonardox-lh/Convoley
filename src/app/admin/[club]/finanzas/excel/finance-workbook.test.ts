@@ -33,17 +33,18 @@ async function readBack() {
 
 describe("finance Excel", () => {
   it("opens with the title, then the club and the month", async () => {
-    const sheet = (await readBack()).getWorksheet("Finanzas")!;
+    const sheet = (await readBack()).getWorksheet("Diciembre")!;
     expect(sheet.getCell("A1").value).toBe("Reporte de finanzas");
     expect(sheet.getCell("A2").value).toBe("Vóley Miraflores · diciembre de 2026");
   });
 
   it("is a plain table: bold header, the day in Lima and plain amounts without colors", async () => {
-    const sheet = (await readBack()).getWorksheet("Finanzas")!;
+    const sheet = (await readBack()).getWorksheet("Diciembre")!;
     const header = sheet.getRow(TABLE_START_ROW);
     expect(header.getCell(3).value).toBe("Convocatoria");
     expect(header.getCell(5).value).toBe("Inscripciones (S/)");
-    expect(header.getCell(1).font.bold).toBe(true);
+    expect(header.getCell(1).font).toMatchObject({ bold: true, color: { argb: "FF072869" } });
+    expect(header.getCell(1).fill).toMatchObject({ fgColor: { argb: "FFE7EFFC" } });
     const row = sheet.getRow(TABLE_START_ROW + 1);
 
     // 8 p. m. of the 2nd in Lima is already the 3rd in UTC: the day shown is Lima's.
@@ -58,7 +59,7 @@ describe("finance Excel", () => {
   });
 
   it("ends with the plans sold and a bold total, with nothing below", async () => {
-    const sheet = (await readBack()).getWorksheet("Finanzas")!;
+    const sheet = (await readBack()).getWorksheet("Diciembre")!;
     const plans = sheet.getRow(TABLE_START_ROW + 2);
     expect(plans.getCell(3).value).toBe("Planes vendidos");
     expect(plans.getCell(10).value).toBe(30);

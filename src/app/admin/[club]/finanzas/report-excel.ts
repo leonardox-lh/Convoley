@@ -5,7 +5,9 @@ import type ExcelJS from "exceljs";
 const AMOUNT_FORMAT = "#,##0.00";
 const DATE_FORMAT = "dd/mm/yyyy";
 const CENTS_PER_SOL = 100;
-const HEADER_FILL = "FFF2F2F2";
+// Convoley's light blue and dark blue (--secondary and --secondary-foreground).
+const HEADER_FILL = "FFE7EFFC";
+const HEADER_TEXT = "FF072869";
 const LINE = "FFBFBFBF";
 const TITLE_SIZE = 14;
 /** Title, club and month, then one empty row before the table's header. */
@@ -36,6 +38,14 @@ export function monthLabel(month: string): string {
     month: "long",
     year: "numeric",
   }).format(excelDate(`${month}-01`));
+}
+
+/** "2026-12" → "Diciembre": the name of the month's sheet tab. */
+export function monthSheetName(month: string): string {
+  const name = new Intl.DateTimeFormat("es-PE", { timeZone: "UTC", month: "long" }).format(
+    excelDate(`${month}-01`),
+  );
+  return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 const thin: Partial<ExcelJS.Border> = { style: "thin", color: { argb: LINE } };
@@ -73,7 +83,7 @@ export function addReportSheet(
   input.columns.forEach((column, index) => {
     const cell = header.getCell(index + 1);
     cell.value = column.header;
-    cell.font = { bold: true };
+    cell.font = { bold: true, color: { argb: HEADER_TEXT } };
     cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: HEADER_FILL } };
     styleCell(cell, "text");
   });

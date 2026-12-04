@@ -1,7 +1,13 @@
 import ExcelJS from "exceljs";
 import { formatTimeInLima, limaDateAndTime } from "@/lib/lima-time";
 import type { FinanceReport } from "../finance-summary";
-import { addReportSheet, excelDate, type ReportColumn, soles } from "../report-excel";
+import {
+  addReportSheet,
+  excelDate,
+  monthSheetName,
+  type ReportColumn,
+  soles,
+} from "../report-excel";
 
 const EVENT_COLUMNS: ReportColumn[] = [
   { header: "Fecha", width: 12, kind: "date" },
@@ -31,7 +37,7 @@ export interface FinanceWorkbookInput {
   month: string;
 }
 
-/** The month's finances as Excel: one sheet by event, one with the extra entries. */
+/** The month's finances as Excel: a sheet named after the month by event, one with the extra entries. */
 export async function buildFinanceWorkbook(input: FinanceWorkbookInput): Promise<ArrayBuffer> {
   const { report } = input;
   const workbook = new ExcelJS.Workbook();
@@ -41,7 +47,7 @@ export async function buildFinanceWorkbook(input: FinanceWorkbookInput): Promise
 
   addReportSheet(workbook, {
     ...input,
-    name: "Finanzas",
+    name: monthSheetName(input.month),
     title: "Reporte de finanzas",
     columns: EVENT_COLUMNS,
     rows: [

@@ -15,7 +15,7 @@ async function readBack() {
       month: "2026-12",
     }),
   );
-  return workbook.getWorksheet("Inscritos")!;
+  return workbook.getWorksheet("Diciembre")!;
 }
 
 describe("registrants Excel", () => {
