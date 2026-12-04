@@ -23,7 +23,7 @@ export default function PublicClubLayout({ children, params }: LayoutProps<"/[cl
   return (
     <div className="flex flex-1 flex-col">
       <header data-site-header data-has-back className="border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-md items-center gap-1 py-3 pr-4 pl-2">
+        <div className="mx-auto flex w-full max-w-xl items-center gap-1 py-3 pr-4 pl-2">
           <BackButton />
           <Link href="/" aria-label="Convoley, inicio">
             <Logo />
@@ -35,7 +35,7 @@ export default function PublicClubLayout({ children, params }: LayoutProps<"/[cl
           </div>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-6">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-6">
         <Suspense fallback={<div className="mb-5 h-44 animate-pulse rounded-3xl bg-secondary" />}>
           <ClubHeader params={params} />
         </Suspense>
