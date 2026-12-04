@@ -225,6 +225,8 @@ model Club {
   // HU-30: hours before the start until which a player who cancels keeps what they paid as
   // balance in the club; null = no policy (cancelling a paid sign-up loses it).
   cancellationDeadlineHours Int?
+  // false = "solo con link": left out of the public lists, the sitemap and search engines.
+  isListed                  Boolean  @default(true)
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 

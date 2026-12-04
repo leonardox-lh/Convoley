@@ -51,6 +51,7 @@ export function prismaClubRepository(db: PrismaClient): ClubRepository {
           tiktokUrl: true,
           whatsappUrl: true,
           contactPhone: true,
+          isListed: true,
         },
       });
     },

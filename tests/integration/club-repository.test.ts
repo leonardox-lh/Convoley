@@ -30,16 +30,21 @@ const profile = {
   tiktokUrl: null,
   whatsappUrl: null,
   contactPhone: null,
+  isListed: true,
 };
 
 let db: PrismaClient;
 let userId: string;
+// Reads `db` from src/lib/db.ts at load, so it is imported after DATABASE_URL points at the test database.
+let listUnlistedClubIds: typeof import("@/modules/clubs/infrastructure/prisma-club-reader").listUnlistedClubIds;
 
 beforeAll(async () => {
   execSync("npx prisma migrate deploy", {
     env: { ...process.env, DATABASE_URL: TEST_DATABASE_URL },
     stdio: "pipe",
   });
+  process.env.DATABASE_URL = TEST_DATABASE_URL;
+  ({ listUnlistedClubIds } = await import("@/modules/clubs/infrastructure/prisma-club-reader"));
   db = new PrismaClient({ adapter: new PrismaPg({ connectionString: TEST_DATABASE_URL }) });
   userId = (await db.user.create({ data: { email: `hu02-${RUN_ID}@convoley.test` } })).id;
 });
@@ -105,6 +110,17 @@ describe("HU-02: prismaClubRepository", () => {
       logoKey: "logo-1.png",
       tiktokUrl: "https://tiktok.com/@hu02",
     });
+  });
+
+  it("un club recién creado se muestra en Convoley; en 'solo con link' sale de los listados", async () => {
+    const repository = prismaClubRepository(db);
+    const club = await db.club.findUniqueOrThrow({ where: { slug } });
+    expect(await listUnlistedClubIds()).not.toContain(club.id);
+
+    await repository.updateProfile(slug, { isListed: false });
+
+    expect(await repository.findProfile(slug)).toMatchObject({ isListed: false });
+    expect(await listUnlistedClubIds()).toContain(club.id);
   });
 
   it("HU-02: findProfile devuelve null si el club no existe", async () => {

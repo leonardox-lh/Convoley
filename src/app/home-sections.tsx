@@ -6,8 +6,8 @@ import { Suspense } from "react";
 import { BackButton } from "@/components/back-button";
 import { Logo } from "@/components/logo";
 import { heroBackground } from "@/components/page-heading";
-import { listSuspendedClubIds } from "@/modules/billing";
 import { clubLogoPath, listAllClubs } from "@/modules/clubs";
+import { listUnlistedOrSuspendedClubIds } from "./hidden-club";
 import { ProfileButton } from "./profile-button";
 import { loadMoreUpcomingEventsAction } from "./convocatorias/actions";
 import { InfiniteEventList } from "./convocatorias/infinite-event-list";
@@ -127,8 +127,8 @@ export function ClubsSection({ title, limit }: { title: string; limit?: number }
 }
 
 async function Clubs({ title, limit }: { title: string; limit?: number }) {
-  const [allClubs, suspended] = await Promise.all([listAllClubs(), listSuspendedClubIds()]);
-  const all = allClubs.filter((club) => !suspended.includes(club.id));
+  const [allClubs, hidden] = await Promise.all([listAllClubs(), listUnlistedOrSuspendedClubIds()]);
+  const all = allClubs.filter((club) => !hidden.includes(club.id));
   const clubs = limit ? all.slice(0, limit) : all;
   return (
     <HomeSection

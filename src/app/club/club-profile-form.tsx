@@ -4,6 +4,7 @@ import { useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, fieldClass, FormMessage, submitKeepingValues, TextField } from "@/components/form";
 import type { ClubFormState } from "./club-form-schema";
+import { ToggleField } from "@/app/admin/[club]/convocatorias/event-fields";
 import { LogoCropper } from "./logo-cropper";
 
 const BYTES_PER_MB = 1024 * 1024;
@@ -15,6 +16,7 @@ export interface ClubProfileDefaults {
   tiktokUrl: string | null;
   whatsappUrl: string | null;
   contactPhone: string | null;
+  isListed: boolean;
 }
 
 /** Club profile fields, shared by "create club" and "edit profile". */
@@ -115,6 +117,12 @@ export function ClubProfileForm(props: {
         inputMode="numeric"
         placeholder="987654321"
         defaultValue={defaults?.contactPhone?.replace(/^\+51/, "") ?? ""}
+      />
+      <ToggleField
+        name="isListed"
+        title="Mostrar mi club en Convoley"
+        text="Apágalo para que tu club y sus convocatorias no salgan en los listados ni en Google. Con el link, cualquiera puede entrar igual."
+        defaultChecked={defaults?.isListed ?? true}
       />
       {error && <FormMessage tone="error">{error}</FormMessage>}
       <Button type="submit" size="lg" className="h-11" disabled={pending}>

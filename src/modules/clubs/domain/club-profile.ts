@@ -12,6 +12,8 @@ export interface ClubProfileProps {
   whatsappUrl: string | null;
   /** The admin's WhatsApp, normalized by the caller (+519XXXXXXXX). */
   contactPhone: string | null;
+  /** Shown in Convoley's public lists; false leaves the club reachable only by its link. */
+  isListed: boolean;
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;

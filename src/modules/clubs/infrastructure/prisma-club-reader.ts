@@ -54,3 +54,9 @@ export async function listAllClubs() {
     },
   });
 }
+
+/** Clubs reachable only by their link: kept out of public lists and the sitemap. */
+export async function listUnlistedClubIds(): Promise<string[]> {
+  const clubs = await db.club.findMany({ where: { isListed: false }, select: { id: true } });
+  return clubs.map((club) => club.id);
+}

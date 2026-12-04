@@ -11,6 +11,7 @@ const profile = (overrides: Partial<ClubProfileProps> = {}): ClubProfileProps =>
   tiktokUrl: null,
   whatsappUrl: null,
   contactPhone: null,
+  isListed: true,
   ...overrides,
 });
 

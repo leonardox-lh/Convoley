@@ -58,6 +58,7 @@ export {
   findClubNamesByIds,
   findFirstClubSlugForMember,
   listAllClubs,
+  listUnlistedClubIds,
 } from "./infrastructure/prisma-club-reader";
 
 const clubs = prismaClubRepository(db);

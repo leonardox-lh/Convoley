@@ -57,6 +57,11 @@ export const clubProfileSchema = z.object({
         return z.NEVER;
       }
     }),
+  // A checkbox: sent as "on" when checked, missing when not.
+  isListed: z
+    .string()
+    .optional()
+    .transform((value) => value === "on"),
 });
 
 export const newClubSchema = clubProfileSchema;

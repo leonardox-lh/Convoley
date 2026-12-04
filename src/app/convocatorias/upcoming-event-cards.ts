@@ -1,6 +1,6 @@
 import { clubLogoPath, findClubNamesByIds } from "@/modules/clubs";
-import { listSuspendedClubIds } from "@/modules/billing";
 import { listUpcomingEvents } from "@/modules/events";
+import { listUnlistedOrSuspendedClubIds } from "../hidden-club";
 import type { UpcomingEventCardData } from "../upcoming-event-card";
 
 /**
@@ -11,7 +11,11 @@ export async function loadUpcomingEventCards(
   limit: number,
   offset = 0,
 ): Promise<{ cards: UpcomingEventCardData[]; hasMore: boolean }> {
-  const fetched = await listUpcomingEvents(limit + 1, offset, await listSuspendedClubIds());
+  const fetched = await listUpcomingEvents(
+    limit + 1,
+    offset,
+    await listUnlistedOrSuspendedClubIds(),
+  );
   const events = fetched.slice(0, limit);
   const clubs = new Map(
     (await findClubNamesByIds([...new Set(events.map((e) => e.clubId))])).map((c) => [c.id, c]),
