@@ -1,37 +1,11 @@
 import { limaMonthRange, parseLimaMonth } from "@/lib/lima-time";
-import ExcelJS from "exceljs";
 import { listClubEventsForFinance } from "@/modules/events";
-import {
-  listEventRegistrants,
-  type RankedRegistrant,
-  rankRegistrants,
-} from "@/modules/registrations";
+import { listEventRegistrants, rankRegistrants } from "@/modules/registrations";
+import { getClubProfile } from "@/modules/clubs";
 import { requireProOrganizer } from "../../require-organizer";
+import { buildRegistrantsWorkbook } from "./registrants-workbook";
 
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-async function buildRegistrantsWorkbook(input: {
-  ranking: RankedRegistrant[];
-  eventCount: number;
-}): Promise<ArrayBuffer> {
-  const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("Inscritos");
-  sheet.columns = [
-    { header: "Jugador", width: 32 },
-    { header: "Celular", width: 16 },
-    { header: "Veces inscrito", width: 15 },
-  ];
-  sheet.getRow(1).font = { bold: true };
-  for (const person of input.ranking) {
-    sheet.addRow([person.name, person.phone ?? "", person.timesRegistered]);
-  }
-  sheet.addRow([]);
-  const total = input.ranking.reduce((sum, person) => sum + person.timesRegistered, 0);
-  sheet.addRow(["Total de inscripciones", "", total]).font = { bold: true };
-  sheet.addRow(["Jugadores distintos", "", input.ranking.length]).font = { bold: true };
-  sheet.addRow(["Convocatorias", "", input.eventCount]).font = { bold: true };
-  return workbook.xlsx.writeBuffer() as Promise<ArrayBuffer>;
-}
 
 /** Who registered in the club's events of one month, and how many times, as Excel. */
 export async function GET(
@@ -48,8 +22,16 @@ export async function GET(
   const events = (await listClubEventsForFinance({ clubId: organizer.clubId, ...range })).filter(
     (event) => event.status !== "cancelled",
   );
-  const ranking = rankRegistrants(await listEventRegistrants(events.map((event) => event.id)));
-  const file = await buildRegistrantsWorkbook({ ranking, eventCount: events.length });
+  const [registrants, club] = await Promise.all([
+    listEventRegistrants(events.map((event) => event.id)),
+    getClubProfile(clubSlug),
+  ]);
+  const file = await buildRegistrantsWorkbook({
+    ranking: rankRegistrants(registrants),
+    eventCount: events.length,
+    clubName: club?.name ?? clubSlug,
+    month,
+  });
   return new Response(file, {
     headers: {
       "Content-Type": XLSX_TYPE,

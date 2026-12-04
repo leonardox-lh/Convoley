@@ -1,4 +1,5 @@
 import { limaMonthRange, parseLimaMonth } from "@/lib/lima-time";
+import { getClubProfile } from "@/modules/clubs";
 import { requireProOrganizer } from "../../require-organizer";
 import { buildFinanceReport } from "../finance-report";
 import { buildFinanceWorkbook } from "./finance-workbook";
@@ -14,8 +15,11 @@ export async function GET(request: Request, context: RouteContext<"/admin/[club]
   const month = parseLimaMonth(params.get("mes"));
   const range = limaMonthRange(month);
 
-  const report = await buildFinanceReport(organizer.clubId, range);
-  const file = await buildFinanceWorkbook(report);
+  const [report, club] = await Promise.all([
+    buildFinanceReport(organizer.clubId, range),
+    getClubProfile(clubSlug),
+  ]);
+  const file = await buildFinanceWorkbook({ report, clubName: club?.name ?? clubSlug, month });
   return new Response(file, {
     headers: {
       "Content-Type": XLSX_TYPE,
