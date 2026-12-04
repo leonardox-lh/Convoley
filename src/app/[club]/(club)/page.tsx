@@ -5,6 +5,7 @@ import { EmptyTab } from "./empty-tab";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache, Suspense } from "react";
+import { LinkPending } from "@/components/link-pending";
 import { VolleyballLoader } from "@/components/volleyball";
 import { clubLogoPath, getClubProfile as readClubProfile } from "@/modules/clubs";
 import { listOpenEvents } from "@/modules/events";
@@ -86,8 +87,10 @@ async function PublicClubContent({ params }: { params: Params }) {
           href={`/${slug}/pasadas`}
           className="flex items-center justify-center gap-1 self-center rounded-full px-4 py-2.5 text-sm font-medium text-primary hover:bg-primary/10"
         >
-          Ver convocatorias pasadas
-          <ChevronRight className="size-4" aria-hidden />
+          <LinkPending>
+            Ver convocatorias pasadas
+            <ChevronRight className="size-4" aria-hidden />
+          </LinkPending>
         </Link>
       </section>
     </>

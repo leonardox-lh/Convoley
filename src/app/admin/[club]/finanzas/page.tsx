@@ -1,10 +1,8 @@
 import { VolleyballLoader } from "@/components/volleyball";
 import { PanelIntro } from "../panel-hero";
-import { CalendarDays, ChevronDown, Clock, Search } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { MonthPicker } from "@/components/date-time-pickers";
-import { Button } from "@/components/ui/button";
 import {
   currentLimaMonth,
   formatTimeRangeInLima,
@@ -21,6 +19,7 @@ import { CourtCostForm } from "./court-cost-form";
 import { ExportButtons } from "./export-buttons";
 import { EXPENSE_TEXT_CLASS, FinanceEntries, INCOME_TEXT_CLASS } from "./finance-entries";
 import { buildFinanceReport, type FinanceRow } from "./finance-report";
+import { FinanceMonthView } from "./month-view";
 
 type Props = PageProps<"/admin/[club]/finanzas">;
 
@@ -48,69 +47,52 @@ async function FinanceContent({ params, searchParams }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro />
-      <form className="flex items-start gap-2">
-        <div className="flex-1">
-          <MonthPicker
-            label="Mes"
-            name="mes"
-            defaultValue={month}
-            currentMonth={currentLimaMonth()}
-          />
-        </div>
-        <Button
-          type="submit"
-          variant="outline"
-          size="icon"
-          aria-label="Ver mes"
-          className="size-11 shrink-0 border-primary text-primary hover:bg-primary/10 hover:text-primary"
-        >
-          <Search aria-hidden />
-        </Button>
-      </form>
-      <dl className="grid grid-cols-3 gap-2">
-        <Stat label="Recaudado" cents={report.collectedCents} tone="income" />
-        <Stat label="Gastos" cents={report.expensesCents} tone="expense" />
-        <Stat label="Ganancia" cents={report.profitCents} highlight />
-      </dl>
-      <ExportButtons clubSlug={clubSlug} currentMonth={currentLimaMonth()} />
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Por convocatoria</h2>
-        {report.rows.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-            <CalendarDays className="size-8 opacity-60" aria-hidden />
-            No hay convocatorias en este mes.
-          </div>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {report.rows.map((row, index) => (
-              <li key={row.eventId}>
-                {/* The first event always shows whole; the rest open on demand. */}
-                {index === 0 ? (
-                  <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
-                    <EventHeading row={row} />
-                    <EventFinance clubSlug={clubSlug} row={row} />
-                  </div>
-                ) : (
-                  <details className="group rounded-2xl border bg-card p-4 shadow-sm">
-                    <summary className="flex cursor-pointer list-none items-start gap-2 [&::-webkit-details-marker]:hidden">
-                      <div className="min-w-0 flex-1">
-                        <EventHeading row={row} />
-                      </div>
-                      <ChevronDown
-                        className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                        aria-label="Ver detalle"
-                      />
-                    </summary>
-                    <div className="mt-3 flex flex-col gap-3">
+      <FinanceMonthView month={month} currentMonth={currentLimaMonth()}>
+        <dl className="grid grid-cols-3 gap-2">
+          <Stat label="Recaudado" cents={report.collectedCents} tone="income" />
+          <Stat label="Gastos" cents={report.expensesCents} tone="expense" />
+          <Stat label="Ganancia" cents={report.profitCents} highlight />
+        </dl>
+        <ExportButtons clubSlug={clubSlug} currentMonth={currentLimaMonth()} />
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">Por convocatoria</h2>
+          {report.rows.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+              <CalendarDays className="size-8 opacity-60" aria-hidden />
+              No hay convocatorias en este mes.
+            </div>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {report.rows.map((row, index) => (
+                <li key={row.eventId}>
+                  {/* The first event always shows whole; the rest open on demand. */}
+                  {index === 0 ? (
+                    <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+                      <EventHeading row={row} />
                       <EventFinance clubSlug={clubSlug} row={row} />
                     </div>
-                  </details>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  ) : (
+                    <details className="group rounded-2xl border bg-card p-4 shadow-sm">
+                      <summary className="flex cursor-pointer list-none items-start gap-2 [&::-webkit-details-marker]:hidden">
+                        <div className="min-w-0 flex-1">
+                          <EventHeading row={row} />
+                        </div>
+                        <ChevronDown
+                          className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                          aria-label="Ver detalle"
+                        />
+                      </summary>
+                      <div className="mt-3 flex flex-col gap-3">
+                        <EventFinance clubSlug={clubSlug} row={row} />
+                      </div>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </FinanceMonthView>
     </div>
   );
 }
