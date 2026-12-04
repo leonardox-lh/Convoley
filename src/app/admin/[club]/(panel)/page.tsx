@@ -41,12 +41,12 @@ export default function ClubAdminHomePage({ params }: Props) {
 }
 
 const ADMIN_LINKS: [string, string, LucideIcon][] = [
-  ["recurrentes", "Recurrentes", Repeat],
   ["perfil", "Perfil del club", Store],
+  ["finanzas", "Finanzas", ChartColumn],
   ["comunidades", "Comunidades", Users],
   ["pagos", "Cobros", Wallet],
-  ["finanzas", "Finanzas", ChartColumn],
   ["organizadores", "Organizadores", UserCog],
+  ["recurrentes", "Recurrentes", Repeat],
 ];
 
 async function ClubAdminHome({ params }: Pick<Props, "params">) {
