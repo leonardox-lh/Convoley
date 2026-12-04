@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Field, fieldClass } from "@/components/form";
 import { Button } from "@/components/ui/button";
@@ -112,9 +113,12 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
           return (
             <li key={club.id} className="flex flex-col gap-2 py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-medium">
+                <Link
+                  href={`/admin/${club.slug}`}
+                  className="font-medium underline-offset-4 hover:underline"
+                >
                   {club.name} <span className="text-sm text-zinc-500">/{club.slug}</span>
-                </span>
+                </Link>
                 <span className="text-sm">
                   {entry ? STATUS_LABELS[entry.access.status] : "Sin suscripción"}
                   {entry?.access.plan === "pro" &&

@@ -1,7 +1,13 @@
 import { redirect } from "next/navigation";
 import { isClubPro, isClubSuspended } from "@/modules/billing";
-import { can, type ClubPermission, findClubMembership } from "@/modules/clubs";
-import { currentUserId, SIGN_IN_PATH } from "@/modules/identity";
+import {
+  can,
+  type ClubPermission,
+  type ClubRole,
+  findClubBySlug,
+  findClubMembership,
+} from "@/modules/clubs";
+import { currentUserId, isPlatformAdmin, SIGN_IN_PATH } from "@/modules/identity";
 import { SUSPENDED_CLUB_PATH } from "../../club-suspendido/suspended-club";
 
 /**
@@ -9,15 +15,22 @@ import { SUSPENDED_CLUB_PATH } from "../../club-suspendido/suspended-club";
  * Without a session it redirects to the sign-in page; otherwise it returns null when not allowed,
  * so pages answer 404 and server actions an error message. Members of a suspended club are sent
  * to a page that explains it: they can no longer open the panel.
+ * Platform admins open any club as its admin, suspended ones too, to help organizers fix things.
  * Reads cookies: in pages, call it inside <Suspense>.
  */
 export async function requireOrganizer(clubSlug: string, permission: ClubPermission) {
   const userId = await currentUserId();
   if (!userId) redirect(SIGN_IN_PATH);
   const membership = await findClubMembership({ clubSlug, userId });
-  if (!membership || !can(membership.role, permission)) return null;
-  if (await isClubSuspended(membership.clubId)) redirect(SUSPENDED_CLUB_PATH);
-  return { userId, role: membership.role, clubId: membership.clubId };
+  if (membership && can(membership.role, permission)) {
+    if (await isClubSuspended(membership.clubId)) redirect(SUSPENDED_CLUB_PATH);
+    return { userId, role: membership.role, clubId: membership.clubId };
+  }
+  if (!(await isPlatformAdmin(userId))) return null;
+  const club = await findClubBySlug(clubSlug);
+  if (!club) return null;
+  const role: ClubRole = "admin";
+  return { userId, role, clubId: club.id };
 }
 
 /**
