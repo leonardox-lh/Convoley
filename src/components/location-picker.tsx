@@ -49,6 +49,7 @@ export interface SavedVenue {
   id: string;
   name: string;
   mapsUrl: string | null;
+  photoUrl: string | null;
 }
 
 /**
@@ -62,6 +63,8 @@ export function LocationPicker(props: {
   savedVenues?: SavedVenue[];
   /** Deletes a place from the list; resolves to an error message, or null when it's gone. */
   onRemoveVenue?: (venue: SavedVenue) => Promise<string | null>;
+  /** Extra controls on each saved place, e.g. its photo. */
+  venueActions?: (venue: SavedVenue) => React.ReactNode;
   /** The place can be left empty (e.g. a club event with no fixed venue yet). */
   optional?: boolean;
 }) {
@@ -78,7 +81,9 @@ export function LocationPicker(props: {
     props.mapsUrl ? pointFromGoogleMapsUrl(props.mapsUrl) : null,
   );
   const [focus, setFocus] = useState<LatLng | null>(null);
-  const [savedVenues, setSavedVenues] = useState(props.savedVenues ?? []);
+  // Derived from props, so a refreshed list (e.g. a new photo) shows without remounting.
+  const [removedIds, setRemovedIds] = useState<string[]>([]);
+  const savedVenues = (props.savedVenues ?? []).filter((saved) => !removedIds.includes(saved.id));
   const [venueToRemove, setVenueToRemove] = useState<SavedVenue | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
   const [removing, startRemoving] = useTransition();
@@ -131,7 +136,7 @@ export function LocationPicker(props: {
     startRemoving(async () => {
       const error = await remove(target);
       if (error) return setRemoveError(error);
-      setSavedVenues((current) => current.filter((saved) => saved.id !== target.id));
+      setRemovedIds((current) => [...current, target.id]);
       setVenueToRemove(null);
     });
   };
@@ -163,6 +168,7 @@ export function LocationPicker(props: {
                     />
                     <span className={cn("truncate", selected && "text-primary")}>{saved.name}</span>
                   </button>
+                  {props.venueActions?.(saved)}
                   {props.onRemoveVenue && (
                     <button
                       type="button"

@@ -14,7 +14,13 @@ import { makeSetCourtCost } from "./application/set-court-cost";
 import { makeAddFinanceEntry, makeRemoveFinanceEntry } from "./application/finance-entries";
 import { makeSetGroupPhoto } from "./application/set-group-photo";
 import { makeUpdateEvent } from "./application/update-event";
-import { makeListClubVenues, makeRemoveClubVenue } from "./application/venues";
+import {
+  makeFindVenuePhoto,
+  makeListClubVenues,
+  makeRemoveClubVenue,
+  makeRemoveVenuePhoto,
+  makeSetVenuePhoto,
+} from "./application/venues";
 import { prismaVenueBook } from "./infrastructure/prisma-venue-book";
 import { prismaRecurringEventRepository } from "./infrastructure/prisma-recurring-event-repository";
 import { isClubSuspended } from "./infrastructure/billing-adapter";
@@ -177,6 +183,7 @@ export {
   EventNotEditableError,
   EventNotFoundError,
   EventNotStartedError,
+  VenueNotFoundError,
   InvalidCapacityError,
   InvalidMapsUrlError,
   InvalidPlanCreditCostError,
@@ -200,4 +207,11 @@ export {
 // The club's own list of courts.
 export const listClubVenues = makeListClubVenues({ clubs: clubsAdapter, venues });
 export const removeClubVenue = makeRemoveClubVenue({ clubs: clubsAdapter, venues });
+export const setVenuePhoto = makeSetVenuePhoto({
+  clubs: clubsAdapter,
+  venues,
+  photos: groupPhotosAdapter,
+});
+export const removeVenuePhoto = makeRemoveVenuePhoto({ clubs: clubsAdapter, venues });
+export const findVenuePhoto = makeFindVenuePhoto({ venues });
 export type { SavedVenue } from "./application/ports";

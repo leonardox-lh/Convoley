@@ -33,6 +33,7 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
     listRecurringEvents(clubSlug),
   ]);
   if (!club) notFound();
+  const pro = await isClubPro(club.id);
 
   const active = templates.filter((template) => !template.isPaused).length;
 
@@ -102,14 +103,14 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
       )}
       <SectionCard title="Nueva recurrente" description="Llena los datos una vez y olvídate.">
         <NewRecurringEventForm
+          venuePhotos={pro}
           clubSlug={clubSlug}
           communities={club.communities}
           savedVenues={await listClubVenues(club.slug)}
           maxPublishDaysBefore={MAX_PUBLISH_DAYS_BEFORE}
           hasPlans={
             // HU-50: player plans are Pro.
-            (await isClubPro(club.id)) &&
-            (await listPlans(club.id, { onlyActive: true })).length > 0
+            pro && (await listPlans(club.id, { onlyActive: true })).length > 0
           }
         />
       </SectionCard>

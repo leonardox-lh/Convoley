@@ -28,10 +28,10 @@ async function shrinkPhoto(file: File): Promise<Blob> {
   );
 }
 
-/** Takes or picks a photo with the phone, shrinks it and sends it to an event's photo action. */
+/** Takes or picks a photo with the phone, shrinks it and sends it, with `fields`, to a photo action. */
 export function PhotoUploadButton(props: {
-  clubSlug: string;
-  eventId: string;
+  /** Sent along with the photo, e.g. the club and event it belongs to. */
+  fields: Record<string, string>;
   hasPhoto: boolean;
   action: (previous: UploadState, formData: FormData) => Promise<UploadState>;
   fileName: string;
@@ -48,8 +48,7 @@ export function PhotoUploadButton(props: {
     setShrinkFailed(false);
     try {
       const formData = new FormData();
-      formData.set("clubSlug", props.clubSlug);
-      formData.set("eventId", props.eventId);
+      for (const [name, value] of Object.entries(props.fields)) formData.set(name, value);
       formData.set(
         "photo",
         new File([await shrinkPhoto(file)], props.fileName, { type: "image/jpeg" }),

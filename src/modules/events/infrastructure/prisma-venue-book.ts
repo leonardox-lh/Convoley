@@ -1,5 +1,8 @@
 import type { PrismaClient } from "@/generated/prisma/client";
+import { clubLogoPath } from "@/modules/clubs";
 import type { VenueBook } from "../application/ports";
+
+const photoUrl = (photoKey: string | null) => (photoKey ? clubLogoPath(photoKey) : null);
 
 export function prismaVenueBook(db: PrismaClient): VenueBook {
   return {
@@ -13,15 +16,30 @@ export function prismaVenueBook(db: PrismaClient): VenueBook {
         update: { lastUsedAt, ...(mapsUrl ? { mapsUrl } : {}) },
       });
     },
-    listInClub(clubId) {
-      return db.venue.findMany({
+    async listInClub(clubId) {
+      const rows = await db.venue.findMany({
         where: { clubId },
         orderBy: { lastUsedAt: "desc" },
-        select: { id: true, name: true, mapsUrl: true },
+        select: { id: true, name: true, mapsUrl: true, photoKey: true },
       });
+      return rows.map(({ photoKey, ...venue }) => ({ ...venue, photoUrl: photoUrl(photoKey) }));
     },
     async remove(clubId, venueId) {
       await db.venue.deleteMany({ where: { id: venueId, clubId } });
+    },
+    async setPhotoKey(clubId, venueId, photoKey) {
+      const { count } = await db.venue.updateMany({
+        where: { id: venueId, clubId },
+        data: { photoKey },
+      });
+      return count > 0;
+    },
+    async findPhotoUrl(clubId, name) {
+      const venue = await db.venue.findUnique({
+        where: { clubId_name: { clubId, name } },
+        select: { photoKey: true },
+      });
+      return photoUrl(venue?.photoKey ?? null);
     },
   };
 }

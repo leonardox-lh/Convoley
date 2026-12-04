@@ -1,5 +1,6 @@
 import { clubLogoPath, getClubProfile } from "@/modules/clubs";
 import { isClubPro } from "@/modules/billing";
+import { findVenuePhoto } from "@/modules/events";
 import { listEventTeams, MIN_TEAMS_TO_PLAY } from "@/modules/registrations";
 import { EventHero } from "../../../event-hero";
 import { EventSteps } from "../../../event-steps";
@@ -15,7 +16,13 @@ export async function PublicEventHero(props: {
   action?: React.ReactNode;
 }) {
   const { club, event } = props;
-  const clubProfile = await getClubProfile(club);
+  const [clubProfile, venuePhotoUrl] = await Promise.all([
+    getClubProfile(club),
+    // Court photos are Pro: a club back on the free plan stops showing them.
+    isClubPro(event.clubId).then((pro) =>
+      pro ? findVenuePhoto({ clubId: event.clubId, venueName: event.venueName }) : null,
+    ),
+  ]);
   const seatsAreOpen = event.status === "published" || event.status === "full";
   return (
     <EventHero
@@ -24,6 +31,7 @@ export async function PublicEventHero(props: {
       action={props.action}
       event={{
         ...event,
+        venuePhotoUrl,
         logoSrc: clubProfile?.logoKey ? clubLogoPath(clubProfile.logoKey) : null,
         primaryColor: clubProfile?.primaryColor ?? null,
         secondaryColor: clubProfile?.secondaryColor ?? null,

@@ -13,6 +13,7 @@ export function CreateEventForm(props: {
   defaultDate: string;
   savedVenues: SavedVenue[];
   hasPlans: boolean;
+  venuePhotos: boolean;
 }) {
   const [state, formAction, pending] = useActionState<CreateEventState, FormData>(
     createEventAction,

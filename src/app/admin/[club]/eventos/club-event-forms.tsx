@@ -12,6 +12,7 @@ import { CLUB_EVENT_KIND_LABELS } from "../../../club-event-kind";
 import { BLUE_OUTLINE_BUTTON } from "../(panel)/panel-buttons";
 import { suggestedEndTime } from "../convocatorias/event-time";
 import { removeVenueAction } from "../convocatorias/venue-actions";
+import { VenuePhotoButton } from "../convocatorias/venue-photo-button";
 import { deleteClubEventAction, saveClubEventAction, type ClubEventActionState } from "./actions";
 
 const IDLE: ClubEventActionState = { status: "idle" };
@@ -97,6 +98,7 @@ export function ClubEventForm(props: {
         onRemoveVenue={(saved) =>
           removeVenueAction({ clubSlug: props.clubSlug, venueId: saved.id })
         }
+        venueActions={(saved) => <VenuePhotoButton clubSlug={props.clubSlug} venue={saved} />}
       />
       <TextField
         label="Celular de contacto (opcional)"

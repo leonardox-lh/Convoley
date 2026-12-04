@@ -29,14 +29,26 @@ export function fakeEventRepository(overrides: Partial<EventRepository> = {}): E
 
 /** In memory, same rules as the Prisma one: one entry per club and name, newest first. */
 export function fakeVenueBook() {
-  const rows: (SavedVenue & { clubId: string; usedAt: number })[] = [];
+  const rows: (Omit<SavedVenue, "photoUrl"> & {
+    clubId: string;
+    usedAt: number;
+    photoKey: string | null;
+  })[] = [];
+  const photoUrl = (photoKey: string | null) => (photoKey ? `/logos/${photoKey}` : null);
   let clock = 0;
   const book: VenueBook = {
     remember: async (clubId, { name, mapsUrl }) => {
       clock += 1;
       const existing = rows.find((row) => row.clubId === clubId && row.name === name.trim());
       if (!existing) {
-        rows.push({ id: `venue-${clock}`, clubId, name: name.trim(), mapsUrl, usedAt: clock });
+        rows.push({
+          id: `venue-${clock}`,
+          clubId,
+          name: name.trim(),
+          mapsUrl,
+          usedAt: clock,
+          photoKey: null,
+        });
         return;
       }
       existing.usedAt = clock;
@@ -46,11 +58,24 @@ export function fakeVenueBook() {
       rows
         .filter((row) => row.clubId === clubId)
         .sort((a, b) => b.usedAt - a.usedAt)
-        .map(({ id, name, mapsUrl }) => ({ id, name, mapsUrl })),
+        .map(({ id, name, mapsUrl, photoKey }) => ({
+          id,
+          name,
+          mapsUrl,
+          photoUrl: photoUrl(photoKey),
+        })),
     remove: async (clubId, venueId) => {
       const index = rows.findIndex((row) => row.id === venueId && row.clubId === clubId);
       if (index >= 0) rows.splice(index, 1);
     },
+    setPhotoKey: async (clubId, venueId, photoKey) => {
+      const row = rows.find((candidate) => candidate.id === venueId && candidate.clubId === clubId);
+      if (!row) return false;
+      row.photoKey = photoKey;
+      return true;
+    },
+    findPhotoUrl: async (clubId, name) =>
+      photoUrl(rows.find((row) => row.clubId === clubId && row.name === name)?.photoKey ?? null),
   };
   return book;
 }

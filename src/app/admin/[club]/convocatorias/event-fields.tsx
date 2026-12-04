@@ -8,6 +8,7 @@ import { useState } from "react";
 import { suggestedEndTime } from "./event-time";
 import { MAX_PLAN_CREDIT_COST } from "./plan-credit-cost";
 import { removeVenueAction } from "./venue-actions";
+import { VenuePhotoButton } from "./venue-photo-button";
 // Type only: this is a client component and the module index pulls in server code.
 import type { EventCategory, TeamStructure } from "@/modules/events";
 import { EVENT_CATEGORY_LABELS } from "../../../event-category";
@@ -46,6 +47,8 @@ export function EventFields(props: {
   defaults?: EventFieldValues;
   /** The club sells plans: ask how many plan dates the event costs. */
   hasPlans?: boolean;
+  /** Pro: each saved place gets a camera to add its photo. */
+  venuePhotos?: boolean;
   /** HU-28: the recurring form asks for a weekday and time instead (`schedule`). */
   schedule?: React.ReactNode;
 }) {
@@ -108,6 +111,11 @@ export function EventFields(props: {
         savedVenues={props.savedVenues}
         onRemoveVenue={(saved) =>
           removeVenueAction({ clubSlug: props.clubSlug, venueId: saved.id })
+        }
+        venueActions={
+          props.venuePhotos
+            ? (saved) => <VenuePhotoButton clubSlug={props.clubSlug} venue={saved} />
+            : undefined
         }
       />
       <div className="grid grid-cols-2 gap-3">

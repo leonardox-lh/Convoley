@@ -27,8 +27,7 @@ export function GroupPhotoSection(props: {
         </p>
       )}
       <PhotoUploadButton
-        clubSlug={props.clubSlug}
-        eventId={props.eventId}
+        fields={{ clubSlug: props.clubSlug, eventId: props.eventId }}
         hasPhoto={props.photoUrl !== null}
         action={uploadGroupPhotoAction}
         fileName="grupo.jpg"

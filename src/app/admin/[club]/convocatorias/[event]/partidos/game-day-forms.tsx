@@ -348,10 +348,11 @@ function ScoreBoard(props: {
 }
 
 /** Take or pick the champion team's photo; the page's banner shows it. */
-export function ChampionPhotoForm(props: Target & { hasPhoto: boolean }) {
+export function ChampionPhotoForm({ hasPhoto, ...target }: Target & { hasPhoto: boolean }) {
   return (
     <PhotoUploadButton
-      {...props}
+      fields={target}
+      hasPhoto={hasPhoto}
       action={uploadChampionPhotoAction}
       fileName="campeon.jpg"
       inputLabel="Foto del equipo campeón"

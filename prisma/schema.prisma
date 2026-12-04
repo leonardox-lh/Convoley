@@ -389,6 +389,8 @@ model Venue {
   clubId     String
   name       String
   mapsUrl    String?
+  // Public photo of the court, stored like the club's logo; players see it on events held there.
+  photoKey   String?
   lastUsedAt DateTime @default(now())
   createdAt  DateTime @default(now())
 

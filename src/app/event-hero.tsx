@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ClubLogo } from "@/components/club-logo";
 import { heroBackground } from "@/components/page-heading";
+import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballIcon } from "@/components/volleyball";
 import { cn } from "@/lib/utils";
 import { HERO_TILE_CLASS } from "./admin/[club]/panel-hero";
@@ -34,6 +35,8 @@ export interface EventHeroData {
   endsAt?: Date | null;
   venueName: string;
   mapsUrl: string | null;
+  /** Photo of the court, from the club's saved places; tap to enlarge. */
+  venuePhotoUrl?: string | null;
   priceCents: number;
   capacity: number;
   /** Seats taken; drives the bar. */
@@ -183,6 +186,15 @@ export function EventHero(props: {
           <span className="min-w-0 flex-1 font-medium first-letter:uppercase">
             {event.venueName}
           </span>
+          {event.venuePhotoUrl && (
+            <div className="w-16 shrink-0">
+              <PhotoViewer
+                src={event.venuePhotoUrl}
+                alt={`Foto de ${event.venueName}`}
+                className="aspect-square w-16 rounded-lg object-cover"
+              />
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3 border-t pt-4">

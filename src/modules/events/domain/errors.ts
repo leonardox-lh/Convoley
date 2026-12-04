@@ -152,3 +152,10 @@ export class FinanceEntryNotFoundError extends Error {
     this.name = "FinanceEntryNotFoundError";
   }
 }
+
+export class VenueNotFoundError extends Error {
+  constructor(readonly venueId: string) {
+    super(`Venue ${venueId} not found`);
+    this.name = "VenueNotFoundError";
+  }
+}

@@ -23,6 +23,7 @@ export function EditEventForm(props: {
   defaults: EventFieldValues;
   savedVenues: SavedVenue[];
   hasPlans: boolean;
+  venuePhotos: boolean;
 }) {
   const [state, formAction, pending] = useActionState<UpdateEventState, FormData>(
     updateEventAction,
@@ -41,6 +42,7 @@ export function EditEventForm(props: {
         defaults={props.defaults}
         savedVenues={props.savedVenues}
         hasPlans={props.hasPlans}
+        venuePhotos={props.venuePhotos}
       />
       {props.confirmedCount > 0 && (
         <p className="-mt-2 text-sm text-zinc-500">

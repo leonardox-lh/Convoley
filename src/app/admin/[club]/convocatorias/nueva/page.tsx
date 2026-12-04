@@ -52,6 +52,7 @@ async function NewEventContent({ params }: { params: Params }) {
         defaultDate={defaultEventDateInLima()}
         savedVenues={await listClubVenues(club.slug)}
         hasPlans={pro && (await listPlans(club.id, { onlyActive: true })).length > 0}
+        venuePhotos={pro}
       />
     </div>
   );

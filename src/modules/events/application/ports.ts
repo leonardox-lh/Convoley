@@ -88,6 +88,8 @@ export interface SavedVenue {
   id: string;
   name: string;
   mapsUrl: string | null;
+  /** Public URL of the court's photo. */
+  photoUrl: string | null;
 }
 
 /** The club's own list of courts: every saved event adds its place, organizers delete. */
@@ -98,6 +100,10 @@ export interface VenueBook {
   listInClub(clubId: string): Promise<SavedVenue[]>;
   /** Only within that club: an id from another club deletes nothing. */
   remove(clubId: string, venueId: string): Promise<void>;
+  /** Null takes the photo off. False when the place isn't in that club's list. */
+  setPhotoKey(clubId: string, venueId: string, photoKey: string | null): Promise<boolean>;
+  /** The photo of the club's place with that name, if it has one. */
+  findPhotoUrl(clubId: string, name: string): Promise<string | null>;
 }
 
 /** Registrations owned by the `registrations` module. */

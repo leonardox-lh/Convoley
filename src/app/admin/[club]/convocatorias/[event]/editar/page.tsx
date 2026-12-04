@@ -38,6 +38,7 @@ async function EditEventContent({ params }: { params: Props["params"] }) {
     listClubVenues(clubSlug),
   ]);
   if (!event) notFound();
+  const pro = await isClubPro(event.clubId);
   const { date, time } = limaDateAndTime(event.startsAt);
   const endTime = event.endsAt ? limaDateAndTime(event.endsAt).time : "";
 
@@ -82,9 +83,9 @@ async function EditEventContent({ params }: { params: Props["params"] }) {
           savedVenues={savedVenues}
           hasPlans={
             // HU-50: player plans are Pro.
-            (await isClubPro(event.clubId)) &&
-            (await listPlans(event.clubId, { onlyActive: true })).length > 0
+            pro && (await listPlans(event.clubId, { onlyActive: true })).length > 0
           }
+          venuePhotos={pro}
           defaults={{
             communityId: event.communityId,
             title: event.title,
