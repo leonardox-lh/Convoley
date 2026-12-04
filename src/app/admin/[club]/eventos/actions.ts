@@ -112,7 +112,8 @@ function errorState(error: unknown): ClubEventActionState {
 
 function revalidateClubEvents(clubSlug: string) {
   revalidatePath(`/admin/${clubSlug}/eventos`);
-  revalidatePath(`/${clubSlug}`);
+  // The layout too: the public Eventos tab shows only while the club has events.
+  revalidatePath(`/${clubSlug}`, "layout");
 }
 
 export async function saveClubEventAction(

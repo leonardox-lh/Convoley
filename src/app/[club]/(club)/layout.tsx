@@ -8,6 +8,7 @@ import { Logo } from "@/components/logo";
 import { VolleyballIcon } from "@/components/volleyball";
 import { heroBackground } from "@/components/page-heading";
 import { isClubPro } from "@/modules/billing";
+import { listUpcomingClubEvents } from "@/modules/club-events";
 import { clubLogoPath, findClubBySlug, getClubProfile } from "@/modules/clubs";
 import { isClubHidden } from "../../hidden-club";
 import { TIKTOK_PATH } from "../../player-details";
@@ -53,7 +54,9 @@ export default function PublicClubLayout({ children, params }: LayoutProps<"/[cl
 async function ClubTabsFor({ params }: Pick<LayoutProps<"/[club]">, "params">) {
   const slug = (await params).club;
   const club = await findClubBySlug(slug);
-  return <ClubTabs slug={slug} proTabs={!!club && (await isClubPro(club.id))} />;
+  const isPro = !!club && (await isClubPro(club.id));
+  const hasEvents = isPro && (await listUpcomingClubEvents(club.id)).length > 0;
+  return <ClubTabs slug={slug} proTabs={isPro} eventsTab={hasEvents} />;
 }
 
 async function ClubHeader({ params }: Pick<LayoutProps<"/[club]">, "params">) {

@@ -1,10 +1,12 @@
 "use client";
 
-import { CalendarDays, LayoutGrid, ShoppingBag, Ticket } from "lucide-react";
+import { CalendarDays, CalendarHeart, LayoutGrid, ShoppingBag, Ticket } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+
+const MAX_TABS_WITH_ICONS_ON_PHONES = 3;
 
 /**
  * Folder tabs whose active one joins the panel below. Phones have no panel box, so a line under
@@ -14,11 +16,14 @@ export function ClubTabs({
   slug,
   admin = false,
   proTabs = true,
+  eventsTab = false,
 }: {
   slug: string;
   /** The club panel's tabs. */ admin?: boolean;
   /** HU-50: Tienda and Planes, which only Pro clubs offer to players. */
   proTabs?: boolean;
+  /** Public pages: only a Pro club with upcoming club events. The panel always has it. */
+  eventsTab?: boolean;
 }) {
   const pathname = usePathname();
   // The tapped tab lights up at once, before the new section finishes loading.
@@ -35,7 +40,12 @@ export function ClubTabs({
           { href: `${base}/planes`, label: "Planes", icon: Ticket },
         ]
       : []),
+    ...((admin ? proTabs : eventsTab)
+      ? [{ href: `${base}/eventos`, label: "Eventos", icon: CalendarHeart }]
+      : []),
   ];
+
+  const compact = tabs.length > MAX_TABS_WITH_ICONS_ON_PHONES;
 
   return (
     <nav
@@ -53,13 +63,15 @@ export function ClubTabs({
             aria-current={active ? "page" : undefined}
             onClick={() => href !== pathname && setTapped({ from: pathname, href })}
             className={cn(
-              "flex items-center gap-1.5 rounded-t-2xl border border-b-0 px-3.5 py-2.5 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:px-2",
+              "flex items-center gap-1.5 rounded-t-2xl border border-b-0 px-3.5 py-2.5 text-sm font-medium transition-colors max-sm:justify-center max-sm:px-2",
+              // Four tabs don't fit a phone with icons: they drop and each tab takes its text's width.
+              compact ? "max-sm:flex-auto" : "max-sm:flex-1",
               active
                 ? "border-border bg-card text-primary max-sm:-mb-px max-sm:bg-background"
                 : "border-transparent bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
-            <Icon className="size-4" aria-hidden />
+            <Icon className={cn("size-4", compact && "max-sm:hidden")} aria-hidden />
             {label}
           </Link>
         );

@@ -1,25 +1,44 @@
-import { CalendarDays, Clock, MapPin } from "lucide-react";
+import { CalendarDays, CalendarHeart, Clock, MapPin } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { VolleyballLoader } from "@/components/volleyball";
 import { formatDayInLima, formatTimeRangeInLima } from "@/lib/lima-time";
 import { venueMapsUrl } from "@/lib/maps";
 import { isClubPro } from "@/modules/billing";
 import { listUpcomingClubEvents } from "@/modules/club-events";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
-import { clubEventKindLabel } from "../../club-event-kind";
+import { clubEventKindLabel } from "../../../club-event-kind";
+import { EmptyTab } from "../empty-tab";
 
-/** The club's upcoming events (tournaments, socials…); nothing when there are none or it isn't Pro. */
-export async function ClubEventsSection({ slug }: { slug: string }) {
+type Props = PageProps<"/[club]/eventos">;
+
+export const metadata: Metadata = { title: "Eventos · Convoley" };
+
+/** The club's upcoming events (tournaments, socials…); a Pro feature, like the store. */
+export default function PublicClubEventsPage({ params }: Props) {
+  return (
+    <main className="flex flex-col gap-4 p-4">
+      <Suspense fallback={<VolleyballLoader />}>
+        <ClubEventsContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function ClubEventsContent({ params }: Pick<Props, "params">) {
+  const slug = (await params).club;
   const club = await findClubBySlug(slug);
-  if (!club) return null;
-  const clubId = club.id;
-  if (!(await isClubPro(clubId))) return null;
-  const events = await listUpcomingClubEvents(clubId);
-  if (events.length === 0) return null;
+  if (!club || !(await isClubPro(club.id))) notFound();
+  const events = await listUpcomingClubEvents(club.id);
+  // The tab only shows while there are events; a stale link lands here after the last one ends.
+  if (events.length === 0) {
+    return <EmptyTab icon={CalendarHeart}>Este club no tiene eventos próximos.</EmptyTab>;
+  }
 
   return (
-    <section aria-labelledby="club-events-heading" className="flex flex-col gap-3">
-      <h2 id="club-events-heading" className="text-lg font-semibold">
-        Eventos
-      </h2>
+    <>
+      <h1 className="sr-only">Eventos</h1>
       <ul className="grid gap-3">
         {events.map((event) => (
           <li key={event.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
@@ -35,7 +54,7 @@ export async function ClubEventsSection({ slug }: { slug: string }) {
               <span className="text-xs font-semibold tracking-wide text-primary uppercase">
                 {clubEventKindLabel(event)}
               </span>
-              <h3 className="text-base font-semibold">{event.title}</h3>
+              <h2 className="text-base font-semibold">{event.title}</h2>
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden />
                 <span className="first-letter:uppercase">{formatDayInLima(event.startsAt)}</span>
@@ -62,6 +81,6 @@ export async function ClubEventsSection({ slug }: { slug: string }) {
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }

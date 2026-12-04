@@ -7,22 +7,20 @@ import { formatDayInLima, formatTimeRangeInLima } from "@/lib/lima-time";
 import { isClubPro } from "@/modules/billing";
 import { listClubEvents } from "@/modules/club-events";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
-import { clubEventKindLabel } from "../../../club-event-kind";
-import { BLUE_BUTTON } from "../(panel)/panel-buttons";
-import { PanelIntro } from "../panel-hero";
-import { ProUpsell } from "../pro-upsell";
-import { requireOrganizer } from "../require-organizer";
+import { clubEventKindLabel } from "../../../../club-event-kind";
+import { BLUE_BUTTON } from "../panel-buttons";
+import { PanelIntro } from "../../panel-hero";
+import { ProUpsell } from "../../pro-upsell";
+import { requireOrganizer } from "../../require-organizer";
 
 type Props = PageProps<"/admin/[club]/eventos">;
 
 /** The club's events (tournaments, socials…) and the button to add a new one. */
 export default function ClubEventsAdminPage({ params }: Props) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-8">
-      <Suspense fallback={<VolleyballLoader />}>
-        <ClubEventsContent params={params} />
-      </Suspense>
-    </main>
+    <Suspense fallback={<VolleyballLoader />}>
+      <ClubEventsContent params={params} />
+    </Suspense>
   );
 }
 

@@ -1,6 +1,5 @@
 import {
   CalendarDays,
-  CalendarHeart,
   ChartColumn,
   ChevronRight,
   Clock,
@@ -45,7 +44,6 @@ const ADMIN_LINKS: [string, string, LucideIcon][] = [
   ["recurrentes", "Recurrentes", Repeat],
   ["perfil", "Perfil del club", Store],
   ["comunidades", "Comunidades", Users],
-  ["eventos", "Eventos", CalendarHeart],
   ["pagos", "Cobros", Wallet],
   ["tienda", "Tienda", ShoppingBag],
   ["planes", "Planes", Ticket],

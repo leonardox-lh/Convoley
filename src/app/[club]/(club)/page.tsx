@@ -1,7 +1,6 @@
 import { CalendarDays, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ClubEventsSection } from "./club-events-section";
 import { EmptyTab } from "./empty-tab";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -57,7 +56,7 @@ async function PublicClubContent({ params }: { params: Params }) {
   if (!club || !events) notFound();
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <section aria-labelledby="events-heading" className="flex flex-col gap-3">
         <h2 id="events-heading" className="sr-only">
           Convocatorias
@@ -91,7 +90,6 @@ async function PublicClubContent({ params }: { params: Params }) {
           <ChevronRight className="size-4" aria-hidden />
         </Link>
       </section>
-      <ClubEventsSection slug={slug} />
-    </div>
+    </>
   );
 }

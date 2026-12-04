@@ -5,7 +5,7 @@ import { ClubTabs } from "../../../[club]/(club)/club-tabs";
 import { requireOrganizer } from "../require-organizer";
 
 /**
- * Mi club, Tienda and Planes of the club panel: under the shared hero (admin layout), folder tabs
+ * Mi club, Tienda, Planes and Eventos of the club panel: under the shared hero (admin layout), folder tabs
  * stay put while only the panel below loads (loading.tsx), like the public club pages.
  */
 export default function ClubPanelLayout({ children, params }: LayoutProps<"/admin/[club]">) {
@@ -21,7 +21,7 @@ export default function ClubPanelLayout({ children, params }: LayoutProps<"/admi
   );
 }
 
-/** Helpers can't open Tienda or Planes, so they get no tabs. */
+/** Helpers can't open Tienda, Planes or Eventos, so they get no tabs. */
 async function PanelTabs({ params }: Pick<LayoutProps<"/admin/[club]">, "params">) {
   const clubSlug = (await params).club;
   const organizer = await requireOrganizer(clubSlug, "run_game_day");
