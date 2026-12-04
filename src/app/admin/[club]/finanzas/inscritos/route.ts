@@ -28,7 +28,6 @@ export async function GET(
   ]);
   const file = await buildRegistrantsWorkbook({
     ranking: rankRegistrants(registrants),
-    eventCount: events.length,
     clubName: club?.name ?? clubSlug,
     month,
   });
