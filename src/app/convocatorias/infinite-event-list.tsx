@@ -20,6 +20,8 @@ export function InfiniteEventList(props: {
   hasMore: boolean;
   /** Server action for the page starting at `offset`. */
   loadMore: (offset: number) => Promise<EventCardsPage>;
+  /** Defaults to two columns on wide screens; a club's narrow panel passes one. */
+  listClassName?: string;
 }) {
   const { loadMore } = props;
   const [cards, setCards] = useState(props.initial);
@@ -58,7 +60,7 @@ export function InfiniteEventList(props: {
 
   return (
     <>
-      <ul className={EVENT_LIST_CLASS}>
+      <ul className={props.listClassName ?? EVENT_LIST_CLASS}>
         {cards.map((card) => (
           <UpcomingEventCard key={card.id} event={card} />
         ))}

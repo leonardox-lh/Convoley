@@ -39,6 +39,8 @@ async function PastEvents({ params }: { params: Params }) {
         <InfiniteEventList
           initial={firstPage.cards}
           hasMore={firstPage.hasMore}
+          // One column, like the club's upcoming events.
+          listClassName="grid gap-3"
           loadMore={loadMorePastEventsAction.bind(null, slug)}
         />
       )}
