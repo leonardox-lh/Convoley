@@ -19,6 +19,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { appUrl } from "@/lib/app-url";
 import { cn } from "@/lib/utils";
 import { formatDayInLima, formatTimeRangeInLima } from "@/lib/lima-time";
 import { venueMapsUrl } from "@/lib/maps";
@@ -28,6 +29,7 @@ import { listOpenEvents } from "@/modules/events";
 import { VolleyballLoader } from "@/components/volleyball";
 import { requireOrganizer } from "../require-organizer";
 import { SubscriptionBanner } from "../subscription-banner";
+import { ShareImageSection } from "../convocatorias/[event]/share-image-section";
 
 type Props = PageProps<"/admin/[club]">;
 
@@ -55,10 +57,11 @@ async function ClubAdminHome({ params }: Pick<Props, "params">) {
   const clubSlug = (await params).club;
   const organizer = await requireOrganizer(clubSlug, "run_game_day");
   if (!organizer) notFound();
-  const [club, events, { access }] = await Promise.all([
+  const [club, events, { access }, origin] = await Promise.all([
     getClubProfile(clubSlug),
     listOpenEvents(clubSlug),
     getClubSubscription(organizer.clubId),
+    appUrl(),
   ]);
   if (!club || !events) notFound();
   const canManage = can(organizer.role, "manage_club");
@@ -91,6 +94,16 @@ async function ClubAdminHome({ params }: Pick<Props, "params">) {
             </Link>
           )}
         </div>
+        {events.length > 1 && (
+          <ShareImageSection
+            id="multi-flyer-title"
+            title="Flyer con todas las fechas"
+            imagePath={`/admin/${clubSlug}/convocatorias/flyer`}
+            fileName={`flyer-${clubSlug}.png`}
+            // Several dates: the club page lists them all, so players pick theirs there.
+            text={`${origin}/${clubSlug}`}
+          />
+        )}
         {events.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
             No hay convocatorias publicadas. Crea una y compártela por WhatsApp.

@@ -83,7 +83,7 @@ export function Ball(props: { size: number; primary: string; secondary: string }
   );
 }
 
-function SpeedArcs(props: { width: number; height: number; primary: string }) {
+export function SpeedArcs(props: { width: number; height: number; primary: string }) {
   const { width, height } = props;
   return (
     <svg
@@ -111,7 +111,7 @@ function SpeedArcs(props: { width: number; height: number; primary: string }) {
 }
 
 /** Top-left corner, opposite the ball: the club's logo in a white ring and its name. */
-function ClubBadge(props: {
+export function ClubBadge(props: {
   clubName: string;
   logo: string | null;
   unit: number;
@@ -159,6 +159,41 @@ function ClubBadge(props: {
         {props.clubName.toUpperCase()}
       </span>
     </div>
+  );
+}
+
+export type FlyerIconKind = "date" | "time" | "venue";
+
+/** Date, time and venue markers drawn by Satori, in the club's highlight color. */
+export function FlyerIcon(props: { kind: FlyerIconKind; size: number; color: string }) {
+  const stroke = {
+    fill: "none",
+    stroke: props.color,
+    strokeWidth: 2.5,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
+  return (
+    <svg width={props.size} height={props.size} viewBox="0 0 24 24" style={{ flexShrink: 0 }}>
+      {props.kind === "date" && (
+        <g {...stroke}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </g>
+      )}
+      {props.kind === "time" && (
+        <g {...stroke}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 6v6l4 2" />
+        </g>
+      )}
+      {props.kind === "venue" && (
+        <path
+          d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"
+          fill={props.color}
+        />
+      )}
+    </svg>
   );
 }
 
@@ -238,10 +273,28 @@ export function FlyerImage(props: FlyerDetails) {
         />
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 * unit }}>
-          <span style={{ display: "flex", fontSize: 50 * unit, ...heavy("white") }}>
+          <span
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16 * unit,
+              fontSize: 50 * unit,
+              ...heavy("white"),
+            }}
+          >
+            <FlyerIcon kind="date" size={38 * unit} color={props.secondary} />
             {props.date}
           </span>
-          <span style={{ display: "flex", fontSize: 40 * unit, color: SOFT_BLUE }}>
+          <span
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16 * unit,
+              fontSize: 40 * unit,
+              color: SOFT_BLUE,
+            }}
+          >
+            <FlyerIcon kind="time" size={34 * unit} color={props.secondary} />
             {props.time}
           </span>
           <span
@@ -253,12 +306,7 @@ export function FlyerImage(props: FlyerDetails) {
               ...heavy("white"),
             }}
           >
-            <svg width={34 * unit} height={34 * unit} viewBox="0 0 24 24">
-              <path
-                d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"
-                fill={props.secondary}
-              />
-            </svg>
+            <FlyerIcon kind="venue" size={34 * unit} color={props.secondary} />
             {props.venue}
           </span>
         </div>

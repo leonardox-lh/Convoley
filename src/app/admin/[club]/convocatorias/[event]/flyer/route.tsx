@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
 import { z } from "zod";
-import { formatTimeInLima, formatWeekdayDateInLima } from "@/lib/lima-time";
-import { formatSoles } from "@/lib/money";
+import { formatWeekdayDateInLima } from "@/lib/lima-time";
 import { getOrganizerEvent } from "@/modules/events";
 import { seatSummary } from "@/modules/registrations";
 import { requireOrganizer } from "../../../require-organizer";
 import { loadImageBrand } from "../imagen/image-assets";
 import { FlyerImage } from "./flyer-image";
+import { priceText, spotsText, timeText } from "./flyer-text";
 import { loadImageFonts } from "../imagen/image-fonts";
 
 const FLYER_FORMATS = {
@@ -33,13 +33,6 @@ export async function GET(
   if (!event || !brand) return new Response(null, { status: 404 });
 
   const { free } = seatSummary(event.capacity, event.confirmedCount);
-  const isFull = free === 0;
-  const spots = isFull
-    ? "Lista llena · únete a la espera"
-    : `¡Quedan ${free} ${free === 1 ? "cupo" : "cupos"}!`;
-  const time = event.endsAt
-    ? `${formatTimeInLima(event.startsAt)} – ${formatTimeInLima(event.endsAt)}`
-    : formatTimeInLima(event.startsAt);
   const size = FLYER_FORMATS[formatSchema.parse(new URL(request.url).searchParams.get("formato"))];
 
   const image = new ImageResponse(
@@ -47,10 +40,10 @@ export async function GET(
       {...size}
       title={event.title}
       date={formatWeekdayDateInLima(event.startsAt)}
-      time={time}
+      time={timeText(event)}
       venue={event.venueName}
-      price={event.priceCents === 0 ? "Gratis" : formatSoles(event.priceCents)}
-      spots={spots}
+      price={priceText(event.priceCents)}
+      spots={spotsText(free)}
       primary={brand.primary}
       secondary={brand.secondary}
       clubName={brand.clubName}

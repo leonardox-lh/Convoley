@@ -13,8 +13,10 @@ export function ShareImageSection(props: {
   title: string;
   imagePath: string;
   fileName: string;
+  /** Sent with the image, e.g. a link: chats show it as the caption. */
+  text?: string;
 }) {
-  const { status, failed, share } = useShareImage(props.imagePath, props.fileName);
+  const { status, failed, share } = useShareImage(props.imagePath, props.fileName, props.text);
   return (
     <section aria-labelledby={props.id} className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
