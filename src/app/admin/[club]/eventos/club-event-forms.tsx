@@ -5,11 +5,13 @@ import { useActionState, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DatePicker, SelectPicker, TimePicker } from "@/components/date-time-pickers";
 import { Field, fieldClass, FormMessage, submitKeepingValues, TextField } from "@/components/form";
+import { LocationPicker, type SavedVenue } from "@/components/location-picker";
 import { PhotoPicker } from "@/components/photo-picker";
 import { Button } from "@/components/ui/button";
 import { CLUB_EVENT_KIND_LABELS } from "../../../club-event-kind";
 import { BLUE_OUTLINE_BUTTON } from "../(panel)/panel-buttons";
 import { suggestedEndTime } from "../convocatorias/event-time";
+import { removeVenueAction } from "../convocatorias/venue-actions";
 import { deleteClubEventAction, saveClubEventAction, type ClubEventActionState } from "./actions";
 
 const IDLE: ClubEventActionState = { status: "idle" };
@@ -22,10 +24,12 @@ export interface ClubEventFormValues {
   clubEventId: string;
   title: string;
   kind: string;
+  customKind: string;
   date: string;
   time: string;
   endTime: string;
   venueName: string;
+  mapsUrl: string;
   description: string;
   posterUrl: string | null;
 }
@@ -34,11 +38,13 @@ export interface ClubEventFormValues {
 export function ClubEventForm(props: {
   clubSlug: string;
   minDate: string;
+  savedVenues: SavedVenue[];
   values?: ClubEventFormValues;
 }) {
   const [state, action, pending] = useActionState(saveClubEventAction, IDLE);
   const values = props.values;
   const [endTime, setEndTime] = useState(values?.endTime ?? "");
+  const [kind, setKind] = useState(values?.kind ?? KIND_OPTIONS[0].value);
   return (
     <form onSubmit={submitKeepingValues(action)} className="flex flex-col gap-4">
       <input type="hidden" name="clubSlug" value={props.clubSlug} />
@@ -49,7 +55,22 @@ export function ClubEventForm(props: {
         defaultValue={values?.title}
         placeholder="Torneo de Navidad"
       />
-      <SelectPicker label="Tipo" name="kind" options={KIND_OPTIONS} defaultValue={values?.kind} />
+      <SelectPicker
+        label="Tipo"
+        name="kind"
+        options={KIND_OPTIONS}
+        defaultValue={values?.kind}
+        onChange={setKind}
+      />
+      {kind === "other" && (
+        <TextField
+          label="¿Qué tipo de evento es?"
+          name="customKind"
+          defaultValue={values?.customKind}
+          maxLength={40}
+          placeholder="Parrillada, clínica, aniversario…"
+        />
+      )}
       <DatePicker
         label="Fecha"
         name="date"
@@ -66,11 +87,14 @@ export function ClubEventForm(props: {
         {/* Keyed by the suggestion so a new start time refills the end. */}
         <TimePicker key={endTime} label="Hora de fin" name="endTime" defaultValue={endTime} />
       </div>
-      <TextField
-        label="Lugar"
-        name="venueName"
-        defaultValue={values?.venueName}
-        placeholder="Coliseo Manuel Bonilla, Miraflores"
+      <LocationPicker
+        optional
+        venueName={values?.venueName}
+        mapsUrl={values?.mapsUrl}
+        savedVenues={props.savedVenues}
+        onRemoveVenue={(saved) =>
+          removeVenueAction({ clubSlug: props.clubSlug, venueId: saved.id })
+        }
       />
       <Field label="Descripción (opcional)" float="always">
         <textarea

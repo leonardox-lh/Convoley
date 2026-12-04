@@ -7,7 +7,7 @@ import { formatDayInLima, formatTimeRangeInLima } from "@/lib/lima-time";
 import { isClubPro } from "@/modules/billing";
 import { listClubEvents } from "@/modules/club-events";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
-import { CLUB_EVENT_KIND_LABELS } from "../../../club-event-kind";
+import { clubEventKindLabel } from "../../../club-event-kind";
 import { BLUE_BUTTON } from "../(panel)/panel-buttons";
 import { PanelIntro } from "../panel-hero";
 import { ProUpsell } from "../pro-upsell";
@@ -56,7 +56,7 @@ async function ClubEventsContent({ params }: Pick<Props, "params">) {
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="truncate font-medium">{event.title}</span>
-                <span className="text-sm text-primary">{CLUB_EVENT_KIND_LABELS[event.kind]}</span>
+                <span className="text-sm text-primary">{clubEventKindLabel(event)}</span>
                 <span className="text-sm text-muted-foreground first-letter:uppercase">
                   {formatDayInLima(event.startsAt)}
                 </span>

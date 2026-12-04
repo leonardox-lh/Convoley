@@ -1,4 +1,5 @@
-export type InvalidClubEventReason = "title" | "kind" | "venue" | "description";
+export type InvalidClubEventReason =
+  "title" | "kind" | "custom_kind" | "venue" | "maps_url" | "description";
 
 export class InvalidClubEventError extends Error {
   constructor(readonly reason: InvalidClubEventReason) {

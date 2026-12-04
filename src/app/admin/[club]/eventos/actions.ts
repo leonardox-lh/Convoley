@@ -11,8 +11,10 @@ import {
   MAX_LOGO_BYTES,
 } from "@/modules/clubs";
 import {
+  CLUB_EVENT_CUSTOM_KIND_MAX_LENGTH,
   CLUB_EVENT_DESCRIPTION_MAX_LENGTH,
   CLUB_EVENT_KINDS,
+  CLUB_EVENT_MAPS_URL_MAX_LENGTH,
   CLUB_EVENT_TITLE_MAX_LENGTH,
   CLUB_EVENT_VENUE_MAX_LENGTH,
   ClubEventEndsBeforeStartError,
@@ -42,31 +44,46 @@ const clubEventSchema = z
       .min(1, "Escribe el nombre del evento.")
       .max(CLUB_EVENT_TITLE_MAX_LENGTH, "Ese nombre es muy largo."),
     kind: z.enum(CLUB_EVENT_KINDS, "Elige el tipo de evento."),
+    customKind: z
+      .string()
+      .trim()
+      .max(CLUB_EVENT_CUSTOM_KIND_MAX_LENGTH, "El tipo puede tener hasta 40 letras.")
+      .optional(),
     date: z.iso.date("Elige la fecha."),
     time: z.string().regex(TIME_FORMAT, "Elige la hora de inicio."),
     endTime: z.string().regex(TIME_FORMAT, "Elige la hora de fin."),
     venueName: z
       .string()
       .trim()
-      .min(1, "Escribe el lugar.")
-      .max(CLUB_EVENT_VENUE_MAX_LENGTH, "El lugar es muy largo."),
+      .max(CLUB_EVENT_VENUE_MAX_LENGTH, "El lugar es muy largo.")
+      .optional(),
+    mapsUrl: z
+      .string()
+      .trim()
+      .max(CLUB_EVENT_MAPS_URL_MAX_LENGTH, "El link de Google Maps es muy largo.")
+      .optional(),
     description: z
       .string()
       .trim()
       .max(CLUB_EVENT_DESCRIPTION_MAX_LENGTH, "La descripción es muy larga.")
       .optional(),
   })
-  .transform(({ date, time, endTime, description, ...rest }) => ({
+  .transform(({ date, time, endTime, customKind, venueName, mapsUrl, description, ...rest }) => ({
     ...rest,
+    customKind: customKind || null,
     startsAt: limaDateTimeToUtc(date, time),
     endsAt: limaDateTimeToUtc(date, endTime),
+    venueName: venueName || null,
+    mapsUrl: mapsUrl || null,
     description: description || null,
   }));
 
 const REASON_MESSAGES: Record<InvalidClubEventReason, string> = {
   title: "Escribe un nombre de hasta 80 letras.",
   kind: "Elige el tipo de evento.",
-  venue: "Escribe el lugar, de hasta 120 letras.",
+  custom_kind: "Escribe qué tipo de evento es, en hasta 40 letras.",
+  venue: "El lugar puede tener hasta 120 letras.",
+  maps_url: "El link de Google Maps es muy largo.",
   description: "La descripción puede tener hasta 1000 letras.",
 };
 

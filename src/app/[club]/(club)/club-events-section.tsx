@@ -1,9 +1,10 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { formatDayInLima, formatTimeRangeInLima } from "@/lib/lima-time";
+import { venueMapsUrl } from "@/lib/maps";
 import { isClubPro } from "@/modules/billing";
 import { listUpcomingClubEvents } from "@/modules/club-events";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
-import { CLUB_EVENT_KIND_LABELS } from "../../club-event-kind";
+import { clubEventKindLabel } from "../../club-event-kind";
 
 /** The club's upcoming events (tournaments, socials…); nothing when there are none or it isn't Pro. */
 export async function ClubEventsSection({ slug }: { slug: string }) {
@@ -32,7 +33,7 @@ export async function ClubEventsSection({ slug }: { slug: string }) {
             )}
             <div className="flex flex-col gap-1.5 p-4">
               <span className="text-xs font-semibold tracking-wide text-primary uppercase">
-                {CLUB_EVENT_KIND_LABELS[event.kind]}
+                {clubEventKindLabel(event)}
               </span>
               <h3 className="text-base font-semibold">{event.title}</h3>
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -43,10 +44,17 @@ export async function ClubEventsSection({ slug }: { slug: string }) {
                 <Clock className="size-4 shrink-0 text-primary" aria-hidden />
                 {formatTimeRangeInLima(event)}
               </p>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
-                {event.venueName}
-              </p>
+              {event.venueName && (
+                <a
+                  href={venueMapsUrl({ venueName: event.venueName, mapsUrl: event.mapsUrl })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-sm text-primary underline-offset-2 hover:underline"
+                >
+                  <MapPin className="size-4 shrink-0" aria-hidden />
+                  {event.venueName}
+                </a>
+              )}
               {event.description && (
                 <p className="pt-1 text-sm whitespace-pre-line">{event.description}</p>
               )}

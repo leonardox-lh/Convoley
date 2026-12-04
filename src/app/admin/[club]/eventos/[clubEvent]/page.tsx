@@ -4,6 +4,7 @@ import { VolleyballLoader } from "@/components/volleyball";
 import { limaDateAndTime, todayInLima } from "@/lib/lima-time";
 import { isClubPro } from "@/modules/billing";
 import { findClubEvent } from "@/modules/club-events";
+import { listClubVenues } from "@/modules/events";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { PanelIntro } from "../../panel-hero";
 import { ProUpsell } from "../../pro-upsell";
@@ -40,14 +41,17 @@ async function ClubEventContent({ params }: Pick<Props, "params">) {
       <ClubEventForm
         clubSlug={clubSlug}
         minDate={todayInLima()}
+        savedVenues={await listClubVenues(clubSlug)}
         values={{
           clubEventId: event.id,
           title: event.title,
           kind: event.kind,
+          customKind: event.customKind ?? "",
           date: start.date,
           time: start.time,
           endTime: limaDateAndTime(event.endsAt).time,
-          venueName: event.venueName,
+          venueName: event.venueName ?? "",
+          mapsUrl: event.mapsUrl ?? "",
           description: event.description ?? "",
           posterUrl: event.posterKey ? clubLogoPath(event.posterKey) : null,
         }}

@@ -6,9 +6,11 @@ const CLUB_EVENT_FIELDS = {
   clubId: true,
   title: true,
   kind: true,
+  customKind: true,
   startsAt: true,
   endsAt: true,
   venueName: true,
+  mapsUrl: true,
   description: true,
   posterKey: true,
 } as const;

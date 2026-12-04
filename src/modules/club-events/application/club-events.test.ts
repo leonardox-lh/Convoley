@@ -9,9 +9,11 @@ const poster = { bytes: new Uint8Array([1]), contentType: "image/jpeg" };
 const event: ClubEventInput = {
   title: "Torneo",
   kind: "tournament",
+  customKind: null,
   startsAt: new Date("2026-12-20T14:00:00Z"),
   endsAt: new Date("2026-12-20T22:00:00Z"),
   venueName: "Coliseo",
+  mapsUrl: null,
   description: null,
 };
 

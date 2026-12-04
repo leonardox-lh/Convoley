@@ -62,6 +62,8 @@ export function LocationPicker(props: {
   savedVenues?: SavedVenue[];
   /** Deletes a place from the list; resolves to an error message, or null when it's gone. */
   onRemoveVenue?: (venue: SavedVenue) => Promise<string | null>;
+  /** The place can be left empty (e.g. a club event with no fixed venue yet). */
+  optional?: boolean;
 }) {
   const [venue, setVenue] = useState(props.venueName ?? "");
   const [mapsUrl, setMapsUrl] = useState(props.mapsUrl ?? "");
@@ -190,10 +192,10 @@ export function LocationPicker(props: {
       )}
       <div className="flex gap-2">
         <div className="flex-1">
-          <Field label="Lugar">
+          <Field label={props.optional ? "Lugar (opcional)" : "Lugar"}>
             <input
               name="venueName"
-              required
+              required={!props.optional}
               maxLength={120}
               placeholder="Coliseo Manuel Bonilla"
               value={venue}

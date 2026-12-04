@@ -23,8 +23,10 @@ export const listClubEvents = (clubId: string) => listAllClubEvents(db, clubId);
 export const listUpcomingClubEvents = (clubId: string) => listUpcoming(db, clubId, new Date());
 export type { StoredClubEvent as ClubEvent } from "./application/ports";
 export {
+  CLUB_EVENT_CUSTOM_KIND_MAX_LENGTH,
   CLUB_EVENT_DESCRIPTION_MAX_LENGTH,
   CLUB_EVENT_KINDS,
+  CLUB_EVENT_MAPS_URL_MAX_LENGTH,
   CLUB_EVENT_TITLE_MAX_LENGTH,
   CLUB_EVENT_VENUE_MAX_LENGTH,
   type ClubEventKind,

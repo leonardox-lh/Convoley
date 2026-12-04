@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { todayInLima } from "@/lib/lima-time";
 import { isClubPro } from "@/modules/billing";
+import { listClubVenues } from "@/modules/events";
 import { PanelIntro } from "../../panel-hero";
 import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
@@ -31,7 +32,11 @@ async function NewClubEventContent({ params }: Pick<Props, "params">) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro eyebrow="Volver a eventos" eyebrowHref={`/admin/${clubSlug}/eventos`} />
-      <ClubEventForm clubSlug={clubSlug} minDate={todayInLima()} />
+      <ClubEventForm
+        clubSlug={clubSlug}
+        minDate={todayInLima()}
+        savedVenues={await listClubVenues(clubSlug)}
+      />
     </div>
   );
 }

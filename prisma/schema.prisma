@@ -792,7 +792,11 @@ model ClubEvent {
   kind        ClubEventKind
   startsAt    DateTime
   endsAt      DateTime
-  venueName   String
+  // What "Otro" means, typed by the organizer; null for the other kinds.
+  customKind  String?
+  // Optional: some events have no fixed place.
+  venueName   String?
+  mapsUrl     String?
   description String?
   // Bucket key of the optional poster, public like the club's logo.
   posterKey   String?
