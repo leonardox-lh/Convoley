@@ -108,9 +108,7 @@ export function MatchScoreForm(
       max={props.maxScore}
       inputMode="numeric"
       value={value}
-      onChange={(event) =>
-        setValue(event.target.value === "" ? "" : Number(event.target.value))
-      }
+      onChange={(event) => setValue(event.target.value === "" ? "" : Number(event.target.value))}
       required
       aria-label={`Puntos de ${team} · ${props.label}`}
       className={scoreClass}
@@ -124,24 +122,7 @@ export function MatchScoreForm(
           {props.label}
           {played && <span className="rounded-full bg-muted px-2 py-0.5 normal-case">Jugado</span>}
         </span>
-        <div className="flex items-start gap-1">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="border-primary text-primary hover:bg-primary/10 hover:text-primary"
-            onClick={() => {
-              // The board starts an unplayed match at 0–0 so the form can be saved from it.
-              setHome((score) => (score === "" ? 0 : score));
-              setAway((score) => (score === "" ? 0 : score));
-              setBoardOpen(true);
-            }}
-          >
-            <Maximize2 aria-hidden />
-            Tablero
-          </Button>
-          {props.actions}
-        </div>
+        {props.actions}
       </div>
       <form id={formId} action={action} className="flex flex-col gap-2">
         <TargetFields {...props} />
@@ -154,18 +135,34 @@ export function MatchScoreForm(
           <span className="truncate text-sm font-medium">{props.awayName}</span>
         </div>
         {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
-        <Button
-          type="submit"
-          variant={played ? "outline" : "default"}
-          className={
-            played
-              ? "border-primary text-primary hover:bg-primary/10 hover:text-primary"
-              : undefined
-          }
-          disabled={pending}
-        >
-          {played ? "Corregir resultado" : "Guardar resultado"}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="border-primary text-primary hover:bg-primary/10 hover:text-primary"
+            onClick={() => {
+              // The board starts an unplayed match at 0–0 so the form can be saved from it.
+              setHome((score) => (score === "" ? 0 : score));
+              setAway((score) => (score === "" ? 0 : score));
+              setBoardOpen(true);
+            }}
+          >
+            <Maximize2 aria-hidden />
+            Tablero
+          </Button>
+          <Button
+            type="submit"
+            variant={played ? "outline" : "default"}
+            className={
+              played
+                ? "flex-1 border-primary text-primary hover:bg-primary/10 hover:text-primary"
+                : "flex-1"
+            }
+            disabled={pending}
+          >
+            {played ? "Corregir resultado" : "Guardar resultado"}
+          </Button>
+        </div>
       </form>
       {boardOpen && (
         <ScoreBoard
