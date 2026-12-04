@@ -1,3 +1,4 @@
+import { limaMonthRange, parseLimaMonth } from "@/lib/lima-time";
 import ExcelJS from "exceljs";
 import { listClubEventsForFinance } from "@/modules/events";
 import {
@@ -6,7 +7,6 @@ import {
   rankRegistrants,
 } from "@/modules/registrations";
 import { requireProOrganizer } from "../../require-organizer";
-import { parseExportRange } from "../export-range";
 
 const XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -33,7 +33,7 @@ async function buildRegistrantsWorkbook(input: {
   return workbook.xlsx.writeBuffer() as Promise<ArrayBuffer>;
 }
 
-/** Who registered in the club's events of up to 3 months, and how many times, as Excel. */
+/** Who registered in the club's events of one month, and how many times, as Excel. */
 export async function GET(
   request: Request,
   context: RouteContext<"/admin/[club]/finanzas/inscritos">,
@@ -42,10 +42,8 @@ export async function GET(
   const organizer = await requireProOrganizer(clubSlug, "manage_club");
   if (!organizer) return new Response(null, { status: 404 });
   const params = new URL(request.url).searchParams;
-  const from = params.get("desde");
-  const to = params.get("hasta");
-  const range = parseExportRange(from, to);
-  if (!range.ok) return new Response(range.message, { status: 400 });
+  const month = parseLimaMonth(params.get("mes"));
+  const range = limaMonthRange(month);
 
   const events = (await listClubEventsForFinance({ clubId: organizer.clubId, ...range })).filter(
     (event) => event.status !== "cancelled",
@@ -55,7 +53,7 @@ export async function GET(
   return new Response(file, {
     headers: {
       "Content-Type": XLSX_TYPE,
-      "Content-Disposition": `attachment; filename="inscritos-${from}-a-${to}.xlsx"`,
+      "Content-Disposition": `attachment; filename="inscritos-${month}.xlsx"`,
       "Cache-Control": "private, no-store",
     },
   });

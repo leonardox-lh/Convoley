@@ -44,8 +44,6 @@ async function FinanceContent({ params, searchParams }: Props) {
   }
   const month = parseLimaMonth((await searchParams).mes);
   const report = await buildFinanceReport(organizer.clubId, limaMonthRange(month));
-  const [year, monthNumber] = month.split("-").map(Number);
-  const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
 
   return (
     <div className="flex flex-col gap-6">
@@ -74,11 +72,7 @@ async function FinanceContent({ params, searchParams }: Props) {
         <Stat label="Gastos" cents={report.expensesCents} tone="expense" />
         <Stat label="Ganancia" cents={report.profitCents} highlight />
       </dl>
-      <ExportButtons
-        clubSlug={clubSlug}
-        defaultFrom={`${month}-01`}
-        defaultTo={`${month}-${String(lastDay).padStart(2, "0")}`}
-      />
+      <ExportButtons clubSlug={clubSlug} currentMonth={currentLimaMonth()} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Por convocatoria</h2>
         {report.rows.length === 0 ? (
