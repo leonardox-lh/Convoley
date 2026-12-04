@@ -3,7 +3,7 @@ export const TRIAL_DAYS = 15;
 export const MAX_TRIAL_DAYS = 90;
 export const BILLING_PERIOD_DAYS = 30;
 export const MONTHLY_PRICE_CENTS = 5000;
-export const EXPIRY_WARNING_DAYS = 7;
+export const EXPIRY_WARNING_DAYS = 4;
 /** HU-50: events a club on the free plan may create per calendar month. */
 export const FREE_MONTHLY_EVENT_LIMIT = 4;
 

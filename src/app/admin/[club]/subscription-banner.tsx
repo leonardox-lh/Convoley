@@ -16,18 +16,17 @@ export function SubscriptionBanner({ clubSlug, access }: { clubSlug: string; acc
       </Link>
     );
   }
-  // Pro clubs only hear about the end in its last week (EXPIRY_WARNING_DAYS).
+  // Pro clubs only hear about the end in its last days (EXPIRY_WARNING_DAYS). The trial is
+  // just Pro: the organizer never sees "trial" or "free", only when Pro ends.
   if (!access.warn) return null;
-  const text =
-    access.status === "trial"
-      ? `Prueba gratis: te quedan ${access.daysLeft} días.`
-      : `Tu suscripción vence el ${formatDateInLima(access.accessEndsAt)}.`;
   return (
-    <p
+    <Link
+      href={href}
       role="status"
       className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
     >
-      {text} Paga a tiempo para no pasar al plan Gratis.
-    </p>
+      Tu plan <strong>Pro</strong> vence el {formatDateInLima(access.accessEndsAt)}.{" "}
+      <span className="font-medium underline underline-offset-2">Renuévalo aquí</span>
+    </Link>
   );
 }

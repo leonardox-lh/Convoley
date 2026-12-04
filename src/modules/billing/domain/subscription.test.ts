@@ -82,12 +82,12 @@ describe("aviso de vencimiento de Pro", () => {
   const paidUntil = (days: number) =>
     subscriptionState(sub({ trialEndsAt: addDays(NOW, -20), paidUntil: addDays(NOW, days) }), NOW);
 
-  it("no avisa si falta más de una semana", () => {
-    expect(paidUntil(8).warn).toBe(false);
+  it("no avisa si faltan más de 4 días", () => {
+    expect(paidUntil(5).warn).toBe(false);
   });
 
-  it("avisa en la última semana", () => {
-    expect(paidUntil(7).warn).toBe(true);
+  it("avisa en los últimos 4 días", () => {
+    expect(paidUntil(4).warn).toBe(true);
     expect(paidUntil(1).warn).toBe(true);
   });
 });
