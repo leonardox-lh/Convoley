@@ -13,6 +13,7 @@ import {
   uploadChampionPhotoAction,
   type GameDayState,
 } from "./actions";
+import { setAlert } from "./set-alert";
 
 const IDLE: GameDayState = { status: "idle" };
 
@@ -185,6 +186,8 @@ export function MatchScoreForm(
 
 // Each side keeps its colour when the teams swap ends, so it is easy to follow who is who.
 const SIDE_ACCENTS = ["bg-primary", "bg-amber-500"];
+const POINT_VIBRATION = 40;
+const SET_WON_VIBRATION = [120, 80, 120];
 
 /**
  * Full-screen scoreboard for keeping score courtside: always landscape (rotated when the phone is
@@ -212,8 +215,22 @@ function ScoreBoard(props: {
     return () => void lock?.then((sentinel) => sentinel?.release());
   }, []);
 
-  const sides = props.teams.map((team, index) => ({ ...team, accent: SIDE_ACCENTS[index] }));
+  const scores: [number, number] = [props.teams[0]!.score, props.teams[1]!.score];
+  const alert = setAlert(scores);
+  const sides = props.teams.map((team, index) => ({
+    ...team,
+    index,
+    accent: SIDE_ACCENTS[index],
+  }));
   if (swapped) sides.reverse();
+
+  const addPoint = (index: number) => {
+    const next: [number, number] = [...scores];
+    next[index] = Math.min(props.maxScore, next[index] + 1);
+    props.teams[index]!.setScore(next[index]);
+    // Feedback without looking at the screen; a longer buzz when the set is won (no-op on iPhone).
+    navigator.vibrate?.(setAlert(next)?.kind === "setWon" ? SET_WON_VIBRATION : POINT_VIBRATION);
+  };
 
   // In <body>, like Modal: "fixed" inside a blurred ancestor would not cover the screen.
   return createPortal(
@@ -252,7 +269,7 @@ function ScoreBoard(props: {
             <div className={`h-2 ${team.accent}`} />
             <button
               type="button"
-              onClick={() => team.setScore(Math.min(props.maxScore, team.score + 1))}
+              onClick={() => addPoint(team.index)}
               disabled={team.score >= props.maxScore}
               aria-label={`Sumar un punto a ${team.name}`}
               className="flex flex-1 flex-col items-center justify-center gap-1 px-4 active:bg-zinc-100"
@@ -264,7 +281,18 @@ function ScoreBoard(props: {
               >
                 {team.score}
               </span>
-              <span className="text-xs text-zinc-400">Toca para sumar</span>
+              {alert?.team === team.index ? (
+                <span
+                  role="status"
+                  className={`rounded-full px-4 py-1 text-sm font-bold whitespace-nowrap text-white uppercase ${
+                    alert.kind === "setWon" ? "bg-emerald-600" : "animate-pulse bg-amber-500"
+                  }`}
+                >
+                  {alert.kind === "setWon" ? "¡Ganó el set!" : "Punto de set"}
+                </span>
+              ) : (
+                <span className="py-1 text-xs text-zinc-400">Toca para sumar</span>
+              )}
             </button>
             <button
               type="button"
