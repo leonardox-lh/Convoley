@@ -1,6 +1,14 @@
-// Demo club for marketing screenshots (promo video). Local database only: `npm run seed:demo`.
-// Re-running wipes and recreates the demo club, so dates stay relative to "now".
+// Demo club, two ways. Re-running always resets it, so dates stay relative to "now".
+//
+// - `npm run seed:demo`: the promo video's "Club Manía", created from scratch in the LOCAL
+//   database, with a test organizer account.
+// - `npm run seed:demo -- --club <slug> [--yes]`: fills an EXISTING club (the one potential
+//   customers try) in the database of `.env.production.local`. Keeps the club, its organizers,
+//   its link and its Mercado Pago connection; replaces everything else. Creates no accounts and
+//   gives demo players no phone, so nobody can message a real number by mistake. Without
+//   `--yes` it only says what it would touch.
 import { createHash, randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { config } from "dotenv";
@@ -15,9 +23,16 @@ import { limaDateTimeToUtc, todayInLima } from "../src/lib/lima-time";
 import { defaultLevelRows } from "../src/modules/clubs/domain/community";
 import { scryptPasswordHasher } from "../src/modules/identity/infrastructure/scrypt-password-hasher";
 
-config({ path: ".env.local", quiet: true });
+const CLUB_FLAG = "--club";
+const clubFlagIndex = process.argv.indexOf(CLUB_FLAG);
+/** Slug of the existing club to fill for customers; undefined for the local promo demo. */
+const CUSTOMER_CLUB = clubFlagIndex >= 0 ? process.argv[clubFlagIndex + 1] : undefined;
+const CONFIRMED = process.argv.includes("--yes");
+const PRODUCTION_ENV_FILE = ".env.production.local";
+// Only that file: mixing in .env.local would upload the images to the local bucket.
+config({ path: CUSTOMER_CLUB ? PRODUCTION_ENV_FILE : ".env.local", quiet: true });
 
-const DEMO_SLUG = "clubmania";
+const DEMO_SLUG = CUSTOMER_CLUB ?? "clubmania";
 const DEMO_EMAIL_DOMAIN = "@demo.convoley.test";
 // Test-only password for the demo organizer (local screenshots). Never a real one.
 const DEMO_PASSWORD = "convoley-demo-1234";
@@ -27,7 +42,7 @@ const BRAND = "#1F4FD1";
 const BALL = "#F2A32C";
 // DEMO_PROMO=1 is the promo video's take: no past weeks (finance in the hundreds) and the
 // game day's final played, with a team photo for the champion image.
-const PROMO = process.env.DEMO_PROMO === "1";
+const PROMO = !CUSTOMER_CLUB && process.env.DEMO_PROMO === "1";
 const PAST_WEEKS = PROMO ? 0 : 12;
 
 type Player = {
@@ -90,6 +105,8 @@ const PLAYERS: Player[] = [
 ];
 
 const phoneOf = (index: number) => `+5199${String(1000000 + index * 7919).slice(-7)}`;
+// Customers see a hosted demo: its players get no phone, so no button opens a stranger's chat.
+const playerPhone = (index: number) => (CUSTOMER_CLUB ? null : phoneOf(index));
 
 // Deterministic "random" so every run produces the same numbers.
 function rng(seed: number) {
@@ -120,12 +137,14 @@ function teamPhotoSvg() {
 }
 
 // A club crest (shield + monogram), so it reads as a club and not as Convoley's own ball.
-const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+const logoSvg = (
+  initials: string,
+) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <rect width="200" height="200" fill="#fff"/>
   <path d="M100 12L172 34V94C172 142 140 172 100 190C60 172 28 142 28 94V34Z" fill="#0F1F5C" stroke="${BALL}" stroke-width="7" stroke-linejoin="round"/>
   <path d="M28 70H172V92H28Z" fill="#C8102E"/>
   <polygon points="100,30 105,44 120,44 108,53 112,67 100,58 88,67 92,53 80,44 95,44" fill="${BALL}"/>
-  <text x="100" y="138" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="58" text-anchor="middle" fill="#fff">CM</text>
+  <text x="100" y="138" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="58" text-anchor="middle" fill="#fff">${initials}</text>
   <text x="100" y="164" font-family="Arial, sans-serif" font-weight="700" font-size="15" letter-spacing="3" text-anchor="middle" fill="${BALL}">VÓLEY</text>
 </svg>`;
 
@@ -157,6 +176,65 @@ const PRODUCT_IMAGES = {
   ),
 };
 
+// Reference court photos for the saved venues: an indoor coliseum and a neighborhood court.
+const COURT_IMAGES = {
+  coliseum: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+    <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B4A6B"/><stop offset="1" stop-color="#1E2740"/></linearGradient>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9A066"/><stop offset="1" stop-color="#B9773E"/></linearGradient></defs>
+    <rect width="1200" height="800" fill="url(#w)"/>
+    <g fill="#FFFFFF" opacity=".08">${Array.from({ length: 9 }, (_, i) => `<rect x="${i * 140}" y="70" width="90" height="190" rx="8"/>`).join("")}</g>
+    <g fill="#FFF7D6">${[150, 450, 750, 1050].map((x) => `<ellipse cx="${x}" cy="28" rx="70" ry="12"/>`).join("")}</g>
+    <path d="M0 380 H1200 V800 H0Z" fill="url(#f)"/>
+    <path d="M140 760 L330 420 H870 L1060 760Z" fill="#2F6FB5" opacity=".9"/>
+    <path d="M140 760 L330 420 H870 L1060 760Z M600 420 V760 M245 570 H955" stroke="#fff" stroke-width="6" fill="none"/>
+    <rect x="296" y="300" width="10" height="290" fill="#222"/><rect x="894" y="300" width="10" height="290" fill="#222"/>
+    <g stroke="#111" stroke-width="2" opacity=".85">${Array.from({ length: 30 }, (_, i) => `<path d="M${306 + i * 20} 318 V430"/>`).join("")}${Array.from({ length: 6 }, (_, i) => `<path d="M306 ${318 + i * 22} H894"/>`).join("")}</g>
+    <rect x="306" y="310" width="588" height="12" fill="#fff"/>
+    <circle cx="470" cy="250" r="26" fill="${BALL}"/><path d="M450 238 q20 10 40 0 M458 270 q8 -20 28 -32" stroke="#fff" stroke-width="4" fill="none"/>
+  </svg>`,
+  neighborhood: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+    <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8EC5FF"/><stop offset="1" stop-color="#DDEEFF"/></linearGradient></defs>
+    <rect width="1200" height="800" fill="url(#s)"/>
+    <g fill="#4E8B4A">${[80, 260, 980, 1130].map((x) => `<circle cx="${x}" cy="330" r="90"/><rect x="${x - 12}" y="330" width="24" height="90" fill="#6B4A2B"/>`).join("")}</g>
+    <path d="M0 400 H1200 V800 H0Z" fill="#7A8C99"/>
+    <path d="M120 770 L320 440 H880 L1080 770Z" fill="#C0392B"/>
+    <path d="M120 770 L320 440 H880 L1080 770Z M600 440 V770 M220 605 H980" stroke="#fff" stroke-width="7" fill="none"/>
+    <path d="M60 400 H1140" stroke="#5B6770" stroke-width="5"/>
+    <g stroke="#5B6770" stroke-width="3" opacity=".7">${Array.from({ length: 28 }, (_, i) => `<path d="M${60 + i * 40} 260 V400"/>`).join("")}<path d="M60 260 H1140"/></g>
+    <rect x="290" y="330" width="10" height="270" fill="#222"/><rect x="900" y="330" width="10" height="270" fill="#222"/>
+    <g stroke="#111" stroke-width="2" opacity=".85">${Array.from({ length: 30 }, (_, i) => `<path d="M${300 + i * 20} 348 V455"/>`).join("")}${Array.from({ length: 6 }, (_, i) => `<path d="M300 ${348 + i * 21} H900"/>`).join("")}</g>
+    <rect x="300" y="340" width="600" height="12" fill="#fff"/>
+  </svg>`,
+};
+
+// Plan photos: a card with the plan's number of dates, in the club's colors.
+const planSvg = (big: string, small: string, background: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${background}"/>
+    <rect x="40" y="70" width="320" height="260" rx="28" fill="#fff"/>
+    <circle cx="200" cy="140" r="34" fill="${BALL}"/><path d="M174 128 q26 14 52 0 M184 166 q10 -26 36 -40" stroke="#fff" stroke-width="5" fill="none"/>
+    <text x="200" y="250" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="64" text-anchor="middle" fill="${background}">${big}</text>
+    <text x="200" y="296" font-family="Arial, sans-serif" font-weight="700" font-size="26" text-anchor="middle" fill="#141A2E">${small}</text>
+  </svg>`;
+
+const PLAN_IMAGES = {
+  four: planSvg("4", "FECHAS AL MES", BRAND),
+  unlimited: planSvg("∞", "MENSUALIDAD", "#0F1F5C"),
+  eight: planSvg("8", "FECHAS", "#C8102E"),
+};
+
+// Poster of the club's tournament (club events, Pro).
+const POSTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F1F5C"/><stop offset="1" stop-color="${BRAND}"/></linearGradient></defs>
+  <rect width="800" height="1000" fill="url(#p)"/>
+  <circle cx="400" cy="330" r="170" fill="${BALL}"/>
+  <path d="M260 280 q140 70 280 0 M300 460 q50 -140 190 -210 M250 360 q130 -20 230 90" stroke="#fff" stroke-width="12" fill="none"/>
+  <text x="400" y="610" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="88" text-anchor="middle" fill="#fff">TORNEO</text>
+  <text x="400" y="700" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="72" text-anchor="middle" fill="${BALL}">DE VERANO</text>
+  <text x="400" y="780" font-family="Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="#fff">MIXTO 4x4 · TODOS LOS NIVELES</text>
+  <rect x="190" y="830" width="420" height="80" rx="40" fill="#fff"/>
+  <text x="400" y="882" font-family="Arial, sans-serif" font-weight="700" font-size="32" text-anchor="middle" fill="#0F1F5C">INSCRÍBETE CON TU EQUIPO</text>
+</svg>`;
+
 // A generic payment confirmation, deliberately not a copy of any wallet's real screen.
 const VOUCHER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
   <rect width="360" height="640" fill="#5B1D7A"/>
@@ -183,7 +261,7 @@ function qrSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 232 232"><rect x="-16" y="-16" width="232" height="232" fill="#fff"/><g fill="#000">${cells.join("")}</g>${finder(0, 0)}${finder(144, 0)}${finder(0, 144)}</svg>`;
 }
 
-async function uploadImages() {
+async function uploadImages(initials: string) {
   const {
     BUCKET_NAME,
     BUCKET_ENDPOINT,
@@ -212,18 +290,35 @@ async function uploadImages() {
     // Voucher keys must look like the app's own: a UUID plus extension.
     voucher: "0d3c1a2e-5b7f-4c9a-9e1d-6f2b8a4c3e7d.png",
     products: {} as Record<keyof typeof PRODUCT_IMAGES, string>,
+    courts: {} as Record<keyof typeof COURT_IMAGES, string>,
+    plans: {} as Record<keyof typeof PLAN_IMAGES, string>,
+    poster: `${DEMO_SLUG}-poster.png`,
+    groupPhoto: `${DEMO_SLUG}-group.png`,
+    champion: `${DEMO_SLUG}-champion.png`,
   };
-  await put(`logos/${keys.logo}`, await svgToPng(LOGO_SVG, 512));
+  const wide = (svg: string, width: number, height: number) =>
+    sharp(Buffer.from(svg)).resize(width, height).png().toBuffer();
+  await put(`logos/${keys.logo}`, await svgToPng(logoSvg(initials), 512));
   await put(`logos/${keys.qr}`, await svgToPng(qrSvg(), 600));
   await put(
     `vouchers/${keys.voucher}`,
     await sharp(Buffer.from(VOUCHER_SVG)).resize(720, 1280).png().toBuffer(),
   );
-  if (PROMO) {
-    await put(
-      `logos/${DEMO_SLUG}-champion.png`,
-      await sharp(Buffer.from(teamPhotoSvg())).resize(1200, 800).png().toBuffer(),
-    );
+  if (PROMO || CUSTOMER_CLUB) {
+    const teamPhoto = await wide(teamPhotoSvg(), 1200, 800);
+    await put(`logos/${keys.champion}`, teamPhoto);
+    await put(`logos/${keys.groupPhoto}`, teamPhoto);
+  }
+  await put(`logos/${keys.poster}`, await wide(POSTER_SVG, 800, 1000));
+  for (const [name, svg] of Object.entries(COURT_IMAGES)) {
+    const key = `${DEMO_SLUG}-court-${name}.png`;
+    await put(`logos/${key}`, await wide(svg, 1200, 800));
+    keys.courts[name as keyof typeof COURT_IMAGES] = key;
+  }
+  for (const [name, svg] of Object.entries(PLAN_IMAGES)) {
+    const key = `${DEMO_SLUG}-plan-${name}.png`;
+    await put(`logos/${key}`, await svgToPng(svg, 600));
+    keys.plans[name as keyof typeof PLAN_IMAGES] = key;
   }
   for (const [name, svg] of Object.entries(PRODUCT_IMAGES)) {
     // Image keys only allow lowercase letters, digits and dashes.
@@ -236,6 +331,7 @@ async function uploadImages() {
 
 // ─── wipe ──────────────────────────────────────────────────────────────────
 
+/** Removes what the demo fills; a customer club keeps itself, its organizers and its billing. */
 async function wipe(db: PrismaClient) {
   const club = await db.club.findUnique({ where: { slug: DEMO_SLUG } });
   if (club) {
@@ -252,24 +348,60 @@ async function wipe(db: PrismaClient) {
       db.plan.deleteMany({ where }),
       db.product.deleteMany({ where }),
       db.playerBalance.deleteMany({ where }),
-      db.subscriptionPayment.deleteMany({ where }),
-      db.subscription.deleteMany({ where }),
-      db.club.delete({ where: { id: club.id } }),
+      db.venue.deleteMany({ where }),
+      db.clubEvent.deleteMany({ where }),
+      db.community.deleteMany({ where }),
+      ...(CUSTOMER_CLUB
+        ? []
+        : [
+            db.subscriptionPayment.deleteMany({ where }),
+            db.subscription.deleteMany({ where }),
+            db.club.delete({ where: { id: club.id } }),
+          ]),
     ]);
   }
-  await db.user.deleteMany({ where: { email: { endsWith: DEMO_EMAIL_DOMAIN } } });
+  if (!CUSTOMER_CLUB) {
+    await db.user.deleteMany({ where: { email: { endsWith: DEMO_EMAIL_DOMAIN } } });
+  }
 }
 
 // ─── seed ──────────────────────────────────────────────────────────────────
 
-async function seed(db: PrismaClient) {
-  const images = await uploadImages();
-  const now = new Date();
-  const random = rng(42);
-  const limaDay = (offsetDays: number) =>
-    todayInLima(new Date(now.getTime() + offsetDays * DAY_MS));
-  const weekdayOf = (date: string) => new Date(`${date}T12:00:00-05:00`).getUTCDay();
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((word) => /^\p{L}/u.test(word))
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
 
+type Images = Awaited<ReturnType<typeof uploadImages>>;
+
+/** What players see of the demo club: logo, colors, links, payment details. */
+const clubProfile = (images: Images) => ({
+  description:
+    "Pichangas de vóley en Miraflores y Barranco. Todos los niveles, buena onda y mucho juego.",
+  logoKey: images.logo,
+  primaryColor: BRAND,
+  secondaryColor: BALL,
+  // Made-up links and numbers could belong to someone real: the hosted demo shows none.
+  ...(CUSTOMER_CLUB
+    ? { instagramUrl: null, tiktokUrl: null, whatsappUrl: null, contactPhone: null }
+    : {
+        instagramUrl: "https://instagram.com/clubmania.voley",
+        tiktokUrl: "https://tiktok.com/@clubmania.voley",
+        whatsappUrl: "https://chat.whatsapp.com/demo",
+        contactPhone: "+51987123456",
+      }),
+  paymentApp: "yape" as const,
+  paymentPhone: CUSTOMER_CLUB ? null : "+51987123456",
+  paymentHolderName: "Carlos Ramírez",
+  paymentQrKey: images.qr,
+  cancellationDeadlineHours: 24,
+});
+
+/** Local promo demo: a new club with a test organizer and a helper. */
+async function createPromoClub(db: PrismaClient, images: Images, now: Date) {
   const passwordHash = await scryptPasswordHasher.hash(DEMO_PASSWORD);
   const organizer = await db.user.create({
     data: {
@@ -289,25 +421,11 @@ async function seed(db: PrismaClient) {
       passwordHash,
     },
   });
-
   const club = await db.club.create({
     data: {
       slug: DEMO_SLUG,
       name: "Club Manía",
-      description:
-        "Pichangas de vóley en Miraflores y Barranco. Todos los niveles, buena onda y mucho juego.",
-      logoKey: images.logo,
-      primaryColor: BRAND,
-      secondaryColor: BALL,
-      instagramUrl: "https://instagram.com/clubmania.voley",
-      tiktokUrl: "https://tiktok.com/@clubmania.voley",
-      whatsappUrl: "https://chat.whatsapp.com/demo",
-      contactPhone: "+51987123456",
-      paymentApp: "yape",
-      paymentPhone: "+51987123456",
-      paymentHolderName: "Carlos Ramírez",
-      paymentQrKey: images.qr,
-      cancellationDeadlineHours: 24,
+      ...clubProfile(images),
       members: {
         create: [
           { userId: organizer.id, role: "admin" },
@@ -332,6 +450,56 @@ async function seed(db: PrismaClient) {
     },
     include: { communities: { orderBy: { createdAt: "asc" } } },
   });
+  return { club, organizerId: organizer.id, helperId: helper.id };
+}
+
+// The customer demo stays Pro (store, plans, finances, teams) this long after each reset.
+const CUSTOMER_PRO_DAYS = 60;
+
+/**
+ * Customer demo: the existing club gets the demo profile, fresh levels and Pro, and only "solo
+ * con link" so it never shows in Convoley's lists. Its admin approves the demo payments.
+ */
+async function prepareCustomerClub(db: PrismaClient, images: Images, now: Date) {
+  const admin = await db.clubMember.findFirst({
+    where: { club: { slug: DEMO_SLUG }, role: "admin" },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!admin) throw new Error(`Club "${DEMO_SLUG}" has no admin.`);
+  const club = await db.club.update({
+    where: { slug: DEMO_SLUG },
+    data: {
+      ...clubProfile(images),
+      isListed: false,
+      communities: { create: defaultLevelRows(now) },
+    },
+    include: { communities: { orderBy: { createdAt: "asc" } } },
+  });
+  const paidUntil = new Date(now.getTime() + CUSTOMER_PRO_DAYS * DAY_MS);
+  await db.subscription.upsert({
+    where: { clubId: club.id },
+    create: { clubId: club.id, trialEndsAt: now, paidUntil },
+    update: { paidUntil, suspendedAt: null },
+  });
+  return { club, organizerId: admin.userId, helperId: admin.userId };
+}
+
+async function seed(db: PrismaClient) {
+  const existing = CUSTOMER_CLUB
+    ? await db.club.findUnique({ where: { slug: DEMO_SLUG }, select: { name: true } })
+    : null;
+  const images = await uploadImages(initialsOf(existing?.name ?? "Club Manía"));
+  const now = new Date();
+  const random = rng(42);
+  const limaDay = (offsetDays: number) =>
+    todayInLima(new Date(now.getTime() + offsetDays * DAY_MS));
+  const weekdayOf = (date: string) => new Date(`${date}T12:00:00-05:00`).getUTCDay();
+
+  const { club, organizerId, helperId } = CUSTOMER_CLUB
+    ? await prepareCustomerClub(db, images, now)
+    : await createPromoClub(db, images, now);
+  const organizer = { id: organizerId };
+  const helper = { id: helperId };
   const [general, , intermediate, competitive] = club.communities;
 
   const venue = {
@@ -344,6 +512,18 @@ async function seed(db: PrismaClient) {
       mapsUrl: "https://maps.google.com/?q=Polideportivo+Barranco",
     },
   };
+  // Saved venues with a reference photo; players see it on the events held there.
+  await db.venue.createMany({
+    data: [
+      { ...venue.bonilla, photoKey: images.courts.coliseum },
+      { ...venue.barranco, photoKey: images.courts.neighborhood },
+    ].map(({ venueName, mapsUrl, photoKey }) => ({
+      clubId: club.id,
+      name: venueName,
+      mapsUrl,
+      photoKey,
+    })),
+  });
 
   // Weekly templates linked to the upcoming dates, so lazy publishing doesn't duplicate them.
   const mixedDate = limaDay(2);
@@ -406,7 +586,7 @@ async function seed(db: PrismaClient) {
           eventId,
           firstName: reg.player.firstName,
           lastName: reg.player.lastName,
-          phone: phoneOf(reg.playerIndex),
+          phone: playerPhone(reg.playerIndex),
           position: reg.player.position,
           level: reg.player.level,
           gender: reg.player.gender,
@@ -505,10 +685,12 @@ async function seed(db: PrismaClient) {
     })),
   );
 
-  // 3. Game day happening right now: check-in, 3 teams and matches with scores.
-  const liveStart = new Date(
-    Math.floor((now.getTime() - 40 * MINUTE_MS) / (15 * MINUTE_MS)) * 15 * MINUTE_MS,
-  );
+  // 3. Game day with check-in, 3 teams and matches with scores. Locally it is happening right
+  // now (screenshots); the customer demo lasts days, so there it was last night, final included.
+  const liveStart = CUSTOMER_CLUB
+    ? limaDateTimeToUtc(limaDay(-1), "20:00")
+    : new Date(Math.floor((now.getTime() - 40 * MINUTE_MS) / (15 * MINUTE_MS)) * 15 * MINUTE_MS);
+  const finalPlayed = PROMO || CUSTOMER_CLUB;
   const live = await db.event.create({
     data: {
       clubId: club.id,
@@ -521,8 +703,16 @@ async function seed(db: PrismaClient) {
       capacity: 18,
       category: "mixed" as const,
       showRoster: true,
-      status: "full",
+      status: CUSTOMER_CLUB ? "closed" : "full",
       courtCostCents: 14000,
+      groupPhotoKey: CUSTOMER_CLUB ? images.groupPhoto : null,
+      financeEntries: {
+        create: [
+          { kind: "expense", description: "Árbitro", amountCents: 5000 },
+          { kind: "expense", description: "Pelotas Mikasa (2)", amountCents: 18000 },
+          { kind: "income", description: "Auspicio de bebidas", amountCents: 10000 },
+        ],
+      },
       teamNames: {
         create: [
           { teamNumber: 1, name: "Los Bloqueadores" },
@@ -535,10 +725,10 @@ async function seed(db: PrismaClient) {
           { position: 1, homeTeam: 1, awayTeam: 2, homeScore: 25, awayScore: 21 },
           { position: 2, homeTeam: 1, awayTeam: 3, homeScore: 23, awayScore: 25 },
           { position: 3, homeTeam: 2, awayTeam: 3, homeScore: 25, awayScore: 19 },
-          PROMO
+          finalPlayed
             ? {
                 ...{ position: 4, homeTeam: 1, awayTeam: 2, isFinal: true },
-                ...{ homeScore: 25, awayScore: 22, championPhotoKey: `${DEMO_SLUG}-champion.png` },
+                ...{ homeScore: 25, awayScore: 22, championPhotoKey: images.champion },
               }
             : { position: 4, homeTeam: 1, awayTeam: 2, isFinal: true },
         ],
@@ -558,12 +748,14 @@ async function seed(db: PrismaClient) {
     })),
   );
   // The live event is full, so a few wait for a seat (the mixed one keeps "1 cupo libre").
-  await addRegistrations(
-    live.id,
-    2000,
-    liveStart,
-    pick(3, 33).map((p) => ({ ...p, status: "waitlisted" as const })),
-  );
+  if (!CUSTOMER_CLUB) {
+    await addRegistrations(
+      live.id,
+      2000,
+      liveStart,
+      pick(3, 33).map((p) => ({ ...p, status: "waitlisted" as const })),
+    );
+  }
 
   // 4. Past dates for the finance panel: two a week for PAST_WEEKS weeks.
   for (let week = 1; week <= PAST_WEEKS; week++) {
@@ -589,6 +781,13 @@ async function seed(db: PrismaClient) {
           recurringEventId: template.id,
           recurringSlot: startsAt,
           courtCostCents: cost,
+          // Some weeks bought balls or shared a photo, so finances and past events look lived-in.
+          ...(week % 4 === 1 && {
+            financeEntries: {
+              create: { kind: "expense", description: "Pelotas de repuesto", amountCents: 8500 },
+            },
+          }),
+          ...(CUSTOMER_CLUB && week <= 2 && { groupPhotoKey: images.groupPhoto }),
         },
       });
       // Older weeks a bit emptier: the club has been growing.
@@ -708,6 +907,7 @@ async function seed(db: PrismaClient) {
       creditCount: 4,
       validityDays: 30,
       communityIds,
+      imageKey: images.plans.four,
     },
   });
   await db.plan.create({
@@ -717,6 +917,7 @@ async function seed(db: PrismaClient) {
       priceCents: 9000,
       validityDays: 30,
       communityIds,
+      imageKey: images.plans.unlimited,
     },
   });
   await db.plan.create({
@@ -727,6 +928,7 @@ async function seed(db: PrismaClient) {
       creditCount: 8,
       validityDays: 60,
       communityIds,
+      imageKey: images.plans.eight,
     },
   });
   for (const playerIndex of [1, 4, 10]) {
@@ -738,7 +940,7 @@ async function seed(db: PrismaClient) {
         planId: fourDates.id,
         firstName: player.firstName,
         lastName: player.lastName,
-        phone: phoneOf(playerIndex),
+        phone: playerPhone(playerIndex),
         status: "active",
         creditsRemaining: 2,
         paidAt,
@@ -756,23 +958,87 @@ async function seed(db: PrismaClient) {
     });
   }
 
+  // Club events (Pro): a tournament with its poster and a get-together.
+  const tournamentDay = limaDay(12);
+  const socialDay = limaDay(19);
+  await db.clubEvent.createMany({
+    data: [
+      {
+        clubId: club.id,
+        title: "Torneo de Verano Mixto 4x4",
+        kind: "tournament",
+        startsAt: limaDateTimeToUtc(tournamentDay, "09:00"),
+        endsAt: limaDateTimeToUtc(tournamentDay, "18:00"),
+        ...venue.bonilla,
+        description:
+          "Equipos de 4 con al menos una chica en cancha. Premios para los 3 primeros puestos. S/ 80 por equipo.",
+        posterKey: images.poster,
+      },
+      {
+        clubId: club.id,
+        title: "Parrilla de fin de año",
+        kind: "social",
+        startsAt: limaDateTimeToUtc(socialDay, "13:00"),
+        endsAt: limaDateTimeToUtc(socialDay, "18:00"),
+        description: "Cerramos el año con una parrilla para todo el club. Trae a tu familia.",
+      },
+    ],
+  });
+
   console.info(
-    `Demo club "${DEMO_SLUG}" ready: ${registrationCount} sign-ups. Organizer: carlos${DEMO_EMAIL_DOMAIN}`,
+    CUSTOMER_CLUB
+      ? `Demo club "${DEMO_SLUG}" reset: ${registrationCount} sign-ups.`
+      : `Demo club "${DEMO_SLUG}" ready: ${registrationCount} sign-ups. Organizer: carlos${DEMO_EMAIL_DOMAIN}`,
   );
 }
 
-async function main() {
+/** Local promo demo: only ever the docker-compose database. */
+function localConnectionString(): string {
   if (process.env.NODE_ENV === "production")
     throw new Error("Refusing to seed a production database.");
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set.");
-  // Demo data must never reach a hosted database, only the docker-compose one.
   if (!/@(localhost|127\.0\.0\.1)[:/]/.test(connectionString)) {
     throw new Error("Refusing to seed demo data outside a local database.");
   }
+  return connectionString;
+}
 
+/** Customer demo: the database of .env.production.local (or an explicit DATABASE_URL). */
+function customerConnectionString(): string {
+  if (!CUSTOMER_CLUB) throw new Error(`Usage: npm run seed:demo -- ${CLUB_FLAG} <slug> [--yes]`);
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error(
+      existsSync(PRODUCTION_ENV_FILE)
+        ? `DATABASE_URL is not set in ${PRODUCTION_ENV_FILE}.`
+        : `Create ${PRODUCTION_ENV_FILE} with DATABASE_URL and the BUCKET_* variables of production.`,
+    );
+  }
+  return connectionString;
+}
+
+async function main() {
+  const connectionString =
+    clubFlagIndex >= 0 ? customerConnectionString() : localConnectionString();
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
+    if (CUSTOMER_CLUB) {
+      const club = await db.club.findUnique({
+        where: { slug: CUSTOMER_CLUB },
+        select: { name: true, _count: { select: { events: true, members: true } } },
+      });
+      if (!club) throw new Error(`No club with the link "${CUSTOMER_CLUB}" in that database.`);
+      // Says where it writes before writing: the host, never the credentials.
+      console.info(
+        `Database ${new URL(connectionString).host} · club "${club.name}" (${CUSTOMER_CLUB}): ` +
+          `${club._count.events} events and everything else but its ${club._count.members} organizers will be replaced.`,
+      );
+      if (!CONFIRMED) {
+        console.info("Nothing changed. Run it again with --yes to reset the demo.");
+        return;
+      }
+    }
     await wipe(db);
     await seed(db);
   } finally {
