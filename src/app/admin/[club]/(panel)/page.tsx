@@ -8,9 +8,7 @@ import {
   Package,
   Plus,
   Repeat,
-  ShoppingBag,
   Store,
-  Ticket,
   UserCog,
   Users,
   Wallet,
@@ -47,8 +45,6 @@ const ADMIN_LINKS: [string, string, LucideIcon][] = [
   ["perfil", "Perfil del club", Store],
   ["comunidades", "Comunidades", Users],
   ["pagos", "Cobros", Wallet],
-  ["tienda", "Tienda", ShoppingBag],
-  ["planes", "Planes", Ticket],
   ["finanzas", "Finanzas", ChartColumn],
   ["organizadores", "Organizadores", UserCog],
 ];
