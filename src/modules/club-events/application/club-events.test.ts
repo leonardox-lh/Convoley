@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vitest";
 import type { ClubEventInput } from "../domain/club-event";
 import { ClubEventInPastError, ClubEventNotFoundError } from "../domain/errors";
-import { makeCreateClubEvent, makeDeleteClubEvent, makeUpdateClubEvent } from "./club-events";
+import {
+  makeCreateClubEvent,
+  makeDeleteClubEvent,
+  makeSetClubEventPoster,
+  makeUpdateClubEvent,
+} from "./club-events";
 import type { ClubEventRepository, StoredClubEvent } from "./ports";
 
 const NOW = new Date("2026-12-01T15:00:00Z");
@@ -28,9 +33,14 @@ function setup() {
       return { id: row.id };
     },
     find: async (clubId, id) => rows.find((row) => row.id === id && row.clubId === clubId) ?? null,
-    async update(id, input, posterKey) {
-      const row = rows.find((candidate) => candidate.id === id)!;
-      Object.assign(row, input, posterKey === undefined ? {} : { posterKey });
+    async update(id, input) {
+      Object.assign(
+        rows.find((candidate) => candidate.id === id)!,
+        input,
+      );
+    },
+    async setPoster(id, posterKey) {
+      rows.find((candidate) => candidate.id === id)!.posterKey = posterKey;
     },
     async delete(id) {
       rows.splice(
@@ -51,6 +61,7 @@ function setup() {
     uploads,
     create: makeCreateClubEvent(deps),
     update: makeUpdateClubEvent(deps),
+    setPoster: makeSetClubEventPoster(deps),
     remove: makeDeleteClubEvent(deps),
   };
 }
@@ -76,10 +87,8 @@ describe("eventos del club: casos de uso", () => {
     const { id } = await create({ clubId: "c1", clubSlug: "sora", event, poster });
     await update({
       clubId: "c1",
-      clubSlug: "sora",
       clubEventId: id,
       event: { ...event, title: "Copa" },
-      poster: null,
     });
     expect(rows[0]).toMatchObject({ title: "Copa", posterKey: "poster-1" });
   });
@@ -90,10 +99,8 @@ describe("eventos del club: casos de uso", () => {
     rows.push({ id: "e1", clubId: "c1", ...started, posterKey: null });
     await update({
       clubId: "c1",
-      clubSlug: "sora",
       clubEventId: "e1",
       event: { ...started, venueName: "Otro coliseo" },
-      poster: null,
     });
     expect(rows[0].venueName).toBe("Otro coliseo");
   });
@@ -101,11 +108,30 @@ describe("eventos del club: casos de uso", () => {
   test("no edita ni elimina eventos de otro club", async () => {
     const { create, update, remove, rows } = setup();
     const { id } = await create({ clubId: "c1", clubSlug: "sora", event, poster: null });
-    await expect(
-      update({ clubId: "c2", clubSlug: "otro", clubEventId: id, event, poster: null }),
-    ).rejects.toThrow(ClubEventNotFoundError);
+    await expect(update({ clubId: "c2", clubEventId: id, event })).rejects.toThrow(
+      ClubEventNotFoundError,
+    );
     await expect(remove({ clubId: "c2", clubEventId: id })).rejects.toThrow(ClubEventNotFoundError);
     expect(rows).toHaveLength(1);
+  });
+
+  test("cambia el afiche o lo quita", async () => {
+    const { create, setPoster, rows } = setup();
+    const { id } = await create({ clubId: "c1", clubSlug: "sora", event, poster });
+    await setPoster({ clubId: "c1", clubSlug: "sora", clubEventId: id, poster });
+    expect(rows[0].posterKey).toBe("poster-2");
+    await setPoster({ clubId: "c1", clubSlug: "sora", clubEventId: id, poster: null });
+    expect(rows[0].posterKey).toBeNull();
+  });
+
+  test("no cambia el afiche de un evento de otro club", async () => {
+    const { create, setPoster, uploads, rows } = setup();
+    const { id } = await create({ clubId: "c1", clubSlug: "sora", event, poster: null });
+    await expect(
+      setPoster({ clubId: "c2", clubSlug: "otro", clubEventId: id, poster }),
+    ).rejects.toThrow(ClubEventNotFoundError);
+    expect(uploads).toEqual([]);
+    expect(rows[0].posterKey).toBeNull();
   });
 
   test("elimina el evento", async () => {

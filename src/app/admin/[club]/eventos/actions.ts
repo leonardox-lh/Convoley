@@ -23,6 +23,7 @@ import {
   createClubEvent,
   deleteClubEvent,
   InvalidClubEventError,
+  setClubEventPoster,
   updateClubEvent,
   type InvalidClubEventReason,
 } from "@/modules/club-events";
@@ -143,25 +144,30 @@ export async function saveClubEventAction(
   const club = await adminClub(clubSlug);
   if (!club) return { status: "error", message: NOT_ALLOWED_MESSAGE };
 
-  const file = formData.get("poster");
-  const picked = file instanceof File && file.size > 0 ? file : null;
+  // A new event brings its poster; an existing one changes it on its own (setPosterAction).
+  const picked = clubEventId ? null : pickedPoster(formData.getAll("poster"));
   if (picked && picked.size > MAX_LOGO_BYTES) {
     return { status: "error", message: POSTER_TOO_LARGE_MESSAGE };
   }
-  const poster = picked && {
-    bytes: new Uint8Array(await picked.arrayBuffer()),
-    contentType: picked.type,
-  };
-
-  const target = { clubId: club.id, clubSlug: club.slug, event, poster };
   try {
-    if (clubEventId) await updateClubEvent({ ...target, clubEventId });
-    else await createClubEvent(target);
+    if (clubEventId) await updateClubEvent({ clubId: club.id, clubEventId, event });
+    else {
+      const poster = picked && (await posterImage(picked));
+      await createClubEvent({ clubId: club.id, clubSlug: club.slug, event, poster });
+    }
   } catch (error) {
     return errorState(error);
   }
   revalidateClubEvents(club.slug);
   redirect(`/admin/${club.slug}/eventos`);
+}
+
+function pickedPoster(values: FormDataEntryValue[]): File | null {
+  return values.find((value): value is File => value instanceof File && value.size > 0) ?? null;
+}
+
+async function posterImage(file: File) {
+  return { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type };
 }
 
 const clubEventRefSchema = z.object({
@@ -184,4 +190,42 @@ export async function deleteClubEventAction(
   }
   revalidateClubEvents(club.slug);
   redirect(`/admin/${club.slug}/eventos`);
+}
+
+/** Run on a club event of an admin's Pro club, then refresh its pages. */
+async function runOnClubEvent(
+  formData: FormData,
+  work: (input: { clubId: string; clubSlug: string; clubEventId: string }) => Promise<void>,
+): Promise<ClubEventActionState> {
+  const parsed = clubEventRefSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "No encontramos ese evento." };
+  const club = await adminClub(parsed.data.clubSlug);
+  if (!club) return { status: "error", message: NOT_ALLOWED_MESSAGE };
+  try {
+    await work({ clubId: club.id, clubSlug: club.slug, clubEventId: parsed.data.clubEventId });
+  } catch (error) {
+    return errorState(error);
+  }
+  revalidateClubEvents(club.slug);
+  revalidatePath(`/admin/${club.slug}/eventos/${parsed.data.clubEventId}`);
+  return { status: "idle" };
+}
+
+/** Uploads the poster right away, in place of the current one (SavedPhotos sends it as "photo"). */
+export async function setPosterAction(
+  _previous: ClubEventActionState,
+  formData: FormData,
+): Promise<ClubEventActionState> {
+  const picked = pickedPoster(formData.getAll("photo"));
+  if (!picked) return { status: "error", message: "Elige una foto." };
+  if (picked.size > MAX_LOGO_BYTES) return { status: "error", message: POSTER_TOO_LARGE_MESSAGE };
+  const poster = await posterImage(picked);
+  return runOnClubEvent(formData, (input) => setClubEventPoster({ ...input, poster }));
+}
+
+export async function removePosterAction(
+  _previous: ClubEventActionState,
+  formData: FormData,
+): Promise<ClubEventActionState> {
+  return runOnClubEvent(formData, (input) => setClubEventPoster({ ...input, poster: null }));
 }

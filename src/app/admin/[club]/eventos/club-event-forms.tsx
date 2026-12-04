@@ -15,6 +15,7 @@ import { removeVenueAction } from "../convocatorias/venue-actions";
 import { deleteClubEventAction, saveClubEventAction, type ClubEventActionState } from "./actions";
 
 const IDLE: ClubEventActionState = { status: "idle" };
+export const POSTER_HINT = "Hasta 2 MB, en JPG, PNG o WebP.";
 const KIND_OPTIONS = Object.entries(CLUB_EVENT_KIND_LABELS).map(([value, label]) => ({
   value,
   label,
@@ -33,7 +34,6 @@ export interface ClubEventFormValues {
   /** The 9 digits, without +51. */
   contactPhone: string;
   description: string;
-  posterUrl: string | null;
 }
 
 /** Without `values` it creates an event; with them it edits it. */
@@ -115,23 +115,14 @@ export function ClubEventForm(props: {
           className={fieldClass}
         />
       </Field>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
-          {values?.posterUrl ? "Afiche" : "Afiche (opcional)"}
-        </h2>
-        {values?.posterUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- served by our own route
-          <img
-            src={values.posterUrl}
-            alt="Afiche actual"
-            className="w-full rounded-2xl border object-cover"
-          />
-        )}
-        <PhotoPicker name="poster" max={1} />
-        <p className="px-1 text-xs text-muted-foreground">
-          {values?.posterUrl ? "Elige otro para reemplazarlo. " : ""}Hasta 2 MB, en JPG, PNG o WebP.
-        </p>
-      </section>
+      {/* Editing changes the poster on its own, above the form. */}
+      {!values && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">Afiche (opcional)</h2>
+          <PhotoPicker name="poster" max={1} />
+          <p className="px-1 text-xs text-muted-foreground">{POSTER_HINT}</p>
+        </section>
+      )}
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <Button type="submit" variant="outline" className={BLUE_OUTLINE_BUTTON} disabled={pending}>
         {values ? "Guardar" : "Crear evento"}

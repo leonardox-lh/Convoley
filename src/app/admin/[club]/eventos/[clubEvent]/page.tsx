@@ -9,7 +9,9 @@ import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { PanelIntro } from "../../panel-hero";
 import { ProUpsell } from "../../pro-upsell";
 import { requireOrganizer } from "../../require-organizer";
-import { ClubEventForm, DeleteClubEventButton } from "../club-event-forms";
+import { SavedPhotos } from "@/components/saved-photos";
+import { removePosterAction, setPosterAction } from "../actions";
+import { ClubEventForm, DeleteClubEventButton, POSTER_HINT } from "../club-event-forms";
 
 type Props = PageProps<"/admin/[club]/eventos/[clubEvent]">;
 
@@ -38,6 +40,17 @@ async function ClubEventContent({ params }: Pick<Props, "params">) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro eyebrow="Volver a eventos" eyebrowHref={`/admin/${clubSlug}/eventos`} />
+      <SavedPhotos
+        title="Afiche (opcional)"
+        fields={{ clubSlug, clubEventId: event.id }}
+        photos={
+          event.posterKey ? [{ key: event.posterKey, url: clubLogoPath(event.posterKey) }] : []
+        }
+        max={1}
+        add={setPosterAction}
+        remove={removePosterAction}
+        hint={POSTER_HINT}
+      />
       <ClubEventForm
         clubSlug={clubSlug}
         minDate={todayInLima()}
@@ -54,7 +67,6 @@ async function ClubEventContent({ params }: Pick<Props, "params">) {
           mapsUrl: event.mapsUrl ?? "",
           contactPhone: event.contactPhone?.replace(/^\+51/, "") ?? "",
           description: event.description ?? "",
-          posterUrl: event.posterKey ? clubLogoPath(event.posterKey) : null,
         }}
       />
       <DeleteClubEventButton clubSlug={clubSlug} clubEventId={event.id} title={event.title} />

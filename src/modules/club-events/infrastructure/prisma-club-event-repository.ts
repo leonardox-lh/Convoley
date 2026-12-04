@@ -24,8 +24,12 @@ export function prismaClubEventRepository(db: PrismaClient): ClubEventRepository
     find: (clubId, id) =>
       db.clubEvent.findFirst({ where: { id, clubId }, select: CLUB_EVENT_FIELDS }),
 
-    async update(id, event, posterKey) {
-      await db.clubEvent.update({ where: { id }, data: { ...event, posterKey } });
+    async update(id, event) {
+      await db.clubEvent.update({ where: { id }, data: event });
+    },
+
+    async setPoster(id, posterKey) {
+      await db.clubEvent.update({ where: { id }, data: { posterKey } });
     },
 
     async delete(id) {

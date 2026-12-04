@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import {
   makeCreateClubEvent,
   makeDeleteClubEvent,
+  makeSetClubEventPoster,
   makeUpdateClubEvent,
 } from "./application/club-events";
 import { posterImagesAdapter } from "./infrastructure/clubs-adapter";
@@ -16,6 +17,7 @@ const saveDeps = { clubEvents, posters: posterImagesAdapter, now: () => new Date
 
 export const createClubEvent = makeCreateClubEvent(saveDeps);
 export const updateClubEvent = makeUpdateClubEvent(saveDeps);
+export const setClubEventPoster = makeSetClubEventPoster(saveDeps);
 export const deleteClubEvent = makeDeleteClubEvent({ clubEvents });
 export const findClubEvent = (clubId: string, clubEventId: string) =>
   clubEvents.find(clubId, clubEventId);

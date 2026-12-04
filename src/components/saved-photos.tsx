@@ -29,6 +29,8 @@ export function SavedPhotos(props: {
   add: PhotoAction;
   remove: PhotoAction;
   hint: string;
+  /** Heading; "Foto" or "Fotos" by default. */
+  title?: string;
 }) {
   const [addState, addAction, adding] = useActionState(props.add, IDLE);
   const [removeState, removeAction, removing] = useActionState(props.remove, IDLE);
@@ -61,7 +63,7 @@ export function SavedPhotos(props: {
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold">{single ? "Foto" : "Fotos"}</h2>
+        <h2 className="text-lg font-semibold">{props.title ?? (single ? "Foto" : "Fotos")}</h2>
         {!single && (
           <span className="text-sm text-muted-foreground">
             {props.photos.length}/{props.max}

@@ -9,8 +9,9 @@ export interface StoredClubEvent extends ClubEventInput {
 export interface ClubEventRepository {
   create(clubId: string, event: ClubEventInput, posterKey: string | null): Promise<{ id: string }>;
   find(clubId: string, clubEventId: string): Promise<StoredClubEvent | null>;
-  /** `posterKey` undefined keeps the current poster. */
-  update(clubEventId: string, event: ClubEventInput, posterKey: string | undefined): Promise<void>;
+  update(clubEventId: string, event: ClubEventInput): Promise<void>;
+  /** Null takes the poster away. */
+  setPoster(clubEventId: string, posterKey: string | null): Promise<void>;
   delete(clubEventId: string): Promise<void>;
 }
 

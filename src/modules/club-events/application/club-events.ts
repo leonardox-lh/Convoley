@@ -34,22 +34,27 @@ export function makeCreateClubEvent(deps: SaveDeps) {
   };
 }
 
-/** A new poster replaces the current one; without one, the current poster stays. */
+/** The poster is changed on its own (setClubEventPoster), so editing keeps it. */
 export function makeUpdateClubEvent(deps: SaveDeps) {
+  return async (input: { clubId: string; clubEventId: string; event: ClubEventInput }) => {
+    const stored = await requireClubEvent(deps, input.clubId, input.clubEventId);
+    const startMoved = stored.startsAt.getTime() !== input.event.startsAt.getTime();
+    const event = validateClubEvent(input.event, startMoved ? deps.now() : null);
+    await deps.clubEvents.update(input.clubEventId, event);
+  };
+}
+
+/** Uploads a new poster in place of the current one, or takes it away when `poster` is null. */
+export function makeSetClubEventPoster(deps: Deps & { posters: PosterImages }) {
   return async (input: {
     clubId: string;
     clubSlug: string;
     clubEventId: string;
-    event: ClubEventInput;
     poster: Poster;
   }) => {
-    const stored = await requireClubEvent(deps, input.clubId, input.clubEventId);
-    const startMoved = stored.startsAt.getTime() !== input.event.startsAt.getTime();
-    const event = validateClubEvent(input.event, startMoved ? deps.now() : null);
-    const posterKey = input.poster
-      ? await deps.posters.save(input.clubSlug, input.poster)
-      : undefined;
-    await deps.clubEvents.update(input.clubEventId, event, posterKey);
+    await requireClubEvent(deps, input.clubId, input.clubEventId);
+    const posterKey = input.poster ? await deps.posters.save(input.clubSlug, input.poster) : null;
+    await deps.clubEvents.setPoster(input.clubEventId, posterKey);
   };
 }
 
