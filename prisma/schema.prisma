@@ -797,6 +797,8 @@ model ClubEvent {
   // Optional: some events have no fixed place.
   venueName   String?
   mapsUrl     String?
+  // Optional contact for the event, normalized +519XXXXXXXX.
+  contactPhone String?
   description String?
   // Bucket key of the optional poster, public like the club's logo.
   posterKey   String?

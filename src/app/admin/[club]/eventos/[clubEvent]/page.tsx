@@ -52,6 +52,7 @@ async function ClubEventContent({ params }: Pick<Props, "params">) {
           endTime: limaDateAndTime(event.endsAt).time,
           venueName: event.venueName ?? "",
           mapsUrl: event.mapsUrl ?? "",
+          contactPhone: event.contactPhone?.replace(/^\+51/, "") ?? "",
           description: event.description ?? "",
           posterUrl: event.posterKey ? clubLogoPath(event.posterKey) : null,
         }}

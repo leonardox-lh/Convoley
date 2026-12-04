@@ -30,6 +30,8 @@ export interface ClubEventFormValues {
   endTime: string;
   venueName: string;
   mapsUrl: string;
+  /** The 9 digits, without +51. */
+  contactPhone: string;
   description: string;
   posterUrl: string | null;
 }
@@ -95,6 +97,15 @@ export function ClubEventForm(props: {
         onRemoveVenue={(saved) =>
           removeVenueAction({ clubSlug: props.clubSlug, venueId: saved.id })
         }
+      />
+      <TextField
+        label="Celular de contacto (opcional)"
+        name="contactPhone"
+        required={false}
+        type="tel"
+        inputMode="numeric"
+        placeholder="987654321"
+        defaultValue={values?.contactPhone}
       />
       <Field label="Descripción (opcional)" float="always">
         <textarea

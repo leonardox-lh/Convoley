@@ -11,6 +11,7 @@ const CLUB_EVENT_FIELDS = {
   endsAt: true,
   venueName: true,
   mapsUrl: true,
+  contactPhone: true,
   description: true,
   posterKey: true,
 } as const;

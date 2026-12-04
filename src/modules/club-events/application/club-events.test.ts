@@ -14,6 +14,7 @@ const event: ClubEventInput = {
   endsAt: new Date("2026-12-20T22:00:00Z"),
   venueName: "Coliseo",
   mapsUrl: null,
+  contactPhone: null,
   description: null,
 };
 

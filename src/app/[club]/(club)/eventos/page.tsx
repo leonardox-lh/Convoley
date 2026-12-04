@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarHeart, Clock, MapPin } from "lucide-react";
+import { CalendarHeart } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -10,6 +10,7 @@ import { listUpcomingClubEvents } from "@/modules/club-events";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { clubEventKindLabel } from "../../../club-event-kind";
 import { EmptyTab } from "../empty-tab";
+import { ClubEventCards } from "./club-event-cards";
 
 type Props = PageProps<"/[club]/eventos">;
 
@@ -39,48 +40,27 @@ async function ClubEventsContent({ params }: Pick<Props, "params">) {
   return (
     <>
       <h1 className="sr-only">Eventos</h1>
-      <ul className="grid gap-3">
-        {events.map((event) => (
-          <li key={event.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-            {event.posterKey && (
-              // eslint-disable-next-line @next/next/no-img-element -- served by our own route
-              <img
-                src={clubLogoPath(event.posterKey)}
-                alt={`Afiche de ${event.title}`}
-                className="w-full object-cover"
-              />
-            )}
-            <div className="flex flex-col gap-1.5 p-4">
-              <span className="text-xs font-semibold tracking-wide text-primary uppercase">
-                {clubEventKindLabel(event)}
-              </span>
-              <h2 className="text-base font-semibold">{event.title}</h2>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden />
-                <span className="first-letter:uppercase">{formatDayInLima(event.startsAt)}</span>
-              </p>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="size-4 shrink-0 text-primary" aria-hidden />
-                {formatTimeRangeInLima(event)}
-              </p>
-              {event.venueName && (
-                <a
-                  href={venueMapsUrl({ venueName: event.venueName, mapsUrl: event.mapsUrl })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-primary underline-offset-2 hover:underline"
-                >
-                  <MapPin className="size-4 shrink-0" aria-hidden />
-                  {event.venueName}
-                </a>
-              )}
-              {event.description && (
-                <p className="pt-1 text-sm whitespace-pre-line">{event.description}</p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <ClubEventCards
+        events={events.map((event) => ({
+          id: event.id,
+          title: event.title,
+          kindLabel: clubEventKindLabel(event),
+          day: formatDayInLima(event.startsAt),
+          timeRange: formatTimeRangeInLima(event),
+          venueName: event.venueName,
+          venueUrl:
+            event.venueName && venueMapsUrl({ venueName: event.venueName, mapsUrl: event.mapsUrl }),
+          posterUrl: event.posterKey && clubLogoPath(event.posterKey),
+          phone: event.contactPhone && phoneText(event.contactPhone),
+          whatsappUrl: event.contactPhone && `https://wa.me/${event.contactPhone.replace("+", "")}`,
+          description: event.description,
+        }))}
+      />
     </>
   );
+}
+
+/** "+51987654321" → "987 654 321". */
+function phoneText(phone: string) {
+  return phone.replace(/^\+51(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 }

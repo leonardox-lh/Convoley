@@ -16,6 +16,7 @@ const event = (overrides: Partial<ClubEventInput> = {}): ClubEventInput => ({
   endsAt: new Date("2026-12-20T22:00:00Z"),
   venueName: " Coliseo Manuel Bonilla ",
   mapsUrl: null,
+  contactPhone: null,
   description: "  ",
   ...overrides,
 });

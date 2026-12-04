@@ -26,6 +26,7 @@ import {
   updateClubEvent,
   type InvalidClubEventReason,
 } from "@/modules/club-events";
+import { PhoneNumber } from "@/modules/registrations";
 import { NOT_ALLOWED_MESSAGE } from "../convocatorias/event-form-schema";
 import { requireProOrganizer } from "../require-organizer";
 
@@ -62,6 +63,22 @@ const clubEventSchema = z
       .trim()
       .max(CLUB_EVENT_MAPS_URL_MAX_LENGTH, "El link de Google Maps es muy largo.")
       .optional(),
+    contactPhone: z
+      .string()
+      .trim()
+      .default("")
+      .transform((value, ctx) => {
+        if (!value) return null;
+        try {
+          return PhoneNumber.parse(value).value;
+        } catch {
+          ctx.addIssue({
+            code: "custom",
+            message: "Escribe un celular de 9 dígitos que empiece con 9.",
+          });
+          return z.NEVER;
+        }
+      }),
     description: z
       .string()
       .trim()

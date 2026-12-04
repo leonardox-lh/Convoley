@@ -22,6 +22,8 @@ export interface ClubEventInput {
   endsAt: Date;
   venueName: string | null;
   mapsUrl: string | null;
+  /** Already normalized (+519XXXXXXXX) at the boundary. */
+  contactPhone: string | null;
   description: string | null;
 }
 
