@@ -148,7 +148,7 @@ export function EventFields(props: {
         <Field
           label="Fechas del plan que descuenta"
           icon={Ticket}
-          hint="Súbelo si la cancha es larga: por ejemplo, 3 horas pueden valer 3 fechas."
+          hint="Solo aplica a los usuarios que cuentan con planes en tu club."
         >
           <input
             type="number"

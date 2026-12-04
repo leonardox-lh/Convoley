@@ -4,8 +4,10 @@ import { CLUB, fakeVenueBook } from "./fakes";
 import type { RecurringEvent, RecurringEventRepository } from "./ports";
 import {
   makeCreateRecurringEvent,
+  makeDeleteRecurringEvent,
   makeListRecurringEvents,
   makeSetRecurringEventPaused,
+  makeUpdateRecurringEvent,
 } from "./recurring-events";
 
 const MONDAY_MORNING = new Date("2026-11-30T14:00:00Z");
@@ -29,6 +31,18 @@ function fakeRecurring() {
       const template = templates.find((row) => row.id === id && row.clubId === clubId);
       if (!template) return false;
       template.isPaused = isPaused;
+      return true;
+    },
+    async update(changes) {
+      const template = templates.find(
+        (row) => row.id === changes.id && row.clubId === changes.clubId,
+      );
+      if (template) Object.assign(template, changes);
+    },
+    async remove(clubId, id) {
+      const index = templates.findIndex((row) => row.id === id && row.clubId === clubId);
+      if (index === -1) return false;
+      templates.splice(index, 1);
       return true;
     },
     async publishOccurrences(template, slots) {
@@ -63,6 +77,8 @@ function setup(limit: number | null = null) {
     create: makeCreateRecurringEvent(deps),
     list: makeListRecurringEvents(deps),
     setPaused: makeSetRecurringEventPaused(deps),
+    update: makeUpdateRecurringEvent(deps),
+    remove: makeDeleteRecurringEvent(deps),
   };
 }
 
@@ -117,6 +133,59 @@ describe("HU-28: convocatorias recurrentes", () => {
     await expect(
       club.setPaused({ clubSlug: CLUB.slug, recurringEventId: "ajena", isPaused: true }),
     ).rejects.toThrow(RecurringEventNotFoundError);
+  });
+});
+
+describe("Editar una recurrente", () => {
+  it("cambia los datos pero conserva el día y la hora, aunque el formulario mande otros", async () => {
+    const club = setup();
+    const { id } = await club.create(input);
+    await club.update({
+      ...input,
+      recurringEventId: id,
+      title: "Mixto martes nivel medio",
+      priceCents: 2000,
+      // Sent by a tampered form: ignored, so the week already published gets no second date.
+      ...{ weekday: 5, startMinute: 18 * 60 },
+    });
+    expect(club.templates[0]).toMatchObject({
+      title: "Mixto martes nivel medio",
+      priceCents: 2000,
+      weekday: 2,
+      startMinute: 20 * 60,
+    });
+    expect(club.published.get(id)).toEqual([NEXT_TUESDAY_8PM]);
+  });
+
+  it("no edita una recurrente de otro club", async () => {
+    const club = setup();
+    await expect(club.update({ ...input, recurringEventId: "ajena" })).rejects.toThrow(
+      RecurringEventNotFoundError,
+    );
+  });
+
+  it("la comunidad debe ser del club", async () => {
+    const club = setup();
+    const { id } = await club.create(input);
+    await expect(
+      club.update({ ...input, recurringEventId: id, communityId: "otra" }),
+    ).rejects.toThrow(CommunityNotInClubError);
+  });
+});
+
+describe("Eliminar una recurrente", () => {
+  it("la quita de la lista y no publica más fechas", async () => {
+    const club = setup();
+    const { id } = await club.create(input);
+    await club.remove({ clubSlug: CLUB.slug, recurringEventId: id });
+    expect(await club.list(CLUB.slug)).toHaveLength(0);
+  });
+
+  it("no elimina una recurrente de otro club", async () => {
+    const club = setup();
+    await expect(club.remove({ clubSlug: CLUB.slug, recurringEventId: "ajena" })).rejects.toThrow(
+      RecurringEventNotFoundError,
+    );
   });
 });
 

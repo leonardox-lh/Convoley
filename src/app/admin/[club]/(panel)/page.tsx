@@ -1,10 +1,7 @@
 import {
   CalendarDays,
   ChartColumn,
-  ChevronRight,
-  Clock,
   type LucideIcon,
-  MapPin,
   Package,
   Plus,
   Repeat,
@@ -19,12 +16,11 @@ import { Suspense } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import { appUrl } from "@/lib/app-url";
 import { cn } from "@/lib/utils";
-import { formatDayInLima, formatTimeRangeInLima } from "@/lib/lima-time";
-import { venueMapsUrl } from "@/lib/maps";
 import { getClubSubscription } from "@/modules/billing";
 import { can, getClubProfile } from "@/modules/clubs";
 import { listOpenEvents } from "@/modules/events";
 import { VolleyballLoader } from "@/components/volleyball";
+import { AdminEventCard, eventBadge } from "../admin-event-card";
 import { requireOrganizer } from "../require-organizer";
 import { SubscriptionBanner } from "../subscription-banner";
 import { ShareImageSection } from "../convocatorias/[event]/share-image-section";
@@ -106,66 +102,14 @@ async function ClubAdminHome({ params }: Pick<Props, "params">) {
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {events.map((event) => {
-              const taken = event.capacity - event.remainingSpots;
-              return (
-                <li
-                  key={event.id}
-                  className="card-interactive group relative flex flex-col gap-3 p-4"
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      {/* The title's link covers the whole card; the Maps link sits above it. */}
-                      <Link
-                        href={`/admin/${clubSlug}/convocatorias/${event.id}`}
-                        className="truncate font-medium after:absolute after:inset-0 after:rounded-2xl"
-                      >
-                        {event.title}
-                      </Link>
-                      <span className="text-sm text-muted-foreground first-letter:uppercase">
-                        {formatDayInLima(event.startsAt)}
-                      </span>
-                      <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                        <Clock className="size-3.5 shrink-0" aria-hidden />
-                        {formatTimeRangeInLima(event)}
-                      </span>
-                      <a
-                        href={venueMapsUrl(event)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="relative z-10 flex w-fit max-w-full items-center gap-1.5 text-sm text-primary underline-offset-4 hover:underline"
-                      >
-                        <MapPin className="size-3.5 shrink-0" aria-hidden />
-                        <span className="truncate">{event.venueName}</span>
-                        <span className="sr-only">(ver en Google Maps)</span>
-                      </a>
-                    </span>
-                    <ChevronRight
-                      className="mt-0.5 size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span
-                      role="progressbar"
-                      aria-label="Inscritos"
-                      aria-valuemin={0}
-                      aria-valuemax={event.capacity}
-                      aria-valuenow={taken}
-                      className="h-2 flex-1 overflow-hidden rounded-full bg-secondary"
-                    >
-                      <span
-                        className="block h-full rounded-full bg-primary transition-all"
-                        style={{ width: `${(taken / event.capacity) * 100}%` }}
-                      />
-                    </span>
-                    <span className="shrink-0 text-xs font-medium text-muted-foreground">
-                      {taken}/{event.capacity}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
+            {events.map((event) => (
+              <AdminEventCard
+                key={event.id}
+                href={`/admin/${clubSlug}/convocatorias/${event.id}`}
+                event={event}
+                badge={eventBadge({ ...event, isPast: false })}
+              />
+            ))}
           </ul>
         )}
       </section>

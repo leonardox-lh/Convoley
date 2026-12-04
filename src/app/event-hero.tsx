@@ -7,7 +7,8 @@ import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballIcon } from "@/components/volleyball";
 import { cn } from "@/lib/utils";
 import { HERO_TILE_CLASS } from "./admin/[club]/panel-hero";
-import { formatTimeInLima, limaDateParts } from "@/lib/lima-time";
+import { formatTimeInLima } from "@/lib/lima-time";
+import { CalendarDate } from "@/components/calendar-date";
 import { formatSoles } from "@/lib/money";
 import type { EventCategory } from "@/modules/events";
 import { EVENT_CATEGORY_LABELS, EventCategoryIcon } from "./event-category";
@@ -67,7 +68,6 @@ export function EventHero(props: {
   variant?: "hero" | "card";
 }) {
   const { event } = props;
-  const date = limaDateParts(event.startsAt);
   const time = event.endsAt
     ? `${formatTimeInLima(event.startsAt)} – ${formatTimeInLima(event.endsAt)}`
     : formatTimeInLima(event.startsAt);
@@ -142,15 +142,7 @@ export function EventHero(props: {
         )}
         <div className="flex items-center gap-3">
           {/* Stretches to the time and chips when they wrap, so both columns stay level. */}
-          <div className="flex w-16 shrink-0 flex-col items-center justify-between self-stretch overflow-hidden rounded-2xl border text-center">
-            <span className="w-full bg-primary py-0.5 text-[11px] font-semibold tracking-wide text-primary-foreground uppercase">
-              {date.month}
-            </span>
-            <span className="pt-1.5 text-2xl leading-none font-extrabold">{date.day}</span>
-            <span className="pb-1 text-[11px] font-medium text-muted-foreground capitalize">
-              {date.weekday}
-            </span>
-          </div>
+          <CalendarDate date={event.startsAt} className="self-stretch" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex items-center gap-1.5 font-semibold whitespace-nowrap">
               <Clock className="size-4 text-muted-foreground" aria-hidden />

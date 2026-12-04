@@ -33,6 +33,28 @@ export function prismaRecurringEventRepository(db: PrismaClient): RecurringEvent
       return count > 0;
     },
 
+    async update({ id, clubId, ...template }) {
+      await db.recurringEvent.updateMany({
+        where: { id, clubId },
+        data: { ...template, teamStructure: toTeamStructureColumn(template.teamStructure) },
+      });
+    },
+
+    async remove(clubId, recurringEventId) {
+      // Events point at their template with onDelete: Restrict; unlinking them first keeps every
+      // published date, with its sign-ups and payments, as a normal event.
+      return db.$transaction(async (tx) => {
+        await tx.event.updateMany({
+          where: { recurringEventId, clubId },
+          data: { recurringEventId: null, recurringSlot: null },
+        });
+        const { count } = await tx.recurringEvent.deleteMany({
+          where: { id: recurringEventId, clubId },
+        });
+        return count > 0;
+      });
+    },
+
     async publishOccurrences(template, slots) {
       // ON CONFLICT DO NOTHING on (recurringEventId, recurringSlot): concurrent page views and
       // dates the organizer cancelled or moved are never created again. A date skipped because its

@@ -1,3 +1,6 @@
+import { CalendarClock, Pencil } from "lucide-react";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 import { VolleyballLoader } from "@/components/volleyball";
 import { isClubPro } from "@/modules/billing";
 import { notFound } from "next/navigation";
@@ -40,8 +43,8 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
   return (
     <div className="flex flex-col gap-6">
       <PanelIntro>
-        Cada semana se publica una fecha nueva, los días antes que elijas. Para cambiar algo, pausa
-        la recurrente y crea otra.
+        Cada semana se publica una fecha nueva, los días antes que elijas. Para cambiar el día o la
+        hora, pausa la recurrente y crea otra.
       </PanelIntro>
       {templates.length > 0 && (
         <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
@@ -53,49 +56,66 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
           </div>
           <ul className="divide-y">
             {templates.map((template) => (
-              <li
-                key={template.id}
-                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-secondary/30"
-              >
-                <span
-                  className={cn(
-                    "flex size-12 shrink-0 flex-col items-center justify-center rounded-xl text-xs leading-tight font-semibold",
-                    template.isPaused
-                      ? "bg-muted text-muted-foreground"
-                      : "bg-primary text-primary-foreground",
-                  )}
-                >
-                  {WEEKDAY_LABELS[template.weekday].slice(0, 3)}
-                  <span className="text-[11px] font-medium opacity-80">
+              <li key={template.id} className="flex gap-3 px-4 py-3">
+                {/* Like the events' calendar tile, but weekly: the weekday on the band, then the time. */}
+                <span className="flex w-14 shrink-0 flex-col items-center justify-between self-stretch overflow-hidden rounded-xl border text-center">
+                  <span
+                    className={cn(
+                      "w-full py-0.5 text-[10px] font-semibold tracking-wide uppercase",
+                      template.isPaused
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-primary text-primary-foreground",
+                    )}
+                  >
+                    {WEEKDAY_LABELS[template.weekday].slice(0, 3)}
+                  </span>
+                  <span className="text-base leading-none font-extrabold">
                     {startMinuteToTime(template.startMinute)}
                   </span>
+                  <span className="pb-1 text-[10px] font-medium text-muted-foreground">
+                    semanal
+                  </span>
                 </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="flex items-start justify-between gap-2">
                     <span className="truncate font-medium">{template.title}</span>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
-                        template.isPaused
-                          ? "bg-muted text-muted-foreground"
-                          : "bg-emerald-50 text-emerald-700",
-                      )}
-                    >
-                      {template.isPaused ? "Pausada" : "Activa"}
+                    <span className="flex shrink-0 items-start gap-1.5">
+                      <Link
+                        href={`/admin/${clubSlug}/recurrentes/${template.id}`}
+                        aria-label={`Editar ${template.title}`}
+                        className={buttonVariants({ variant: "outline", size: "icon" })}
+                      >
+                        <Pencil aria-hidden />
+                      </Link>
+                      <PauseForm
+                        clubSlug={clubSlug}
+                        recurringEventId={template.id}
+                        isPaused={template.isPaused}
+                      />
                     </span>
                   </span>
-                  <span className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
-                    <Chip>{template.communityName}</Chip>
-                    <Chip>{formatSoles(template.priceCents)}</Chip>
-                    <Chip>{template.capacity} cupos</Chip>
-                    {!template.isPaused && <Chip>{template.publishDaysBefore} días antes</Chip>}
+                  <span className="truncate text-sm text-muted-foreground">
+                    {template.communityName} · {template.capacity} cupos
+                  </span>
+                  <span className="flex items-center justify-between gap-2 text-sm">
+                    {template.isPaused ? (
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        Pausada
+                      </span>
+                    ) : (
+                      <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
+                        <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">
+                          Se publica {template.publishDaysBefore} día
+                          {template.publishDaysBefore === 1 ? "" : "s"} antes
+                        </span>
+                      </span>
+                    )}
+                    <span className="shrink-0 font-semibold">
+                      {formatSoles(template.priceCents)}
+                    </span>
                   </span>
                 </div>
-                <PauseForm
-                  clubSlug={clubSlug}
-                  recurringEventId={template.id}
-                  isPaused={template.isPaused}
-                />
               </li>
             ))}
           </ul>
@@ -116,8 +136,4 @@ async function RecurringEventsContent({ params }: Pick<Props, "params">) {
       </SectionCard>
     </div>
   );
-}
-
-function Chip({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-md border bg-background px-1.5 py-0.5">{children}</span>;
 }

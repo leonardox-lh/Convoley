@@ -67,6 +67,47 @@ export function makeListRecurringEvents(deps: Deps) {
   };
 }
 
+export type UpdateRecurringEventInput = Omit<
+  RecurrenceProps,
+  "weekday" | "startMinute" | "endMinute"
+> & { clubSlug: string; recurringEventId: string };
+
+/**
+ * Changes what the next dates will be like. The weekday and times stay: a new start time would
+ * be a new slot, and the week already published would get a second date.
+ */
+export function makeUpdateRecurringEvent(deps: Deps) {
+  const publishDue = makePublishDueOccurrences(deps);
+  return async function updateRecurringEvent(input: UpdateRecurringEventInput) {
+    const { clubSlug, recurringEventId, ...details } = input;
+    const club = await requireClub(deps.clubs, clubSlug);
+    const current = (await deps.recurring.listInClub(club.id)).find(
+      (template) => template.id === recurringEventId,
+    );
+    if (!current) throw new RecurringEventNotFoundError(recurringEventId);
+    assertCommunityInClub(club, details.communityId);
+    const { weekday, startMinute, endMinute } = current;
+    const props = { ...details, weekday, startMinute, endMinute };
+    validateRecurrence(props, deps.now());
+    await deps.recurring.update({ ...props, id: current.id, clubId: club.id });
+    await deps.venues.remember(club.id, { name: details.venueName, mapsUrl: details.mapsUrl });
+    // More days before can open this week's window now.
+    await publishDue(club.id);
+  };
+}
+
+/** No more dates from this template; the ones already published stay, sign-ups included. */
+export function makeDeleteRecurringEvent(deps: Pick<Deps, "clubs" | "recurring">) {
+  return async function deleteRecurringEvent(input: {
+    clubSlug: string;
+    recurringEventId: string;
+  }) {
+    const club = await requireClub(deps.clubs, input.clubSlug);
+    const found = await deps.recurring.remove(club.id, input.recurringEventId);
+    if (!found) throw new RecurringEventNotFoundError(input.recurringEventId);
+  };
+}
+
 /** Pausing keeps the dates already published; resuming never creates past ones. */
 export function makeSetRecurringEventPaused(deps: Deps) {
   const publishDue = makePublishDueOccurrences(deps);

@@ -6,9 +6,11 @@ import { makeGetPublicEvent } from "./application/get-public-event";
 import { makeListOpenEvents, makeListUpcomingEvents } from "./application/list-open-events";
 import {
   makeCreateRecurringEvent,
+  makeDeleteRecurringEvent,
   makeListRecurringEvents,
   makePublishDueOccurrences,
   makeSetRecurringEventPaused,
+  makeUpdateRecurringEvent,
 } from "./application/recurring-events";
 import { makeSetCourtCost } from "./application/set-court-cost";
 import { makeAddFinanceEntry, makeRemoveFinanceEntry } from "./application/finance-entries";
@@ -21,6 +23,7 @@ import {
   makeRemoveVenuePhoto,
   makeSetVenuePhoto,
 } from "./application/venues";
+import { remainingSpots } from "./domain/event";
 import { prismaVenueBook } from "./infrastructure/prisma-venue-book";
 import { prismaRecurringEventRepository } from "./infrastructure/prisma-recurring-event-repository";
 import { isClubSuspended } from "./infrastructure/billing-adapter";
@@ -71,9 +74,12 @@ export async function listClubEvents(clubSlug: string) {
     endingAfter: new Date(0),
   });
   const nowMs = now().getTime();
-  return all
-    .reverse()
-    .map((event) => ({ ...event, isPast: (event.endsAt ?? event.startsAt).getTime() < nowMs }));
+  const confirmed = await registrationsAdapter.countConfirmedByEvent(all.map((e) => e.id));
+  return all.reverse().map((event) => ({
+    ...event,
+    isPast: (event.endsAt ?? event.startsAt).getTime() < nowMs,
+    remainingSpots: remainingSpots(event.capacity, confirmed.get(event.id) ?? 0),
+  }));
 }
 /** HU-49: one page of the club's played events, newest first; null if the club doesn't exist. */
 export async function listPastClubEvents(
@@ -131,7 +137,12 @@ const recurringDeps = { clubs: clubsAdapter, recurring, venues, quota, now };
 export const createRecurringEvent = makeCreateRecurringEvent(recurringDeps);
 export const listRecurringEvents = makeListRecurringEvents(recurringDeps);
 export const setRecurringEventPaused = makeSetRecurringEventPaused(recurringDeps);
-export type { CreateRecurringEventInput } from "./application/recurring-events";
+export const updateRecurringEvent = makeUpdateRecurringEvent(recurringDeps);
+export const deleteRecurringEvent = makeDeleteRecurringEvent(recurringDeps);
+export type {
+  CreateRecurringEventInput,
+  UpdateRecurringEventInput,
+} from "./application/recurring-events";
 export { MAX_PUBLISH_DAYS_BEFORE } from "./domain/recurrence";
 
 export {

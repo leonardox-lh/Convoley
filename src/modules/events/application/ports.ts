@@ -153,6 +153,10 @@ export interface RecurringEventRepository {
   listInClub(clubId: string): Promise<(RecurringEvent & { communityName: string })[]>;
   /** False if the template isn't in this club. */
   setPaused(clubId: string, recurringEventId: string, isPaused: boolean): Promise<boolean>;
+  /** Replaces the template's details; dates already published keep theirs. */
+  update(template: Omit<RecurringEvent, "isPaused">): Promise<void>;
+  /** Deletes the template; its published dates stay as standalone events. False if not in this club. */
+  remove(clubId: string, recurringEventId: string): Promise<boolean>;
   /**
    * Creates the published events for these slots; a slot that already has one (even cancelled
    * or rescheduled) is skipped, so concurrent calls never duplicate a date.
