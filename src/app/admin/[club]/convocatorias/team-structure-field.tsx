@@ -66,6 +66,14 @@ export function TeamStructureField(props: {
       />
       {enabled && (
         <div className="flex flex-col gap-3 rounded-xl border bg-card p-3">
+          {/* Organizers typed the whole event's totals here; the spots per position come from one team. */}
+          <div className="flex flex-col gap-0.5">
+            <p className="text-sm font-semibold">Arma la estructura de un solo equipo</p>
+            <p className="text-xs text-muted-foreground">
+              Pon cuántos jugadores de cada posición tiene un equipo, no el total de la
+              convocatoria. Los equipos salen de tus cupos.
+            </p>
+          </div>
           <div className="flex flex-col gap-2" role="group" aria-label="Estructuras típicas">
             {PRESETS.map((preset) => {
               const selected = sameStructure(preset.structure, structure);
