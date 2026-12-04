@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const MAX_TABS_WITH_ICONS_ON_PHONES = 3;
+const MAX_TABS_WITH_NAMES_ON_PHONES = 3;
 
 /**
  * Folder tabs whose active one joins the panel below. Phones have no panel box, so a line under
@@ -45,7 +45,7 @@ export function ClubTabs({
       : []),
   ];
 
-  const compact = tabs.length > MAX_TABS_WITH_ICONS_ON_PHONES;
+  const compact = tabs.length > MAX_TABS_WITH_NAMES_ON_PHONES;
 
   return (
     <nav
@@ -63,16 +63,17 @@ export function ClubTabs({
             aria-current={active ? "page" : undefined}
             onClick={() => href !== pathname && setTapped({ from: pathname, href })}
             className={cn(
-              "flex items-center gap-1.5 rounded-t-2xl border border-b-0 px-3.5 py-2.5 text-sm font-medium transition-colors max-sm:justify-center max-sm:px-2",
-              // Four tabs don't fit a phone with icons: they drop and each tab takes its text's width.
-              compact ? "max-sm:flex-auto" : "max-sm:flex-1",
+              "flex items-center gap-1.5 rounded-t-2xl border border-b-0 px-3.5 py-2.5 text-sm font-medium transition-colors max-sm:flex-1 max-sm:justify-center max-sm:px-2",
+              // The open tab keeps its name and the rest share what's left, edge to edge.
+              compact && active && "max-sm:flex-[2]",
               active
                 ? "border-border bg-card text-primary max-sm:-mb-px max-sm:bg-background"
                 : "border-transparent bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground",
             )}
           >
-            <Icon className={cn("size-4", compact && "max-sm:hidden")} aria-hidden />
-            {label}
+            <Icon className="size-4 shrink-0" aria-hidden />
+            {/* Four names don't fit a phone: only the open tab shows its own. */}
+            <span className={cn(compact && !active && "max-sm:sr-only")}>{label}</span>
           </Link>
         );
       })}
