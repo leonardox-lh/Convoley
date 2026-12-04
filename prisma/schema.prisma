@@ -227,6 +227,8 @@ model Club {
   cancellationDeadlineHours Int?
   // false = "solo con link": left out of the public lists, the sitemap and search engines.
   isListed                  Boolean  @default(true)
+  // Set by the platform admin: the club potential customers try; only it can be reset.
+  isDemo                    Boolean  @default(false)
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 

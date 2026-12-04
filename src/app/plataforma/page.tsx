@@ -18,6 +18,7 @@ import { countConfirmedRegistrationsByEvent } from "@/modules/registrations";
 import { listClubCreatorEmails } from "@/modules/identity";
 import { recordPaymentAction, setSuspendedAction } from "./actions";
 import { GrantClubAccess } from "./grant-club-access";
+import { DemoControls } from "./demo-controls";
 import { ProControls } from "./pro-controls";
 import { RevokeCreatorButton } from "./revoke-creator-button";
 import { requirePlatformAdmin } from "./require-platform-admin";
@@ -118,6 +119,11 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
                   className="font-medium underline-offset-4 hover:underline"
                 >
                   {club.name} <span className="text-sm text-zinc-500">/{club.slug}</span>
+                  {club.isDemo && (
+                    <span className="ml-2 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                      Demo
+                    </span>
+                  )}
                 </Link>
                 <span className="text-sm">
                   {entry ? STATUS_LABELS[entry.access.status] : "Sin suscripción"}
@@ -158,6 +164,7 @@ async function PlatformContent({ searchParams }: PageProps<"/plataforma">) {
                   isPro={entry?.access.plan === "pro"}
                   maxDays={MAX_TRIAL_DAYS}
                 />
+                <DemoControls clubId={club.id} clubName={club.name} isDemo={club.isDemo} />
               </div>
             </li>
           );

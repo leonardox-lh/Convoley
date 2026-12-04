@@ -57,8 +57,10 @@ export {
   findClubMembership,
   findClubNamesByIds,
   findFirstClubSlugForMember,
+  findClubDemoFlag,
   listAllClubs,
   listUnlistedClubIds,
+  setClubDemo,
 } from "./infrastructure/prisma-club-reader";
 
 const clubs = prismaClubRepository(db);
@@ -73,7 +75,7 @@ export const listCommunities = makeListCommunities({ communities });
 export const createCommunity = makeCreateCommunity({ communities });
 export const renameCommunity = makeRenameCommunity({ communities });
 export const deleteCommunity = makeDeleteCommunity({ communities });
-export { COMMUNITY_NAME_MAX_LENGTH } from "./domain/community";
+export { COMMUNITY_NAME_MAX_LENGTH, defaultLevelRows } from "./domain/community";
 const paymentSettings = prismaPaymentSettingsRepository(db);
 export const getPaymentSettings = (clubSlug: string) => paymentSettings.find(clubSlug);
 export const updatePaymentSettings = makeUpdatePaymentSettings({

@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "test:integration": "docker compose up -d --wait && vitest run -c vitest.integration.config.mts",
     "postinstall": "prisma generate",
-    "seed:demo": "tsx prisma/seed-demo.ts"
+    "seed:demo": "tsx --env-file=.env.local prisma/seed-demo.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

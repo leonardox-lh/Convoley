@@ -10,6 +10,8 @@ import {
   StaleSubscriptionError,
 } from "@/modules/billing";
 import { MAX_TRIAL_DAYS } from "@/modules/billing";
+import { setClubDemo } from "@/modules/clubs";
+import { NotADemoClubError, resetDemoClub } from "@/modules/demo";
 import { allowClubCreator, revokeClubCreator, searchUsersByEmail } from "@/modules/identity";
 import { requirePlatformAdmin } from "./require-platform-admin";
 
@@ -124,4 +126,35 @@ export async function revokeClubCreatorAction(formData: FormData) {
   if (!parsed.success) return;
   await revokeClubCreator(parsed.data.email);
   revalidatePath(PLATFORM_PATH);
+}
+
+const demoSchema = z.object({
+  clubId: z.string().min(1),
+  isDemo: z.enum(["true", "false"]),
+});
+
+/** Marks the club potential customers try, so "Restaurar demo" can reset it. */
+export async function setDemoAction(formData: FormData) {
+  await requirePlatformAdmin();
+  const parsed = demoSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  await setClubDemo({ clubId: parsed.data.clubId, isDemo: parsed.data.isDemo === "true" });
+  revalidatePath(PLATFORM_PATH);
+}
+
+export type ResetDemoState = { status: "idle" | "done" } | { status: "error"; message: string };
+
+/** "Restaurar demo": the demo club's content back to new. */
+export async function resetDemoAction(clubId: string): Promise<ResetDemoState> {
+  await requirePlatformAdmin();
+  const parsed = clubSchema.safeParse({ clubId });
+  if (!parsed.success) return { status: "error", message: "No encontramos el club." };
+  try {
+    await resetDemoClub(parsed.data.clubId);
+  } catch (error) {
+    if (!(error instanceof NotADemoClubError)) throw error;
+    return { status: "error", message: "Solo se puede restaurar un club marcado como demo." };
+  }
+  revalidatePath(PLATFORM_PATH);
+  return { status: "done" };
 }

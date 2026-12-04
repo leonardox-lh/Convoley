@@ -51,6 +51,7 @@ export async function listAllClubs() {
       description: true,
       logoKey: true,
       primaryColor: true,
+      isDemo: true,
     },
   });
 }
@@ -59,4 +60,14 @@ export async function listAllClubs() {
 export async function listUnlistedClubIds(): Promise<string[]> {
   const clubs = await db.club.findMany({ where: { isListed: false }, select: { id: true } });
   return clubs.map((club) => club.id);
+}
+
+/** The club's link and whether the platform admin marked it as demo; null if it doesn't exist. */
+export async function findClubDemoFlag(clubId: string) {
+  return db.club.findUnique({ where: { id: clubId }, select: { slug: true, isDemo: true } });
+}
+
+/** Marks or unmarks the club potential customers try ("Restaurar demo" only works on it). */
+export async function setClubDemo(input: { clubId: string; isDemo: boolean }) {
+  await db.club.update({ where: { id: input.clubId }, data: { isDemo: input.isDemo } });
 }
