@@ -21,12 +21,15 @@ import {
   MercadoPagoUnavailableError,
   NoBalanceError,
   NoCreditError,
+  NothingToReviewError,
   payWithBalance,
   payWithCredit,
   PaymentNotExpectedError,
   RegistrationNotFoundError,
+  replaceOwnVoucher,
   startMercadoPagoPayment,
   submitVoucher,
+  withdrawOwnVoucher,
 } from "@/modules/registrations";
 import { rejectionMessage } from "./mercado-pago-messages";
 import { PAYER_NOTE_MAX_LENGTH } from "./payer-note";
@@ -58,36 +61,84 @@ const ERROR_MESSAGES: [new (...args: never[]) => Error, string][] = [
   [EventNotOpenError, "Esta convocatoria ya no recibe pagos."],
   [RegistrationNotFoundError, "No encontramos tu inscripción."],
   [AccountRequiredError, "Entra con la cuenta de Google con la que te inscribiste."],
+  [NothingToReviewError, "El organizador ya revisó tu captura. Recarga la página."],
 ];
+
+/** Validated fields and screenshot, shared by the first upload and a change. */
+type VoucherForm =
+  | { error: string }
+  | {
+      registrationId: string;
+      image: { bytes: Uint8Array; contentType: string };
+      yapeSecurityCode: string | null;
+      payerNote: string | null;
+    };
+
+async function parseVoucherForm(formData: FormData): Promise<VoucherForm> {
+  const parsed = voucherSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const file = formData.get("voucher");
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "Elige la captura de tu pago." };
+  }
+  if (file.size > MAX_VOUCHER_BYTES) return { error: "La imagen debe pesar hasta 5 MB." };
+  return {
+    registrationId: parsed.data.registrationId,
+    image: { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type },
+    yapeSecurityCode: parsed.data.yapeSecurityCode || null,
+    payerNote: parsed.data.payerNote || null,
+  };
+}
+
+const knownErrorMessage = (error: unknown) =>
+  ERROR_MESSAGES.find(([type]) => error instanceof type)?.[1];
 
 export async function submitVoucherAction(
   _previous: VoucherState,
   formData: FormData,
 ): Promise<VoucherState> {
-  const parsed = voucherSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
-  const file = formData.get("voucher");
-  if (!(file instanceof File) || file.size === 0) {
-    return { status: "error", message: "Elige la captura de tu pago." };
-  }
-  if (file.size > MAX_VOUCHER_BYTES) {
-    return { status: "error", message: "La imagen debe pesar hasta 5 MB." };
-  }
-
-  const { registrationId } = parsed.data;
+  const voucher = await parseVoucherForm(formData);
+  if ("error" in voucher) return { status: "error", message: voucher.error };
   try {
-    await submitVoucher({
-      registrationId,
-      image: { bytes: new Uint8Array(await file.arrayBuffer()), contentType: file.type },
-      yapeSecurityCode: parsed.data.yapeSecurityCode || null,
-      payerNote: parsed.data.payerNote || null,
-    });
+    await submitVoucher(voucher);
   } catch (error) {
-    const known = ERROR_MESSAGES.find(([type]) => error instanceof type);
-    if (known) return { status: "error", message: known[1] };
+    const message = knownErrorMessage(error);
+    if (message) return { status: "error", message };
     throw error;
   }
-  showPaidRegistration(registrationId, "enviado");
+  showPaidRegistration(voucher.registrationId, "enviado");
+}
+
+/** The player sends another screenshot while the first still waits for review. */
+export async function replaceVoucherAction(
+  _previous: VoucherState,
+  formData: FormData,
+): Promise<VoucherState> {
+  const voucher = await parseVoucherForm(formData);
+  if ("error" in voucher) return { status: "error", message: voucher.error };
+  try {
+    await replaceOwnVoucher({ ...voucher, signedInUserId: await currentUserId() });
+  } catch (error) {
+    const message = knownErrorMessage(error);
+    if (message) return { status: "error", message };
+    throw error;
+  }
+  showPaidRegistration(voucher.registrationId, "enviado");
+}
+
+/** The player takes back a screenshot still waiting (a wrong photo); returns an error or null. */
+export async function withdrawVoucherAction(registrationId: string): Promise<string | null> {
+  const id = z.string().min(1).safeParse(registrationId);
+  if (!id.success) return "No encontramos tu inscripción.";
+  try {
+    await withdrawOwnVoucher({ registrationId: id.data, signedInUserId: await currentUserId() });
+  } catch (error) {
+    const message = knownErrorMessage(error);
+    if (message) return message;
+    throw error;
+  }
+  revalidatePath("/", "layout");
+  return null;
 }
 
 export type CreditState = { status: "idle" } | { status: "error"; message: string };

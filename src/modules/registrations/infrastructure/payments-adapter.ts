@@ -1,5 +1,6 @@
 import {
   approveVoucher,
+  deleteVoucherImage,
   attachProviderPaymentId,
   findMercadoPagoPayment,
   mercadoPagoGateway,
@@ -9,11 +10,14 @@ import {
   recordManualPayment,
   recordVoucherPayment,
   rejectVoucher,
+  removeVoucherInReview,
+  replaceVoucherInReview,
   revertApprovedPayments,
   saveVoucherImage,
 } from "@/modules/payments";
 import type {
   ManualPayments,
+  OwnVoucherChanges,
   PaymentReversals,
   MercadoPagoGateway,
   MercadoPagoPaymentRecords,
@@ -33,6 +37,14 @@ export const paymentReversalsAdapter: PaymentReversals = {
 export const voucherPaymentsAdapter: VoucherPayments = {
   storeImage: saveVoucherImage,
   record: (payment, tx) => recordVoucherPayment(payment, toPrismaTx(tx)),
+};
+
+export const ownVoucherChangesAdapter: OwnVoucherChanges = {
+  replaceInReview: (registrationId, voucher, tx) =>
+    replaceVoucherInReview({ registrationId }, voucher, toPrismaTx(tx)),
+  removeInReview: (registrationId, tx) => removeVoucherInReview({ registrationId }, toPrismaTx(tx)),
+  // The change is saved already: a leftover private file is harmless, a failed page is not.
+  deleteImage: (key) => deleteVoucherImage(key).catch(() => undefined),
 };
 
 export const voucherReviewsAdapter: VoucherReviews = {

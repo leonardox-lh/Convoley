@@ -1,4 +1,10 @@
-import { GetObjectCommand, NoSuchKey, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  NoSuchKey,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { env } from "@/lib/env";
 import { validateVoucherImage, type VoucherImage } from "../domain/voucher";
 
@@ -38,6 +44,11 @@ export async function readVoucherImage(key: string) {
     if (error instanceof NoSuchKey) return null;
     throw error;
   }
+}
+
+/** Removes a screenshot the player replaced or took back. */
+export async function deleteVoucherImage(key: string) {
+  await s3().send(new DeleteObjectCommand({ Bucket: env.BUCKET_NAME, Key: VOUCHER_PREFIX + key }));
 }
 
 function createClient() {

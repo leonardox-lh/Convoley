@@ -38,6 +38,7 @@ import {
 } from "./application/player-registrations";
 import { makeApproveVoucher, makeRejectVoucher } from "./application/review-voucher";
 import { makeSubmitVoucher } from "./application/submit-voucher";
+import { makeReplaceOwnVoucher, makeWithdrawOwnVoucher } from "./application/own-voucher";
 import { makeEditOwnDetails, makeGetEditableOwnDetails } from "./application/edit-own-details";
 import { makeEditPlayerDetails } from "./application/edit-player-details";
 import { makeRegisterGuest } from "./application/register-guest";
@@ -53,6 +54,7 @@ import { creditsAdapter } from "./infrastructure/plans-adapter";
 import {
   mercadoPagoGatewayAdapter,
   mercadoPagoRecordsAdapter,
+  ownVoucherChangesAdapter,
   paymentReversalsAdapter,
   paymentsAdapter,
   voucherPaymentsAdapter,
@@ -137,6 +139,19 @@ export const submitVoucher = makeSubmitVoucher({
   vouchers: voucherPaymentsAdapter,
   transactions,
 });
+
+// The player's own screenshot while it waits: change it or take it back.
+const ownVoucherDeps = {
+  events: eventsAdapter,
+  registrations: prismaRegistrationRepository,
+  changes: ownVoucherChangesAdapter,
+  transactions,
+};
+export const replaceOwnVoucher = makeReplaceOwnVoucher({
+  ...ownVoucherDeps,
+  vouchers: voucherPaymentsAdapter,
+});
+export const withdrawOwnVoucher = makeWithdrawOwnVoucher(ownVoucherDeps);
 
 const reviewDeps = {
   events: eventsAdapter,

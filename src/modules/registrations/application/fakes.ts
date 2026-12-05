@@ -9,6 +9,7 @@ import type {
   MercadoPagoPaymentRecords,
   StoredMercadoPagoPayment,
   ManualPayments,
+  OwnVoucherChanges,
   PaymentReversals,
   VoucherPayments,
   VoucherReviews,
@@ -244,6 +245,33 @@ export function fakeVoucherPayments() {
     },
   };
   return { vouchers, stored, recorded };
+}
+
+/** Vouchers waiting for review, keyed by registration, each with its image key. */
+export function fakeOwnVoucherChanges(inReview: Record<string, string>) {
+  const replaced: { registrationId: string; proofFileKey: string }[] = [];
+  const removed: string[] = [];
+  const deletedImages: string[] = [];
+  const changes: OwnVoucherChanges = {
+    replaceInReview: async (registrationId, voucher) => {
+      const previousKey = inReview[registrationId];
+      if (!previousKey) return null;
+      inReview[registrationId] = voucher.proofFileKey;
+      replaced.push({ registrationId, proofFileKey: voucher.proofFileKey });
+      return { previousKey };
+    },
+    removeInReview: async (registrationId) => {
+      const previousKey = inReview[registrationId];
+      if (!previousKey) return null;
+      delete inReview[registrationId];
+      removed.push(registrationId);
+      return { previousKey };
+    },
+    deleteImage: async (key) => {
+      deletedImages.push(key);
+    },
+  };
+  return { changes, replaced, removed, deletedImages };
 }
 
 export function fakeVoucherReviews(inReview: Record<string, string>) {

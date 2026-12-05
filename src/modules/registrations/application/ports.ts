@@ -235,6 +235,23 @@ export interface VoucherPayments {
   ): Promise<void>;
 }
 
+/** The player's own screenshot while it waits for review, owned by the `payments` module. */
+export interface OwnVoucherChanges {
+  /** Returns the replaced image key, or null when no voucher was waiting. */
+  replaceInReview(
+    registrationId: string,
+    voucher: { proofFileKey: string; yapeSecurityCode: string | null; payerNote: string | null },
+    tx: TransactionContext,
+  ): Promise<{ previousKey: string | null } | null>;
+  /** Returns the removed image key, or null when no voucher was waiting. */
+  removeInReview(
+    registrationId: string,
+    tx: TransactionContext,
+  ): Promise<{ previousKey: string | null } | null>;
+  /** Best effort: the change is already saved, a leftover private file harms nobody. */
+  deleteImage(key: string): Promise<void>;
+}
+
 /** Voucher reviews owned by the `payments` module (HU-15). */
 export interface VoucherReviews {
   findInReview(registrationId: string, tx: TransactionContext): Promise<{ id: string } | null>;

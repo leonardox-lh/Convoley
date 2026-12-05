@@ -32,7 +32,11 @@ export {
   recordVoucherPayment,
   type VoucherPaymentInput,
 } from "./infrastructure/prisma-voucher-payment";
-export { readVoucherImage, saveVoucherImage } from "./infrastructure/s3-voucher-storage";
+export {
+  deleteVoucherImage,
+  readVoucherImage,
+  saveVoucherImage,
+} from "./infrastructure/s3-voucher-storage";
 export { MAX_VOUCHER_BYTES } from "./domain/voucher";
 export {
   InvalidSecurityCodeError,
@@ -46,6 +50,8 @@ export {
   listApprovedVoucherKeys,
   listVouchersInReview,
   rejectVoucher,
+  removeVoucherInReview,
+  replaceVoucherInReview,
 } from "./infrastructure/prisma-voucher-review";
 export { signVoucherPath, verifyVoucherSignature } from "./infrastructure/voucher-url";
 

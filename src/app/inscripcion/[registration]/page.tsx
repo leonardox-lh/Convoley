@@ -17,7 +17,10 @@ import {
   findLastVoucherRejection,
   getMercadoPagoStatus,
   isMercadoPagoConfigured,
+  listApprovedVoucherKeys,
+  listVouchersInReview,
   MAX_VOUCHER_BYTES,
+  signVoucherPath,
 } from "@/modules/payments";
 import { getBalance, getCreditBalance } from "@/modules/plans";
 import { findRegistrationOverview } from "@/modules/registrations";
@@ -40,6 +43,7 @@ import { CheckInQr } from "./check-in-qr";
 import { PAYER_NOTE_MAX_LENGTH } from "./payer-note";
 import { PayWithCreditForm } from "./pay-with-credit-form";
 import { MercadoPagoCheckout } from "./mercado-pago-checkout";
+import { OwnVoucher } from "./own-voucher";
 import { VoucherForm } from "./voucher-form";
 
 // A private link: keep it out of search engines and link previews' indexes.
@@ -93,6 +97,8 @@ async function RegistrationContent({ params, searchParams }: Props) {
       ? await getBalance({ clubId: event.clubId, userId: ownerId })
       : 0;
   const club = await getClubProfile(event.clubSlug);
+  // Only the registration's own account sees its screenshot: the link travels through WhatsApp.
+  const ownVoucherUrl = ownerId ? await findOwnVoucherUrl(registration) : null;
   const canSignInForFunds =
     awaitingPayment && registration.userId !== null && !ownerId && isGoogleSignInEnabled;
 
@@ -164,6 +170,15 @@ async function RegistrationContent({ params, searchParams }: Props) {
       )}
       {registration.status === "in_review" && (
         <p className="text-sm text-zinc-500">El organizador está revisando tu pago.</p>
+      )}
+      {ownVoucherUrl && (
+        <OwnVoucher
+          registrationId={registration.id}
+          imageUrl={ownVoucherUrl}
+          editable={registration.status === "in_review"}
+          maxBytes={MAX_VOUCHER_BYTES}
+          noteMaxLength={PAYER_NOTE_MAX_LENGTH}
+        />
       )}
       {registration.status !== "waitlisted" &&
         registration.status !== "cancelled" &&
@@ -318,6 +333,17 @@ async function mercadoPagoCheckout(clubSlug: string, priceCents: number) {
   if (!club || !status) return null;
   // HU-22: the same fee the charge adds, shown before paying.
   return { ...status, serviceFeeCents: await serviceFeeFor(club.id, priceCents) };
+}
+
+/** The player's screenshot waiting for review or already approved, as a signed path. */
+async function findOwnVoucherUrl(registration: { id: string; status: string }) {
+  const key =
+    registration.status === "in_review"
+      ? (await listVouchersInReview([registration.id])).get(registration.id)?.proofFileKey
+      : registration.status === "paid"
+        ? (await listApprovedVoucherKeys([registration.id])).get(registration.id)
+        : null;
+  return key ? signVoucherPath(key) : null;
 }
 
 /** After a rejection the player is back to "pending payment": tell them why (HU-15). */

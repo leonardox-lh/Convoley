@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { PaymentOwner, PaymentOwnerKey } from "../domain/payment";
+import { parseSecurityCode } from "../domain/voucher";
 
 type Client = Prisma.TransactionClient;
 
@@ -96,4 +97,45 @@ export async function listApprovedVoucherKeys(
       row.proofFileKey as string,
     ]),
   );
+}
+
+/** The screenshot still waiting for review, with its image key. */
+function voucherStillInReview(owner: PaymentOwner, tx: Client) {
+  return tx.payment.findFirst({
+    where: { ...owner, method: "voucher", status: "in_review" },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, proofFileKey: true },
+  });
+}
+
+/**
+ * The player swaps the screenshot they sent while the organizer hasn't reviewed it yet.
+ * Returns the replaced image key, or null when nothing was waiting.
+ */
+export async function replaceVoucherInReview(
+  owner: PaymentOwner,
+  voucher: { proofFileKey: string; yapeSecurityCode: string | null; payerNote: string | null },
+  tx: Client,
+): Promise<{ previousKey: string | null } | null> {
+  const current = await voucherStillInReview(owner, tx);
+  if (!current) return null;
+  await tx.payment.update({
+    where: { id: current.id },
+    data: { ...voucher, yapeSecurityCode: parseSecurityCode(voucher.yapeSecurityCode) },
+  });
+  return { previousKey: current.proofFileKey };
+}
+
+/**
+ * The player takes back a screenshot nobody reviewed yet (a wrong photo): no money was
+ * verified, so the row goes away. Returns its image key, or null when nothing was waiting.
+ */
+export async function removeVoucherInReview(
+  owner: PaymentOwner,
+  tx: Client,
+): Promise<{ previousKey: string | null } | null> {
+  const current = await voucherStillInReview(owner, tx);
+  if (!current) return null;
+  await tx.payment.delete({ where: { id: current.id } });
+  return { previousKey: current.proofFileKey };
 }
