@@ -59,7 +59,6 @@ export function RegistrationForm({
         <p className="text-sm text-zinc-500">
           Si se libera un cupo, pasas automáticamente a la lista y te toca pagar.
         </p>
-        <RegistrationLink registrationId={state.registrationId} />
         {profile && (
           <Link href="/mis-inscripciones" className="text-sm underline underline-offset-4">
             Ver mis inscripciones
@@ -92,7 +91,6 @@ export function RegistrationForm({
         >
           Ya pagué: subir mi captura
         </Link>
-        <RegistrationLink registrationId={state.registrationId} />
         {profile && (
           <Link href="/mis-inscripciones" className="text-sm underline underline-offset-4">
             Ver mis inscripciones
@@ -190,17 +188,5 @@ export function RegistrationForm({
         </Button>
       </form>
     </section>
-  );
-}
-
-/** Guests have no account: this private link is how they come back to their sign-up. */
-function RegistrationLink({ registrationId }: { registrationId: string }) {
-  return (
-    <p className="text-xs text-zinc-500">
-      Guarda este link para ver tu inscripción después:{" "}
-      <Link href={`/inscripcion/${registrationId}`} className="break-all underline">
-        /inscripcion/{registrationId}
-      </Link>
-    </p>
   );
 }
