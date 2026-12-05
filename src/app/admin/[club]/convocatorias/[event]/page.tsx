@@ -10,7 +10,7 @@ import { z } from "zod";
 import { cn } from "@/lib/utils";
 import { can, clubLogoPath, getClubProfile } from "@/modules/clubs";
 import { getOrganizerEvent, teamSize } from "@/modules/events";
-import { listVouchersInReview, signVoucherPath } from "@/modules/payments";
+import { listApprovedVoucherKeys, listVouchersInReview, signVoucherPath } from "@/modules/payments";
 import {
   REJECTION_REASON_MAX_LENGTH,
   listEventRegistrations,
@@ -32,6 +32,7 @@ import { RegistrationActions } from "./registration-actions";
 import { RegistrationFilters } from "./registration-filters";
 import { FLYER_STYLES, IMAGE_STYLES } from "./flyer/flyer-styles";
 import { ShareImageGrid, ShareImageSection } from "./share-image-section";
+import { VoucherLink } from "../../voucher-link";
 import { VoucherReview } from "./voucher-review";
 
 type Props = PageProps<"/admin/[club]/convocatorias/[event]">;
@@ -87,9 +88,10 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
     ...listed.filter((registration) => registration.status === "waitlisted"),
   ];
   const waitlistStart = registrations.findIndex((r) => r.status === "waitlisted");
-  const vouchers = await listVouchersInReview(
-    registrations.filter((r) => r.status === "in_review").map((r) => r.id),
-  );
+  const [vouchers, approvedVouchers] = await Promise.all([
+    listVouchersInReview(registrations.filter((r) => r.status === "in_review").map((r) => r.id)),
+    listApprovedVoucherKeys(registrations.filter((r) => r.status === "paid").map((r) => r.id)),
+  ]);
   const voucherViews = new Map(
     [...vouchers].map(([registrationId, voucher]) => [
       registrationId,
@@ -271,14 +273,22 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
                       )}
                     </PlayerDetailsTrigger>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span
-                        className={cn(
-                          "rounded-full px-2 py-0.5 text-xs font-medium",
-                          REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
+                      <div className="flex items-center gap-1">
+                        {approvedVouchers.has(registration.id) && (
+                          <VoucherLink
+                            proofFileKey={approvedVouchers.get(registration.id)!}
+                            playerName={registration.firstName}
+                          />
                         )}
-                      >
-                        {STATUS_LABELS[registration.status]}
-                      </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-xs font-medium",
+                            REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
+                          )}
+                        >
+                          {STATUS_LABELS[registration.status]}
+                        </span>
+                      </div>
                       {registration.checkedInAt && (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                           Asistió

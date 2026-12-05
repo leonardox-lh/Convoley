@@ -9,12 +9,13 @@ import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { findClubBySlug } from "@/modules/clubs";
 import { listEventSummaries } from "@/modules/events";
-import { listVouchersInReview, signVoucherPath } from "@/modules/payments";
+import { listApprovedVoucherKeys, listVouchersInReview, signVoucherPath } from "@/modules/payments";
 import { REJECTION_REASON_MAX_LENGTH } from "@/modules/registrations";
 import { listOrders, type OrderFilter } from "@/modules/store";
 import { ORDER_STATUS_BADGE_CLASSES, ORDER_STATUS_LABELS } from "../../../order-status";
 import { BLUE_OUTLINE_BUTTON } from "../(panel)/panel-buttons";
 import { requireOrganizer } from "../require-organizer";
+import { VoucherLink } from "../voucher-link";
 import { OrderActions } from "./order-actions";
 import { StatusFilter } from "./status-filter";
 
@@ -50,9 +51,15 @@ async function OrdersContent({ params, searchParams }: Props) {
   if (!club) notFound();
   const estado = filterSchema.parse((await searchParams).estado);
   const orders = await listOrders(club.id, estado ? FILTERS[estado]!.filter : null);
-  const [vouchers, pickups] = await Promise.all([
+  const [vouchers, approvedVouchers, pickups] = await Promise.all([
     listVouchersInReview(
       orders.filter((order) => order.status === "in_review").map((order) => order.id),
+      "orderId",
+    ),
+    listApprovedVoucherKeys(
+      orders
+        .filter((order) => order.status === "paid" || order.status === "delivered")
+        .map((order) => order.id),
       "orderId",
     ),
     listEventSummaries([...new Set(orders.map((order) => order.pickupEventId))]),
@@ -99,14 +106,22 @@ async function OrdersContent({ params, searchParams }: Props) {
                       {order.phone.replace(/^\+51/, "")}
                     </a>
                   </div>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      ORDER_STATUS_BADGE_CLASSES[order.status],
+                  <div className="flex shrink-0 items-center gap-1">
+                    {approvedVouchers.has(order.id) && (
+                      <VoucherLink
+                        proofFileKey={approvedVouchers.get(order.id)!}
+                        playerName={order.firstName}
+                      />
                     )}
-                  >
-                    {ORDER_STATUS_LABELS[order.status]}
-                  </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                        ORDER_STATUS_BADGE_CLASSES[order.status],
+                      )}
+                    >
+                      {ORDER_STATUS_LABELS[order.status]}
+                    </span>
+                  </div>
                 </div>
                 <ul className="flex flex-col gap-1 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm">
                   {order.items.map((item, index) => (

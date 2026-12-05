@@ -74,3 +74,26 @@ export async function findLastVoucherRejection(owner: PaymentOwner): Promise<str
   });
   return last?.status === "rejected" ? last.rejectionReason : null;
 }
+
+/** Approved vouchers' image keys, so the organizer can see the screenshot again after approving. */
+export async function listApprovedVoucherKeys(
+  ownerIds: string[],
+  key: PaymentOwnerKey = "registrationId",
+): Promise<Map<string, string>> {
+  if (ownerIds.length === 0) return new Map();
+  const rows = await db.payment.findMany({
+    where: {
+      [key]: { in: ownerIds },
+      method: "voucher",
+      status: "approved",
+      proofFileKey: { not: null },
+    },
+    select: { [key]: true, proofFileKey: true },
+  });
+  return new Map(
+    rows.map((row) => [
+      (row as unknown as Record<PaymentOwnerKey, string>)[key],
+      row.proofFileKey as string,
+    ]),
+  );
+}

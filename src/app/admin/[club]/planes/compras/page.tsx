@@ -8,13 +8,14 @@ import { formatWeekdayDateInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { findClubBySlug } from "@/modules/clubs";
-import { listVouchersInReview, signVoucherPath } from "@/modules/payments";
+import { listApprovedVoucherKeys, listVouchersInReview, signVoucherPath } from "@/modules/payments";
 import { listPlanPurchases, purchaseStanding, type PurchaseStanding } from "@/modules/plans";
 import { PURCHASE_STANDING_BADGE_CLASSES, PURCHASE_STANDING_LABELS } from "../../../../plan-terms";
 import { PlanVoucherReview } from "../../(panel)/planes/voucher-review";
 import { BLUE_OUTLINE_BUTTON } from "../../(panel)/panel-buttons";
 import { StatusFilter } from "../../pedidos/status-filter";
 import { requireOrganizer } from "../../require-organizer";
+import { VoucherLink } from "../../voucher-link";
 
 type Props = PageProps<"/admin/[club]/planes/compras">;
 
@@ -53,10 +54,18 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
   const purchases = (await listPlanPurchases(club.id)).filter(
     (purchase) => !estado || purchaseStanding(purchase, now) === FILTERS[estado],
   );
-  const vouchers = await listVouchersInReview(
-    purchases.filter((purchase) => purchase.status === "in_review").map((purchase) => purchase.id),
-    "planPurchaseId",
-  );
+  const [vouchers, approvedVouchers] = await Promise.all([
+    listVouchersInReview(
+      purchases
+        .filter((purchase) => purchase.status === "in_review")
+        .map((purchase) => purchase.id),
+      "planPurchaseId",
+    ),
+    listApprovedVoucherKeys(
+      purchases.filter((purchase) => purchase.status === "active").map((purchase) => purchase.id),
+      "planPurchaseId",
+    ),
+  ]);
   const basePath = `/admin/${clubSlug}/planes/compras`;
 
   return (
@@ -103,14 +112,22 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
                       </a>
                     )}
                   </div>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      PURCHASE_STANDING_BADGE_CLASSES[standing],
+                  <div className="flex shrink-0 items-center gap-1">
+                    {approvedVouchers.has(purchase.id) && (
+                      <VoucherLink
+                        proofFileKey={approvedVouchers.get(purchase.id)!}
+                        playerName={purchase.firstName}
+                      />
                     )}
-                  >
-                    {PURCHASE_STANDING_LABELS[standing]}
-                  </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                        PURCHASE_STANDING_BADGE_CLASSES[standing],
+                      )}
+                    >
+                      {PURCHASE_STANDING_LABELS[standing]}
+                    </span>
+                  </div>
                 </div>
                 <div className="flex items-start gap-3 rounded-xl bg-secondary/60 px-3 py-2.5 text-sm">
                   <Ticket className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />

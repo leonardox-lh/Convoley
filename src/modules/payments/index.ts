@@ -43,6 +43,7 @@ export {
   approveVoucher,
   findLastVoucherRejection,
   findVoucherInReview,
+  listApprovedVoucherKeys,
   listVouchersInReview,
   rejectVoucher,
 } from "./infrastructure/prisma-voucher-review";
