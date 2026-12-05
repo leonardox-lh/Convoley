@@ -8,12 +8,11 @@ import {
   type ImageBrand,
 } from "../../imagen/image-header";
 import { Ball } from "../../flyer/flyer-image";
-import { heavy, NIGHT, posterBackground, SOFT_BLUE } from "../../imagen/poster-style";
+import { PosterBackdrop } from "../../imagen/poster-backdrop";
+import { heavy, NIGHT, type PosterLook } from "../../imagen/poster-style";
 
 type Props = ImageBrand & { gameDay: GameDay };
 
-const CARD = "rgba(255,255,255,0.08)";
-const CARD_BORDER = "rgba(255,255,255,0.12)";
 const LONG_NAME_CHARS = 14;
 const IMAGE_WIDTH_PX = 1080;
 const PHOTO_SIDE_MARGIN_PX = 56;
@@ -51,26 +50,30 @@ function Frame(props: ImageBrand & { children: React.ReactNode; clubRowEnd?: Rea
         flexDirection: "column",
         position: "relative",
         overflow: "hidden",
-        color: "white",
-        ...posterBackground(props.primary),
+        color: props.look.ink,
+        ...props.look.background,
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          right: 0,
-          width: BACKDROP_BALL_SIZE_PX,
-          height: BACKDROP_BALL_SIZE_PX,
-          display: "flex",
-          opacity: BACKDROP_BALL_OPACITY,
-        }}
-      >
-        <Ball size={BACKDROP_BALL_SIZE_PX} primary={props.primary} secondary={props.secondary} />
-      </div>
+      {props.look.style === "electrico" ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            right: 0,
+            width: BACKDROP_BALL_SIZE_PX,
+            height: BACKDROP_BALL_SIZE_PX,
+            display: "flex",
+            opacity: BACKDROP_BALL_OPACITY,
+          }}
+        >
+          <Ball size={BACKDROP_BALL_SIZE_PX} primary={props.primary} secondary={props.secondary} />
+        </div>
+      ) : (
+        <PosterBackdrop look={props.look} primary={props.primary} secondary={props.secondary} />
+      )}
       <ImageHeader {...props} />
       {props.children}
-      <ImageFooter />
+      <ImageFooter look={props.look} />
     </div>
   );
 }
@@ -121,7 +124,12 @@ function StatCells(props: { cells: [string, React.CSSProperties][]; width: numbe
   );
 }
 
-function SectionTitle(props: { children: React.ReactNode; columns?: string[]; statWidth: number }) {
+function SectionTitle(props: {
+  children: React.ReactNode;
+  columns?: string[];
+  statWidth: number;
+  look: PosterLook;
+}) {
   return (
     <div
       style={{
@@ -131,13 +139,24 @@ function SectionTitle(props: { children: React.ReactNode; columns?: string[]; st
         marginTop: 8,
       }}
     >
-      <span style={{ display: "flex", flex: 1, fontSize: 26, letterSpacing: 6, color: SOFT_BLUE }}>
+      <span
+        style={{
+          display: "flex",
+          flex: 1,
+          fontSize: 26,
+          letterSpacing: 6,
+          color: props.look.softInk,
+        }}
+      >
         {props.children}
       </span>
       {props.columns && (
         <StatCells
           width={props.statWidth}
-          cells={props.columns.map((column) => [column, { fontSize: 22, color: SOFT_BLUE }])}
+          cells={props.columns.map((column) => [
+            column,
+            { fontSize: 22, color: props.look.softInk },
+          ])}
         />
       )}
     </div>
@@ -149,7 +168,7 @@ function SectionTitle(props: { children: React.ReactNode; columns?: string[]; st
  * empty boxes while it hasn't been played. Shared again after each result (Satori: flex everywhere).
  */
 export function ScheduleImage(props: Props & { row: number }) {
-  const { gameDay, row } = props;
+  const { gameDay, row, look } = props;
   const nameOf = new Map(gameDay.teams.map((team) => [team.number, team.name]));
   const gap = Math.round(row * ROW_GAP_RATIO);
   const font = Math.round(row * 0.44);
@@ -172,10 +191,9 @@ export function ScheduleImage(props: Props & { row: number }) {
         height: row * 0.72,
         borderRadius: row * 0.2,
         fontSize: matchFont * 1.15,
-        background:
-          score === null ? "transparent" : won ? props.secondary : "rgba(255,255,255,0.14)",
-        border: `2px solid ${score === null ? "rgba(255,255,255,0.35)" : "transparent"}`,
-        ...heavy(won ? NIGHT : "white"),
+        background: score === null ? "transparent" : won ? props.secondary : look.card,
+        border: `2px solid ${score === null ? look.faint : "transparent"}`,
+        ...heavy(won ? NIGHT : look.ink),
       }}
     >
       {score ?? ""}
@@ -193,7 +211,7 @@ export function ScheduleImage(props: Props & { row: number }) {
           padding: `0 ${SCHEDULE_SIDE_PADDING_PX}px 24px`,
         }}
       >
-        <SectionTitle statWidth={statWidth} columns={["PJ", "GAN.", "DIF."]}>
+        <SectionTitle look={look} statWidth={statWidth} columns={["PJ", "GAN.", "DIF."]}>
           TABLA DE POSICIONES
         </SectionTitle>
         {gameDay.standings.map((standing, index) => {
@@ -208,9 +226,11 @@ export function ScheduleImage(props: Props & { row: number }) {
                 height: row,
                 padding: `0 ${ROW_SIDE_PADDING_PX}px`,
                 borderRadius: row * 0.26,
-                background: leader ? props.primary : CARD,
-                border: `1px solid ${leader ? props.primary : CARD_BORDER}`,
-                boxShadow: leader ? `0 0 40px ${props.primary}` : "none",
+                // The leader's row is the club color in every look, so its text is always white.
+                color: leader ? "white" : look.ink,
+                background: leader ? props.primary : look.card,
+                border: `1px solid ${leader ? props.primary : look.cardBorder}`,
+                boxShadow: leader && look.glow ? `0 0 40px ${props.primary}` : "none",
               }}
             >
               <span
@@ -222,20 +242,27 @@ export function ScheduleImage(props: Props & { row: number }) {
                   height: row * 0.6,
                   borderRadius: 999,
                   fontSize: font * 0.8,
-                  background: leader ? props.secondary : "rgba(255,255,255,0.12)",
-                  color: leader ? NIGHT : SOFT_BLUE,
+                  background: leader ? props.secondary : look.card,
+                  color: leader ? NIGHT : look.softInk,
                 }}
               >
                 {index + 1}
               </span>
-              <span style={{ ...ellipsis, flex: 1, fontSize: font * 1.05, ...heavy("white") }}>
+              <span
+                style={{
+                  ...ellipsis,
+                  flex: 1,
+                  fontSize: font * 1.05,
+                  ...heavy(leader ? "white" : look.ink),
+                }}
+              >
                 {nameOf.get(standing.teamNumber)}
               </span>
               <StatCells
                 width={statWidth}
                 cells={[
                   [String(standing.played), { fontSize: font, opacity: 0.75 }],
-                  [String(standing.won), { fontSize: font, ...heavy("white") }],
+                  [String(standing.won), { fontSize: font, ...heavy(leader ? "white" : look.ink) }],
                   [signed(pointDifference(standing)), { fontSize: font, opacity: 0.75 }],
                 ]}
               />
@@ -243,7 +270,9 @@ export function ScheduleImage(props: Props & { row: number }) {
           );
         })}
 
-        <SectionTitle statWidth={statWidth}>PARTIDOS</SectionTitle>
+        <SectionTitle look={look} statWidth={statWidth}>
+          PARTIDOS
+        </SectionTitle>
         {gameDay.matches.map((match) => {
           const played = match.homeScore !== null && match.awayScore !== null;
           const homeWon = played && (match.homeScore as number) > (match.awayScore as number);
@@ -258,8 +287,8 @@ export function ScheduleImage(props: Props & { row: number }) {
                 height: row,
                 padding: `0 ${ROW_SIDE_PADDING_PX}px`,
                 borderRadius: row * 0.26,
-                background: match.isFinal ? "rgba(250,204,21,0.12)" : CARD,
-                border: `${match.isFinal ? 2 : 1}px solid ${match.isFinal ? props.secondary : CARD_BORDER}`,
+                background: match.isFinal ? "rgba(250,204,21,0.12)" : look.card,
+                border: `${match.isFinal ? 2 : 1}px solid ${match.isFinal ? props.secondary : look.cardBorder}`,
               }}
             >
               <span
@@ -268,7 +297,7 @@ export function ScheduleImage(props: Props & { row: number }) {
                   width: matchFont * 2.2,
                   fontSize: matchFont * 0.62,
                   letterSpacing: 2,
-                  color: match.isFinal ? props.secondary : SOFT_BLUE,
+                  color: match.isFinal ? look.accent : look.softInk,
                 }}
               >
                 {match.isFinal ? "FINAL" : `P${groupIndex + 1}/${groupCount}`}
@@ -278,13 +307,13 @@ export function ScheduleImage(props: Props & { row: number }) {
                   ...ellipsis,
                   flex: 1,
                   fontSize: matchFont,
-                  ...heavy(played && !homeWon ? "rgba(255,255,255,0.6)" : "white"),
+                  ...heavy(played && !homeWon ? look.faint : look.ink),
                 }}
               >
                 {nameOf.get(match.homeTeam)}
               </span>
               {scoreBox(match.homeScore, homeWon)}
-              <span style={{ display: "flex", fontSize: matchFont, color: SOFT_BLUE }}>–</span>
+              <span style={{ display: "flex", fontSize: matchFont, color: look.softInk }}>–</span>
               {scoreBox(match.awayScore, played && !homeWon)}
               <span
                 style={{
@@ -292,7 +321,7 @@ export function ScheduleImage(props: Props & { row: number }) {
                   flex: 1,
                   textAlign: "right",
                   fontSize: matchFont,
-                  ...heavy(played && homeWon ? "rgba(255,255,255,0.6)" : "white"),
+                  ...heavy(played && homeWon ? look.faint : look.ink),
                 }}
               >
                 {nameOf.get(match.awayTeam)}
@@ -428,7 +457,7 @@ export function ChampionImage(
   const nameOf = new Map(gameDay.teams.map((team) => [team.number, team.name]));
   const banner = <ChampionBanner name={name} />;
   return (
-    <Frame {...props} clubRowEnd={<ChampionLabel color={props.secondary} />}>
+    <Frame {...props} clubRowEnd={<ChampionLabel color={props.look.accent} />}>
       <div
         style={{
           display: "flex",
@@ -501,6 +530,8 @@ export function ChampionImage(
               padding: "14px 36px",
               borderRadius: 999,
               fontSize: 32,
+              // On the navy glass plate in every look.
+              color: "white",
               background: GLASS_PLATE,
               border: `2px solid ${GLASS_EDGE}`,
             }}

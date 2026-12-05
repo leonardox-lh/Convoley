@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getOrganizerEvent, positionSlots } from "@/modules/events";
 import { buildRoster, listEventRegistrations } from "@/modules/registrations";
 import { requireOrganizer } from "../../../require-organizer";
+import { requestedFlyerStyle } from "../flyer/flyer-styles";
 import { loadImageBrand } from "./image-assets";
 import { LIST_IMAGE_FORMATS, listImageLayout, type ListImageFormat } from "./image-layout";
 import { ListImage, rosterLines } from "./list-image";
@@ -21,7 +22,7 @@ export async function GET(
   if (!(await requireOrganizer(clubSlug, "run_game_day")))
     return new Response(null, { status: 404 });
   const event = await getOrganizerEvent({ clubSlug, eventId });
-  const brand = event && (await loadImageBrand(clubSlug, event));
+  const brand = event && (await loadImageBrand(clubSlug, event, requestedFlyerStyle(request)));
   if (!event || !brand) return new Response(null, { status: 404 });
 
   const format = formatSchema.parse(new URL(request.url).searchParams.get("formato"));

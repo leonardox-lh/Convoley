@@ -2,12 +2,10 @@ import type { PositionSlots, Roster } from "@/modules/registrations";
 import { POSITION_LABELS } from "../../../../../player-labels";
 import { ImageFooter, ImageHeader, type ImageBrand } from "./image-header";
 import type { listImageLayout } from "./image-layout";
-import { heavy, NIGHT, posterBackground } from "./poster-style";
+import { PosterBackdrop } from "./poster-backdrop";
+import { heavy, NIGHT, type PosterLook } from "./poster-style";
 
 const PAID_GREEN = "#22c55e";
-const TILE = "rgba(255,255,255,0.08)";
-const TILE_BORDER = "rgba(255,255,255,0.12)";
-const FREE_TEXT = "rgba(255,255,255,0.45)";
 const ROW_GAP_PX = 8;
 const MAX_ROW_STRETCH = 1.25;
 
@@ -117,10 +115,13 @@ export function ListImage(
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        color: "white",
-        ...posterBackground(props.primary),
+        position: "relative",
+        overflow: "hidden",
+        color: props.look.ink,
+        ...props.look.background,
       }}
     >
+      <PosterBackdrop look={props.look} primary={props.primary} secondary={props.secondary} />
       <ImageHeader
         {...props}
         badge={{ value: String(roster.players.length), label: "INSCRITOS" }}
@@ -133,6 +134,7 @@ export function ListImage(
                 key={`${line.label}-${line.name}`}
                 line={line}
                 layout={layout}
+                look={props.look}
                 primary={props.primary}
                 secondary={props.secondary}
               />
@@ -140,13 +142,19 @@ export function ListImage(
           </div>
         ))}
       </div>
-      <ImageFooter />
+      <ImageFooter look={props.look} />
     </div>
   );
 }
 
-function ListLine(props: { line: Line; layout: Layout; primary: string; secondary: string }) {
-  const { line, layout } = props;
+function ListLine(props: {
+  line: Line;
+  layout: Layout;
+  look: PosterLook;
+  primary: string;
+  secondary: string;
+}) {
+  const { line, layout, look } = props;
   if (line.heading) {
     return (
       <div
@@ -157,7 +165,7 @@ function ListLine(props: { line: Line; layout: Layout; primary: string; secondar
           paddingBottom: ROW_GAP_PX + 4,
           fontSize: Math.round(layout.fontPx * 0.85),
           letterSpacing: 4,
-          ...heavy(props.secondary),
+          ...heavy(look.accent),
         }}
       >
         {line.name}
@@ -184,9 +192,9 @@ function ListLine(props: { line: Line; layout: Layout; primary: string; secondar
           gap: 14,
           padding: "0 14px 0 10px",
           borderRadius: 14,
-          background: line.free ? "transparent" : TILE,
-          border: line.free ? `2px dashed ${TILE_BORDER}` : `1px solid ${TILE_BORDER}`,
-          color: line.free ? FREE_TEXT : "white",
+          background: line.free ? "transparent" : look.card,
+          border: line.free ? `2px dashed ${look.cardBorder}` : `1px solid ${look.cardBorder}`,
+          color: line.free ? look.faint : look.ink,
           fontSize: layout.fontPx,
         }}
       >
@@ -199,8 +207,8 @@ function ListLine(props: { line: Line; layout: Layout; primary: string; secondar
             height: badgePx,
             padding: "0 6px",
             borderRadius: 999,
-            background: line.free ? TILE : line.waitlist ? props.secondary : props.primary,
-            color: line.waitlist ? NIGHT : line.free ? FREE_TEXT : "white",
+            background: line.free ? look.card : line.waitlist ? props.secondary : props.primary,
+            color: line.waitlist ? NIGHT : line.free ? look.faint : "white",
             fontSize: Math.round(badgePx * 0.5),
           }}
         >
@@ -226,7 +234,7 @@ function ListLine(props: { line: Line; layout: Layout; primary: string; secondar
               flexShrink: 0,
               fontSize: Math.round(layout.fontPx * 0.55),
               letterSpacing: 1.5,
-              color: line.free ? FREE_TEXT : props.secondary,
+              color: line.free ? look.faint : look.accent,
             }}
           >
             {line.position.toUpperCase()}

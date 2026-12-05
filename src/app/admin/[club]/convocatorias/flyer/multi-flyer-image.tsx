@@ -1,5 +1,6 @@
 import { ConvoleyWordmark } from "../[event]/imagen/convoley-wordmark";
-import { heavy, NIGHT, posterBackground, SOFT_BLUE } from "../[event]/imagen/poster-style";
+import { PosterBackdrop } from "../[event]/imagen/poster-backdrop";
+import { glowIn, heavy, type PosterLook } from "../[event]/imagen/poster-style";
 import { Ball, ClubBadge, FlyerIcon, SpeedArcs } from "../[event]/flyer/flyer-image";
 
 export interface MultiFlyerEvent {
@@ -17,6 +18,7 @@ export interface MultiFlyerDetails {
   secondary: string;
   clubName: string;
   logo: string | null;
+  look: PosterLook;
   width: number;
   height: number;
 }
@@ -44,8 +46,8 @@ export function multiFlyerHeight(eventCount: number) {
   );
 }
 
-function EventCard(props: { event: MultiFlyerEvent; unit: number; secondary: string }) {
-  const { event, unit } = props;
+function EventCard(props: { event: MultiFlyerEvent; unit: number; look: PosterLook }) {
+  const { event, unit, look } = props;
   return (
     <div
       style={{
@@ -55,26 +57,26 @@ function EventCard(props: { event: MultiFlyerEvent; unit: number; secondary: str
         height: CARD_HEIGHT * unit,
         padding: `0 ${28 * unit}px`,
         borderRadius: 28 * unit,
-        background: "rgba(255,255,255,0.08)",
-        border: `${2 * unit}px solid rgba(255,255,255,0.18)`,
+        background: look.card,
+        border: `${2 * unit}px solid ${look.cardBorder}`,
       }}
     >
       <div
         style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, gap: 4 * unit }}
       >
-        <span style={{ display: "block", fontSize: 40 * unit, ...ONE_LINE, ...heavy("white") }}>
+        <span style={{ display: "block", fontSize: 40 * unit, ...ONE_LINE, ...heavy(look.ink) }}>
           {event.title}
         </span>
-        <span style={{ ...ICON_ROW(unit), fontSize: 30 * unit, ...heavy("white") }}>
-          <FlyerIcon kind="date" size={28 * unit} color={props.secondary} />
+        <span style={{ ...ICON_ROW(unit), fontSize: 30 * unit, ...heavy(look.ink) }}>
+          <FlyerIcon kind="date" size={28 * unit} color={look.accent} />
           {event.date}
         </span>
-        <span style={{ ...ICON_ROW(unit), fontSize: 28 * unit, color: SOFT_BLUE }}>
-          <FlyerIcon kind="time" size={26 * unit} color={props.secondary} />
+        <span style={{ ...ICON_ROW(unit), fontSize: 28 * unit, color: look.softInk }}>
+          <FlyerIcon kind="time" size={26 * unit} color={look.accent} />
           {event.time}
         </span>
-        <span style={{ ...ICON_ROW(unit), fontSize: 28 * unit, color: SOFT_BLUE }}>
-          <FlyerIcon kind="venue" size={26 * unit} color={props.secondary} />
+        <span style={{ ...ICON_ROW(unit), fontSize: 28 * unit, color: look.softInk }}>
+          <FlyerIcon kind="venue" size={26 * unit} color={look.accent} />
           <span style={{ display: "block", flex: 1, minWidth: 0, ...ONE_LINE }}>{event.venue}</span>
         </span>
       </div>
@@ -92,9 +94,9 @@ function EventCard(props: { event: MultiFlyerEvent; unit: number; secondary: str
             display: "flex",
             padding: `${8 * unit}px ${20 * unit}px`,
             borderRadius: 18 * unit,
-            background: "white",
+            background: look.chip.background,
             fontSize: 38 * unit,
-            ...heavy(NIGHT),
+            ...heavy(look.chip.color),
           }}
         >
           {event.price}
@@ -104,7 +106,7 @@ function EventCard(props: { event: MultiFlyerEvent; unit: number; secondary: str
             display: "flex",
             textAlign: "right",
             fontSize: 26 * unit,
-            ...heavy(props.secondary),
+            ...heavy(look.accent),
           }}
         >
           {event.spots}
@@ -116,7 +118,7 @@ function EventCard(props: { event: MultiFlyerEvent; unit: number; secondary: str
 
 /** Several upcoming events of the club in one poster, same look as the single flyer (HU-37). */
 export function MultiFlyerImage(props: MultiFlyerDetails) {
-  const { width } = props;
+  const { width, look } = props;
   const unit = width / 1080;
   const padding = 64 * unit;
 
@@ -129,18 +131,25 @@ export function MultiFlyerImage(props: MultiFlyerDetails) {
         flexDirection: "column",
         position: "relative",
         overflow: "hidden",
-        color: "white",
-        ...posterBackground(props.primary),
+        color: look.ink,
+        ...look.background,
       }}
     >
-      <SpeedArcs width={width} height={HEADER_HEIGHT * 2 * unit} primary={props.primary} />
-      <Ball size={width * BALL_RATIO} primary={props.primary} secondary={props.secondary} />
+      {look.style === "electrico" ? (
+        <>
+          <SpeedArcs width={width} height={HEADER_HEIGHT * 2 * unit} primary={props.primary} />
+          <Ball size={width * BALL_RATIO} primary={props.primary} secondary={props.secondary} />
+        </>
+      ) : (
+        <PosterBackdrop look={look} primary={props.primary} secondary={props.secondary} />
+      )}
       <ClubBadge
         clubName={props.clubName}
         logo={props.logo}
         unit={unit}
         padding={padding}
         secondary={props.secondary}
+        {...(!look.glow && { ink: look.ink })}
       />
 
       <div
@@ -161,11 +170,15 @@ export function MultiFlyerImage(props: MultiFlyerDetails) {
             transform: "skewX(-8deg)",
           }}
         >
-          <span style={{ display: "flex", ...heavy("white", TITLE_GLOW) }}>PRÓXIMAS</span>
-          <span style={{ display: "flex", ...heavy(props.secondary, TITLE_GLOW) }}>FECHAS</span>
+          <span style={{ display: "flex", ...heavy(look.ink, glowIn(look, TITLE_GLOW)) }}>
+            PRÓXIMAS
+          </span>
+          <span style={{ display: "flex", ...heavy(look.accent, glowIn(look, TITLE_GLOW)) }}>
+            FECHAS
+          </span>
         </div>
         {props.events.map((event, index) => (
-          <EventCard key={index} event={event} unit={unit} secondary={props.secondary} />
+          <EventCard key={index} event={event} unit={unit} look={look} />
         ))}
       </div>
 
@@ -178,7 +191,7 @@ export function MultiFlyerImage(props: MultiFlyerDetails) {
           opacity: 0.85,
         }}
       >
-        <ConvoleyWordmark height={40 * unit} />
+        <ConvoleyWordmark height={40 * unit} background={look.wordmark} />
       </div>
     </div>
   );

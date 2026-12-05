@@ -1,5 +1,5 @@
 import { ConvoleyWordmark } from "./convoley-wordmark";
-import { heavy, NIGHT, SOFT_BLUE } from "./poster-style";
+import { glowIn, heavy, NIGHT, type PosterLook } from "./poster-style";
 
 /** Club header and footer shared by the list, teams and game-day images, for Satori. */
 export interface ImageBrand {
@@ -9,6 +9,8 @@ export interface ImageBrand {
   primary: string;
   secondary: string;
   logo: string | null;
+  /** The look picked for the image: background, text colors and the wordmark's version. */
+  look: PosterLook;
 }
 
 const TITLE_GLOW = "0 8px 24px rgba(0,0,0,0.6)";
@@ -46,8 +48,8 @@ export function ImageHeader(
               height={CLUB_LOGO_PX}
               style={{
                 borderRadius: 999,
-                border: "5px solid white",
-                boxShadow: "0 10px 28px rgba(0,0,0,0.45)",
+                border: `5px solid ${props.look.logoRing}`,
+                ...(props.look.glow && { boxShadow: "0 10px 28px rgba(0,0,0,0.45)" }),
               }}
             />
           )}
@@ -61,7 +63,7 @@ export function ImageHeader(
               fontSize: CLUB_NAME_PX,
               lineHeight: 1.05,
               letterSpacing: 3,
-              ...heavy("white", CLUB_GLOW),
+              ...heavy(props.look.ink, glowIn(props.look, CLUB_GLOW)),
             }}
           >
             {props.clubName.toUpperCase()}
@@ -79,13 +81,22 @@ export function ImageHeader(
           }}
         >
           {words.map((word, index) => (
-            <span key={index} style={{ display: "flex", ...heavy("white", TITLE_GLOW) }}>
+            <span
+              key={index}
+              style={{ display: "flex", ...heavy(props.look.ink, glowIn(props.look, TITLE_GLOW)) }}
+            >
               {word}
             </span>
           ))}
-          <span style={{ display: "flex", ...heavy(props.secondary, TITLE_GLOW) }}>{lastWord}</span>
+          <span
+            style={{ display: "flex", ...heavy(props.look.accent, glowIn(props.look, TITLE_GLOW)) }}
+          >
+            {lastWord}
+          </span>
         </div>
-        <span style={{ display: "flex", fontSize: 26, color: SOFT_BLUE }}>{props.when}</span>
+        <span style={{ display: "flex", fontSize: 26, color: props.look.softInk }}>
+          {props.when}
+        </span>
       </div>
       {props.badge && (
         <div
@@ -136,7 +147,7 @@ export function imageHeaderHeight(brand: Pick<ImageBrand, "title" | "logo">) {
   );
 }
 
-export function ImageFooter() {
+export function ImageFooter(props: { look: PosterLook }) {
   return (
     <div
       style={{
@@ -146,7 +157,7 @@ export function ImageFooter() {
         opacity: 0.85,
       }}
     >
-      <ConvoleyWordmark height={FOOTER_WORDMARK_PX} />
+      <ConvoleyWordmark height={FOOTER_WORDMARK_PX} background={props.look.wordmark} />
     </div>
   );
 }

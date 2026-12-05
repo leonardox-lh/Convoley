@@ -4,6 +4,7 @@ import { listOpenEvents } from "@/modules/events";
 import { requireOrganizer } from "../../require-organizer";
 import { loadImageBrand } from "../[event]/imagen/image-assets";
 import { loadImageFonts } from "../[event]/imagen/image-fonts";
+import { requestedFlyerStyle } from "../[event]/flyer/flyer-styles";
 import { priceText, spotsText, timeText } from "../[event]/flyer/flyer-text";
 import { MultiFlyerImage, multiFlyerHeight } from "./multi-flyer-image";
 
@@ -13,7 +14,7 @@ const WIDTH = 1080;
 
 /** One PNG flyer with the club's next open events (up to four), soonest first. */
 export async function GET(
-  _request: Request,
+  request: Request,
   context: RouteContext<"/admin/[club]/convocatorias/flyer">,
 ) {
   const { club: clubSlug } = await context.params;
@@ -21,7 +22,8 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
   const events = (await listOpenEvents(clubSlug))?.slice(0, MAX_FLYER_EVENTS);
-  const brand = events?.[0] && (await loadImageBrand(clubSlug, events[0]));
+  const brand =
+    events?.[0] && (await loadImageBrand(clubSlug, events[0], requestedFlyerStyle(request)));
   if (!events || !brand) return new Response(null, { status: 404 });
 
   // As tall as the cards it holds; four still fit the 4:5 feed maximum.
@@ -41,6 +43,7 @@ export async function GET(
       secondary={brand.secondary}
       clubName={brand.clubName}
       logo={brand.logo}
+      look={brand.look}
     />,
     { ...size, fonts: await loadImageFonts() },
   );

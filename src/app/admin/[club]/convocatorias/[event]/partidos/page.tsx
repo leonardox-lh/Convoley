@@ -12,7 +12,8 @@ import {
 import { isClubPro } from "@/modules/billing";
 import { ProUpsell } from "../../../pro-upsell";
 import { requireOrganizer } from "../../../require-organizer";
-import { ShareImageSection } from "../share-image-section";
+import { IMAGE_STYLES } from "../flyer/flyer-styles";
+import { ShareImageGrid, ShareImageSection } from "../share-image-section";
 import { ChampionPhotoForm, MatchScoreForm, StartGameDayForm } from "./game-day-forms";
 import { POSITION_LABELS } from "../../../../../player-labels";
 import { AddMatchButtons, MatchActions } from "./match-editing";
@@ -84,20 +85,24 @@ async function GameDayContent({ params }: Pick<Props, "params">) {
             <StandingsTable gameDay={gameDay} hasFinal={hasFinal} playersOf={playersOf} />
           </section>
 
-          <ShareImageSection
-            id="schedule-banner"
-            title="Programación"
-            imagePath={`${basePath}/partidos/imagen?tipo=programacion&formato=historia`}
-            fileName={`programacion-${event.id}.png`}
-          />
-          {gameDay.champion && (
+          <ShareImageGrid>
             <ShareImageSection
-              id="champion-banner"
-              title="Equipo campeón"
-              imagePath={`${basePath}/partidos/imagen?tipo=campeon&formato=historia`}
-              fileName={`campeon-${event.id}.png`}
+              id="schedule-banner"
+              title="Programación"
+              imagePath={`${basePath}/partidos/imagen?tipo=programacion&formato=historia`}
+              fileName={`programacion-${event.id}.png`}
+              styles={IMAGE_STYLES}
             />
-          )}
+            {gameDay.champion && (
+              <ShareImageSection
+                id="champion-banner"
+                title="Equipo campeón"
+                imagePath={`${basePath}/partidos/imagen?tipo=campeon&formato=historia`}
+                fileName={`campeon-${event.id}.png`}
+                styles={IMAGE_STYLES}
+              />
+            )}
+          </ShareImageGrid>
 
           <section className="flex flex-col">
             <h2 className="font-semibold">Partidos</h2>

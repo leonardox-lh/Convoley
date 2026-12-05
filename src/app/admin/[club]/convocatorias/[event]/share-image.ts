@@ -1,49 +1,54 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export type ShareImageStatus = "idle" | "generating" | "ready";
+export interface PreviewImage {
+  /** The route the image came from, to tell a stale preview from the current one. */
+  url: string;
+  file: File;
+  /** A blob: URL of the same bytes, for the preview and the zoom. */
+  objectUrl: string;
+}
 
 /**
- * Shares a generated PNG with the phone's share sheet, or downloads it where files can't be
- * shared (desktop). The image is built on the server and can take a few seconds; by then the
- * browser may no longer link the share to the tap and blocks it. In that case the image is kept
- * and the button turns "ready", so the next tap shares it right away.
+ * Builds the image once and keeps it: the preview shows it and "Compartir" shares that same file.
+ * Having it ready before the tap also keeps the share linked to the tap, which browsers require.
  */
-export function useShareImage(url: string, fileName: string, text?: string) {
-  const [status, setStatus] = useState<ShareImageStatus>("idle");
-  const [file, setFile] = useState<File | null>(null);
-  const [failed, setFailed] = useState(false);
+export function usePreviewImage(url: string, fileName: string) {
+  const [image, setImage] = useState<PreviewImage | null>(null);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-  async function share() {
-    setFailed(false);
-    let image = file;
-    try {
-      if (!image) {
-        setStatus("generating");
-        image = await fetchImage(url, fileName);
-      }
-      await deliver(image, text);
-      setFile(null);
-      setStatus("idle");
-    } catch (error) {
-      const name = error instanceof DOMException ? error.name : "";
-      // Closing the share sheet is not a failure.
-      if (name === "AbortError") {
-        setFile(null);
-        setStatus("idle");
-        return;
-      }
-      if (name === "NotAllowedError" && image && !file) {
-        setFile(image);
-        setStatus("ready");
-        return;
-      }
-      setFile(null);
-      setStatus("idle");
-      setFailed(true);
-    }
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl: string | undefined;
+    fetchImage(url, fileName)
+      .then((file) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(file);
+        setImage({ url, file, objectUrl });
+      })
+      .catch(() => {
+        if (!cancelled) setFailedUrl(url);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [url, fileName]);
+
+  return { image: image?.url === url ? image : null, failed: failedUrl === url };
+}
+
+export type ShareOutcome = "shared" | "cancelled" | "failed";
+
+/** Opens the phone's share sheet, or downloads the file where files can't be shared (desktop). */
+export async function shareImage(file: File, text?: string): Promise<ShareOutcome> {
+  try {
+    await deliver(file, text);
+    return "shared";
+  } catch (error) {
+    // Closing the share sheet is not a failure.
+    if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
+    return "failed";
   }
-
-  return { status, failed, share };
 }
 
 async function fetchImage(url: string, fileName: string): Promise<File> {

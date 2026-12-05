@@ -23,6 +23,7 @@ import { VolleyballLoader } from "@/components/volleyball";
 import { AdminEventCard, eventBadge } from "../admin-event-card";
 import { requireOrganizer } from "../require-organizer";
 import { SubscriptionBanner } from "../subscription-banner";
+import { IMAGE_STYLES } from "../convocatorias/[event]/flyer/flyer-styles";
 import { ShareImageSection } from "../convocatorias/[event]/share-image-section";
 
 type Props = PageProps<"/admin/[club]">;
@@ -74,11 +75,7 @@ async function ClubAdminHome({ params }: Pick<Props, "params">) {
             <Link
               href={`/admin/${clubSlug}/convocatorias/nueva`}
               aria-label="Nueva convocatoria"
-              // cn merges the classes, so the blue border wins over the variant's (buttonVariants only joins them).
-              className={cn(
-                buttonVariants({ variant: "outline" }),
-                "gap-1.5 border-primary bg-transparent text-primary hover:bg-primary/10 hover:text-primary",
-              )}
+              className={cn(buttonVariants(), "gap-1.5")}
             >
               <Plus aria-hidden />
               {/* Trimmed to the letters' height so flex centers what you see, not Geist's line box. */}
@@ -86,12 +83,14 @@ async function ClubAdminHome({ params }: Pick<Props, "params">) {
             </Link>
           )}
         </div>
+        {/* Only one image here, so its button takes the whole row. */}
         {events.length > 1 && (
           <ShareImageSection
             id="multi-flyer-title"
             title="Flyer con todas las fechas"
             imagePath={`/admin/${clubSlug}/convocatorias/flyer`}
             fileName={`flyer-${clubSlug}.png`}
+            styles={IMAGE_STYLES}
             // Several dates: the club page lists them all, so players pick theirs there.
             text={`${origin}/${clubSlug}`}
           />

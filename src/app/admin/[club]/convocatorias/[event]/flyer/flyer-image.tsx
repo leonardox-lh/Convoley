@@ -5,6 +5,8 @@ export interface FlyerDetails {
   title: string;
   /** "Viernes 27 de noviembre de 2026". */
   date: string;
+  /** The same date in pieces, for calendar tiles: { weekday: "martes", day: "08", month: "dic" }. */
+  dateParts: { weekday: string; day: string; month: string };
   /** "7:00 p. m. – 8:00 p. m.". */
   time: string;
   venue: string;
@@ -28,7 +30,7 @@ const STORY_BALL_RATIO = 0.95;
 const TITLE_GLOW = "0 10px 30px rgba(0,0,0,0.6)";
 
 /** Title size by length, so short titles shout and long ones still fit in three lines. */
-function titleSize(title: string, width: number) {
+export function titleSize(title: string, width: number) {
   const scale = width / 1080;
   const length = title.length;
   const base = length <= 12 ? 150 : length <= 20 ? 128 : length <= 30 ? 104 : 84;
@@ -36,14 +38,19 @@ function titleSize(title: string, width: number) {
 }
 
 /** The hero: a lit volleyball with its seams, a glow behind and speed arcs trailing it. */
-export function Ball(props: { size: number; primary: string; secondary: string }) {
+export function Ball(props: {
+  size: number;
+  primary: string;
+  secondary: string;
+  /** Where it sits; by default it bursts out of the top-right corner. */
+  placement?: { top?: number; right?: number; bottom?: number; left?: number };
+}) {
   const { size } = props;
   return (
     <div
       style={{
         position: "absolute",
-        top: -size * 0.12,
-        right: -size * 0.24,
+        ...(props.placement ?? { top: -size * 0.12, right: -size * 0.24 }),
         width: size,
         height: size,
         display: "flex",
@@ -117,6 +124,8 @@ export function ClubBadge(props: {
   unit: number;
   padding: number;
   secondary: string;
+  /** Name and logo ring on light backgrounds; white with a shadow by default. */
+  ink?: string;
 }) {
   const { unit } = props;
   const logoPx = 132 * unit;
@@ -140,8 +149,8 @@ export function ClubBadge(props: {
           height={logoPx}
           style={{
             borderRadius: 9999,
-            border: `${5 * unit}px solid white`,
-            boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+            border: `${5 * unit}px solid ${props.ink ?? "white"}`,
+            ...(!props.ink && { boxShadow: "0 10px 30px rgba(0,0,0,0.5)" }),
           }}
         />
       )}
@@ -153,7 +162,7 @@ export function ClubBadge(props: {
           fontSize: 54 * unit,
           lineHeight: 1.05,
           letterSpacing: 3 * unit,
-          ...heavy("white", "0 4px 14px rgba(0,0,0,0.6)"),
+          ...heavy(props.ink ?? "white", props.ink ? undefined : "0 4px 14px rgba(0,0,0,0.6)"),
         }}
       >
         {props.clubName.toUpperCase()}

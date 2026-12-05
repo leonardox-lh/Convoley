@@ -7,7 +7,8 @@ import {
   imageHeaderHeight,
   type ImageBrand,
 } from "../../imagen/image-header";
-import { heavy, posterBackground, SOFT_BLUE } from "../../imagen/poster-style";
+import { PosterBackdrop } from "../../imagen/poster-backdrop";
+import { heavy } from "../../imagen/poster-style";
 
 const WIDTH_PX = 1080;
 const SIDE_PADDING_PX = 56;
@@ -33,9 +34,6 @@ const COUNT_SCALE = 0.7;
 const LINE_HEIGHT = 1.2;
 const PLAYER_GAP_PX = 10;
 const COUNT_GAP_PX = 14;
-
-const CARD = "rgba(255,255,255,0.08)";
-const CARD_BORDER = "rgba(255,255,255,0.12)";
 
 type Player = EventTeam["players"][number];
 
@@ -105,7 +103,7 @@ const oneLine = {
 export function TeamsImage(
   props: ImageBrand & { teams: EventTeam[]; layout: ReturnType<typeof teamsImageLayout> },
 ) {
-  const { layout, teams } = props;
+  const { layout, teams, look } = props;
   const line = (px: number) => ({
     fontSize: px,
     height: px * LINE_HEIGHT,
@@ -118,10 +116,13 @@ export function TeamsImage(
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        color: "white",
-        ...posterBackground(props.primary),
+        position: "relative",
+        overflow: "hidden",
+        color: look.ink,
+        ...look.background,
       }}
     >
+      <PosterBackdrop look={look} primary={props.primary} secondary={props.secondary} />
       <ImageHeader {...props} badge={{ value: String(teams.length), label: "EQUIPOS" }} />
       <div
         style={{
@@ -135,7 +136,7 @@ export function TeamsImage(
           <div key={rowIndex} style={{ display: "flex", gap: CARD_GAP_PX }}>
             {row.flatMap((team, index) => [
               ...(index > 0
-                ? [<VersusBadge key={`vs-${team.number}`} color={props.secondary} />]
+                ? [<VersusBadge key={`vs-${team.number}`} color={look.accent} glow={look.glow} />]
                 : []),
               <div
                 key={team.number}
@@ -146,12 +147,12 @@ export function TeamsImage(
                   minWidth: 0,
                   padding: CARD_PADDING_PX,
                   borderRadius: 28,
-                  background: CARD,
-                  border: `1px solid ${CARD_BORDER}`,
+                  background: look.card,
+                  border: `1px solid ${look.cardBorder}`,
                   borderTop: `${CARD_TOP_BORDER_PX}px solid ${props.secondary}`,
                 }}
               >
-                <span style={{ ...oneLine, ...line(layout.titlePx), ...heavy(props.secondary) }}>
+                <span style={{ ...oneLine, ...line(layout.titlePx), ...heavy(look.accent) }}>
                   {team.name}
                 </span>
                 <span
@@ -159,7 +160,7 @@ export function TeamsImage(
                     display: "flex",
                     ...line(layout.countPx),
                     marginBottom: COUNT_GAP_PX,
-                    color: SOFT_BLUE,
+                    color: look.softInk,
                   }}
                 >
                   {`${team.players.length} ${team.players.length === 1 ? "jugador" : "jugadores"}`}
@@ -174,7 +175,7 @@ export function TeamsImage(
                     }}
                   >
                     <span style={{ ...oneLine, ...line(layout.namePx) }}>{fullName(player)}</span>
-                    <span style={{ ...oneLine, ...line(layout.positionPx), color: SOFT_BLUE }}>
+                    <span style={{ ...oneLine, ...line(layout.positionPx), color: look.softInk }}>
                       {player.position ? POSITION_LABELS[player.position] : "Sin posición"}
                     </span>
                   </div>
@@ -184,13 +185,13 @@ export function TeamsImage(
           </div>
         ))}
       </div>
-      <ImageFooter />
+      <ImageFooter look={look} />
     </div>
   );
 }
 
 /** A golden line that fades out at both ends, with "VS" glowing in the middle. */
-function VersusBadge(props: { color: string }) {
+function VersusBadge(props: { color: string; glow: boolean }) {
   const line = (direction: "to top" | "to bottom") => (
     <div
       style={{
@@ -220,7 +221,7 @@ function VersusBadge(props: { color: string }) {
           padding: "12px 0",
           fontSize: VS_FONT_PX,
           transform: "skewX(-10deg)",
-          ...heavy(props.color, `0 0 18px ${props.color}`),
+          ...heavy(props.color, props.glow ? `0 0 18px ${props.color}` : undefined),
         }}
       >
         VS

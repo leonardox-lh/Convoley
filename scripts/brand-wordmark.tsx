@@ -1,5 +1,6 @@
-// Draws the Convoley wordmark once as a big transparent PNG (assets/brand/convoley-wordmark.png),
-// so the shared images paste the same crisp logo instead of laying it out each time.
+// Draws the Convoley wordmark once as big transparent PNGs, so the shared images paste the same
+// crisp logo instead of laying it out each time: convoley-wordmark.png for dark backgrounds
+// (white and gold) and convoley-wordmark-light.png for light ones (ink and blue, as on the site).
 // Run: npx tsx scripts/brand-wordmark.tsx
 import { mkdirSync, writeFileSync } from "node:fs";
 import { ImageResponse } from "next/og";
@@ -8,6 +9,15 @@ import sharp from "sharp";
 const FONT_PX = 400;
 const BALL_GOLD = "#eea52a";
 const OUT_DIR = "assets/brand";
+// The site's --foreground and --primary (globals.css) in hex, for the light-background version.
+const INK = "#0f1624";
+const SITE_BLUE = "#0e4ec8";
+
+const VARIANTS = [
+  { file: "convoley-wordmark.png", lead: "white", accent: BALL_GOLD, outline: undefined },
+  // --logo-ball-outline in globals.css.
+  { file: "convoley-wordmark-light.png", lead: INK, accent: SITE_BLUE, outline: "#0a1a4a" },
+] as const;
 
 async function render(node: React.ReactElement, width: number, height: number) {
   const { loadImageFonts } =
@@ -33,7 +43,7 @@ async function inkRows(png: Buffer) {
   return { top, bottom: bottom + 1 };
 }
 
-function Ball({ size }: { size: number }) {
+function Ball({ size, outline }: { size: number; outline?: string }) {
   return (
     <svg width={size} height={size} viewBox="2.25 2.25 19.5 19.5">
       <defs>
@@ -62,6 +72,8 @@ function Ball({ size }: { size: number }) {
         <path d="M12 12a8 8 0 0 0-.536-8.928" />
         <path d="M15.549 15.147a12 12 0 0 0 1.38-10.611" />
       </g>
+      {/* As on the site: on white the ball needs a thin dark outline to stand out. */}
+      {outline && <circle cx="12" cy="12" r="9.2" fill="none" stroke={outline} strokeWidth="1.1" />}
     </svg>
   );
 }
@@ -82,34 +94,36 @@ async function main() {
   // Round letters overshoot the x-height and baseline a little; the ball does the same.
   const overshoot = Math.round(FONT_PX * 0.012);
   const ballPx = n.bottom - n.top + 2 * overshoot;
-  const ball = (
+  const ball = (outline?: string) => (
     <div style={{ display: "flex", margin: `${n.top - overshoot}px ${FONT_PX * 0.015}px 0` }}>
-      <Ball size={ballPx} />
+      <Ball size={ballPx} outline={outline} />
     </div>
   );
 
-  // 2. The wordmark, wide enough for any letters, then trimmed to its ink.
-  const word = await render(
-    <div style={{ ...TEXT, alignItems: "flex-start", padding: "0 20px" }}>
-      <span style={{ display: "flex", color: "white" }}>C</span>
-      {ball}
-      <span style={{ display: "flex", color: "white" }}>n</span>
-      <span style={{ display: "flex", color: BALL_GOLD }}>v</span>
-      {ball}
-      <span style={{ display: "flex", color: BALL_GOLD }}>ley</span>
-    </div>,
-    FONT_PX * 5,
-    FONT_PX,
-  );
+  // 2. Each wordmark, wide enough for any letters, then trimmed to its ink.
   mkdirSync(OUT_DIR, { recursive: true });
-  const trimmed = await sharp(word)
-    .trim({ threshold: 0 })
-    .png()
-    .toBuffer({ resolveWithObject: true });
-  writeFileSync(`${OUT_DIR}/convoley-wordmark.png`, trimmed.data);
-  console.log(
-    `n ink ${n.top}-${n.bottom}, ball ${ballPx}px → ${trimmed.info.width}x${trimmed.info.height}`,
-  );
+  for (const variant of VARIANTS) {
+    const word = await render(
+      <div style={{ ...TEXT, alignItems: "flex-start", padding: "0 20px" }}>
+        <span style={{ display: "flex", color: variant.lead }}>C</span>
+        {ball(variant.outline)}
+        <span style={{ display: "flex", color: variant.lead }}>n</span>
+        <span style={{ display: "flex", color: variant.accent }}>v</span>
+        {ball(variant.outline)}
+        <span style={{ display: "flex", color: variant.accent }}>ley</span>
+      </div>,
+      FONT_PX * 5,
+      FONT_PX,
+    );
+    const trimmed = await sharp(word)
+      .trim({ threshold: 0 })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    writeFileSync(`${OUT_DIR}/${variant.file}`, trimmed.data);
+    console.log(
+      `${variant.file}: n ink ${n.top}-${n.bottom}, ball ${ballPx}px → ${trimmed.info.width}x${trimmed.info.height}`,
+    );
+  }
 }
 
 main();

@@ -2,13 +2,14 @@ import { ImageResponse } from "next/og";
 import { getOrganizerEvent } from "@/modules/events";
 import { listEventTeams } from "@/modules/registrations";
 import { requireProOrganizer } from "../../../../require-organizer";
+import { requestedFlyerStyle } from "../../flyer/flyer-styles";
 import { loadImageBrand } from "../../imagen/image-assets";
 import { TeamsImage, teamsImageLayout } from "./teams-image";
 import { loadImageFonts } from "../../imagen/image-fonts";
 
 /** HU-32: PNG of the teams, in the same style as the list image, to send to the group. */
 export async function GET(
-  _request: Request,
+  request: Request,
   context: RouteContext<"/admin/[club]/convocatorias/[event]/equipos/imagen">,
 ) {
   const { club: clubSlug, event: eventId } = await context.params;
@@ -16,7 +17,7 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
   const event = await getOrganizerEvent({ clubSlug, eventId });
-  const brand = event && (await loadImageBrand(clubSlug, event));
+  const brand = event && (await loadImageBrand(clubSlug, event, requestedFlyerStyle(request)));
   if (!event || !brand) return new Response(null, { status: 404 });
 
   const { teams } = await listEventTeams(event.id);

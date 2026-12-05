@@ -14,7 +14,8 @@ import { LEVEL_LABELS, POSITION_LABELS } from "../../../../../player-labels";
 import { isClubPro } from "@/modules/billing";
 import { ProUpsell } from "../../../pro-upsell";
 import { requireOrganizer } from "../../../require-organizer";
-import { ShareImageSection } from "../share-image-section";
+import { IMAGE_STYLES } from "../flyer/flyer-styles";
+import { ShareImageGrid, ShareImageSection } from "../share-image-section";
 import { BuildTeamsForm, MoveToTeamSelect, RenameTeamForm } from "./team-forms";
 
 type Props = PageProps<"/admin/[club]/convocatorias/[event]/equipos">;
@@ -88,12 +89,15 @@ async function TeamsContent({ params }: Pick<Props, "params">) {
         hasTeams={teams.length > 0}
       />
       {teams.length > 0 && (
-        <ShareImageSection
-          id="teams-image"
-          title="Imagen de los equipos"
-          imagePath={`${basePath}/equipos/imagen`}
-          fileName={`equipos-${event.id}.png`}
-        />
+        <ShareImageGrid>
+          <ShareImageSection
+            id="teams-image"
+            title="Imagen de los equipos"
+            imagePath={`${basePath}/equipos/imagen`}
+            fileName={`equipos-${event.id}.png`}
+            styles={IMAGE_STYLES}
+          />
+        </ShareImageGrid>
       )}
       {teams.map((team) => (
         <section key={team.number} className="flex flex-col gap-1">

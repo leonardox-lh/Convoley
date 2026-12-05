@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { requestedFlyerStyle } from "../../flyer/flyer-styles";
 import { z } from "zod";
 import { getOrganizerEvent } from "@/modules/events";
 import { getGameDay, listEventTeams } from "@/modules/registrations";
@@ -30,7 +31,7 @@ export async function GET(
     return new Response(null, { status: 404 });
   }
   const event = await getOrganizerEvent({ clubSlug, eventId });
-  const brand = event && (await loadImageBrand(clubSlug, event));
+  const brand = event && (await loadImageBrand(clubSlug, event, requestedFlyerStyle(request)));
   if (!event || !brand) return new Response(null, { status: 404 });
 
   const params = new URL(request.url).searchParams;

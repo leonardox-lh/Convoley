@@ -1,7 +1,9 @@
 import sharp from "sharp";
 import { formatEventTimeInLima } from "@/lib/lima-time";
 import { getClubProfile, readClubLogo } from "@/modules/clubs";
+import type { FlyerStyle } from "../flyer/flyer-styles";
 import type { ImageBrand } from "./image-header";
+import { posterLook } from "./poster-style";
 
 const DEFAULT_PRIMARY = "#1d4ed8";
 const DEFAULT_SECONDARY = "#facc15";
@@ -35,10 +37,11 @@ export async function storedImage(key: string): Promise<StoredImage | null> {
   }
 }
 
-/** The club's colors, logo and the event's title and date, as both images draw them. */
+/** The club's colors, logo and the event's title and date, in the look the image was asked for. */
 export async function loadImageBrand(
   clubSlug: string,
   event: { title: string; startsAt: Date; endsAt?: Date | null },
+  style: FlyerStyle = "electrico",
 ): Promise<ImageBrand | null> {
   const club = await getClubProfile(clubSlug);
   if (!club) return null;
@@ -50,5 +53,6 @@ export async function loadImageBrand(
     primary: DEFAULT_PRIMARY,
     secondary: DEFAULT_SECONDARY,
     logo: club.logoKey ? ((await storedImage(club.logoKey))?.src ?? null) : null,
+    look: posterLook(style, DEFAULT_PRIMARY, DEFAULT_SECONDARY),
   };
 }

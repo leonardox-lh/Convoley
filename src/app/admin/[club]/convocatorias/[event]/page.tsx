@@ -30,7 +30,8 @@ import { EditPlayerForm } from "./edit-player-form";
 import { GroupPhotoSection } from "./group-photo-section";
 import { RegistrationActions } from "./registration-actions";
 import { RegistrationFilters } from "./registration-filters";
-import { ShareImageSection } from "./share-image-section";
+import { FLYER_STYLES, IMAGE_STYLES } from "./flyer/flyer-styles";
+import { ShareImageGrid, ShareImageSection } from "./share-image-section";
 import { VoucherReview } from "./voucher-review";
 
 type Props = PageProps<"/admin/[club]/convocatorias/[event]">;
@@ -168,30 +169,35 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
         />
       )}
 
+      {!status && (
+        <ShareImageGrid>
+          {(event.status === "published" || event.status === "full") && (
+            <ShareImageSection
+              id="flyer-title"
+              title="Flyer convocatoria"
+              imagePath={`${basePath}/flyer`}
+              fileName={`flyer-${event.id}.png`}
+              styles={FLYER_STYLES}
+            />
+          )}
+          {registrations.length > 0 && (
+            <ShareImageSection
+              id="list-title"
+              title="Lista participantes"
+              imagePath={`${basePath}/imagen?formato=historia`}
+              fileName={`lista-${event.id}.png`}
+              styles={IMAGE_STYLES}
+            />
+          )}
+        </ShareImageGrid>
+      )}
+
       {event.status === "published" && (
         <AddPlayerForm
           clubSlug={clubSlug}
           eventId={event.id}
           isMixed={event.category === "mixed"}
           positions={positions}
-        />
-      )}
-
-      {!status && (event.status === "published" || event.status === "full") && (
-        <ShareImageSection
-          id="flyer-title"
-          title="Flyer de la convocatoria"
-          imagePath={`${basePath}/flyer`}
-          fileName={`flyer-${event.id}.png`}
-        />
-      )}
-
-      {!status && registrations.length > 0 && (
-        <ShareImageSection
-          id="list-title"
-          title="Lista de participantes"
-          imagePath={`${basePath}/imagen?formato=historia`}
-          fileName={`lista-${event.id}.png`}
         />
       )}
 

@@ -3,7 +3,9 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { buildRoster } from "@/modules/registrations/domain/roster";
 import { listImageLayout, type ListImageFormat } from "./image-layout";
+import type { FlyerStyle } from "../flyer/flyer-styles";
 import { ListImage, rosterLines } from "./list-image";
+import { posterLook } from "./poster-style";
 
 const PNG_SIGNATURE = [137, 80, 78, 71];
 
@@ -19,7 +21,7 @@ const registrations = Array.from({ length: 22 }, (_, index) => ({
   createdAt: new Date(Date.UTC(2026, 11, 1, 10, index)),
 }));
 
-async function render(format: ListImageFormat) {
+async function render(format: ListImageFormat, style: FlyerStyle = "electrico") {
   const roster = buildRoster(registrations);
   const layout = listImageLayout(format, 18 + roster.waitlist.length + 1);
   const response = new ImageResponse(
@@ -30,6 +32,7 @@ async function render(format: ListImageFormat) {
       primary: "#1d4ed8",
       secondary: "#facc15",
       logo: null,
+      look: posterLook(style, "#1d4ed8", "#facc15"),
       roster,
       capacity: 18,
       layout,
@@ -42,6 +45,11 @@ async function render(format: ListImageFormat) {
 describe("HU-16: la imagen de la lista se genera como PNG", () => {
   it.each(["cuadrado", "historia"] as const)("HU-16: formato %s", async (format) => {
     const png = await render(format);
+    expect([...png.slice(0, 4)]).toEqual(PNG_SIGNATURE);
+  });
+
+  it.each(["balon", "cancha"] as const)("en el estilo %s", async (style) => {
+    const png = await render("historia", style);
     expect([...png.slice(0, 4)]).toEqual(PNG_SIGNATURE);
   });
 });
@@ -101,6 +109,7 @@ describe("Cumplir posiciones: la lista agrupa por posición", () => {
         primary: "#1d4ed8",
         secondary: "#facc15",
         logo: null,
+        look: posterLook("electrico", "#1d4ed8", "#facc15"),
         roster,
         capacity: 4,
         layout,
