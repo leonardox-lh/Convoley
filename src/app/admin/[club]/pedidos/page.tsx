@@ -109,7 +109,7 @@ async function OrdersContent({ params, searchParams }: Props) {
                   <div className="flex shrink-0 items-center gap-1">
                     {approvedVouchers.has(order.id) && (
                       <VoucherLink
-                        proofFileKey={approvedVouchers.get(order.id)!}
+                        imageUrl={signVoucherPath(approvedVouchers.get(order.id)!)}
                         playerName={order.firstName}
                       />
                     )}

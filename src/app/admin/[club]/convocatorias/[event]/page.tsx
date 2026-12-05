@@ -276,7 +276,7 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
                       <div className="flex items-center gap-1">
                         {approvedVouchers.has(registration.id) && (
                           <VoucherLink
-                            proofFileKey={approvedVouchers.get(registration.id)!}
+                            imageUrl={signVoucherPath(approvedVouchers.get(registration.id)!)}
                             playerName={registration.firstName}
                           />
                         )}

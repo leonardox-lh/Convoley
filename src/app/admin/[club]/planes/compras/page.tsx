@@ -115,7 +115,7 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
                   <div className="flex shrink-0 items-center gap-1">
                     {approvedVouchers.has(purchase.id) && (
                       <VoucherLink
-                        proofFileKey={approvedVouchers.get(purchase.id)!}
+                        imageUrl={signVoucherPath(approvedVouchers.get(purchase.id)!)}
                         playerName={purchase.firstName}
                       />
                     )}
