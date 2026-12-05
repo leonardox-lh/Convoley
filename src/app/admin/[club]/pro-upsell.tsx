@@ -27,7 +27,7 @@ export function ProUpsell({ clubSlug, feature }: { clubSlug: string; feature: st
   );
 }
 
-/** HU-50: "2 de 4 convocatorias creadas este mes" for free clubs; nothing for Pro ones. */
+/** HU-50: "2 de 8 convocatorias creadas este mes" for free clubs; nothing for Pro ones. */
 export async function MonthlyEventQuotaNote({ clubSlug }: { clubSlug: string }) {
   const quota = await getMonthlyEventQuota(clubSlug);
   if (!quota || quota.limit === null) return null;

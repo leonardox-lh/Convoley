@@ -5,7 +5,7 @@ export const BILLING_PERIOD_DAYS = 30;
 export const MONTHLY_PRICE_CENTS = 5000;
 export const EXPIRY_WARNING_DAYS = 4;
 /** HU-50: events a club on the free plan may create per calendar month. */
-export const FREE_MONTHLY_EVENT_LIMIT = 4;
+export const FREE_MONTHLY_EVENT_LIMIT = 8;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

@@ -10,7 +10,7 @@ const PLANS = [
     icon: ListChecks,
     price: "S/ 0",
     period: "siempre",
-    included: ["4 convocatorias al mes", "Arma tu lista de inscritos"],
+    included: ["8 convocatorias al mes", "Arma tu lista de inscritos"],
     excluded: [
       "Armar equipos y partidos",
       "Finanzas y descargas",

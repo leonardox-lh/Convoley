@@ -97,15 +97,15 @@ describe("HU-04: createEvent", () => {
   });
 });
 
-describe("HU-50: plan Gratis, hasta 4 convocatorias al mes", () => {
-  it("con 4 creadas este mes no crea la quinta", async () => {
-    const { createEvent, saved } = setup({ used: 4, limit: 4 });
+describe("HU-50: plan Gratis, hasta 8 convocatorias al mes", () => {
+  it("con 8 creadas este mes no crea la novena", async () => {
+    const { createEvent, saved } = setup({ used: 8, limit: 8 });
     await expect(createEvent(input())).rejects.toThrow(MonthlyEventLimitReachedError);
     expect(saved).toHaveLength(0);
   });
 
-  it("con 3 creadas todavía crea la cuarta", async () => {
-    const { createEvent, saved } = setup({ used: 3, limit: 4 });
+  it("con 7 creadas todavía crea la octava", async () => {
+    const { createEvent, saved } = setup({ used: 7, limit: 8 });
     await createEvent(input());
     expect(saved).toHaveLength(1);
   });
