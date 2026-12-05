@@ -38,7 +38,7 @@ import {
   signInToUseFundsAction,
   submitVoucherAction,
 } from "./actions";
-import { CancelRegistrationForm, CopyLinkButton } from "./cancel-form";
+import { CancelRegistrationForm } from "./cancel-form";
 import { CheckInQr } from "./check-in-qr";
 import { PAYER_NOTE_MAX_LENGTH } from "./payer-note";
 import { PayWithCreditForm } from "./pay-with-credit-form";
@@ -146,12 +146,6 @@ async function RegistrationContent({ params, searchParams }: Props) {
         (registration.status === "pending_payment" ||
           registration.status === "in_review" ||
           registration.status === "paid") && <PaymentSteps status={registration.status} />}
-      {registration.status !== "cancelled" && (
-        <div className="flex items-center justify-between gap-3 text-sm text-zinc-500">
-          <span>Guarda este link: con él pagas o cancelas.</span>
-          <CopyLinkButton />
-        </div>
-      )}
       {pagado && registration.status === "paid" && (
         <FormMessage tone="ok">¡Pago confirmado! Ya estás en la lista.</FormMessage>
       )}

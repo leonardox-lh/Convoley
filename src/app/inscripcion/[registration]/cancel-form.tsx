@@ -87,21 +87,3 @@ export function CancelRegistrationButton(props: { registrationId: string; outcom
     </>
   );
 }
-
-/** HU-29: this page is the player's only key to pay or cancel; nudge them to keep it. */
-export function CopyLinkButton() {
-  const [copied, setCopied] = useState(false);
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="sm"
-      onClick={async () => {
-        await navigator.clipboard.writeText(window.location.href.split("?")[0]);
-        setCopied(true);
-      }}
-    >
-      {copied ? "Link copiado" : "Copiar mi link"}
-    </Button>
-  );
-}
