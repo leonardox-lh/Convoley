@@ -44,6 +44,7 @@ import { PAYER_NOTE_MAX_LENGTH } from "./payer-note";
 import { PayWithCreditForm } from "./pay-with-credit-form";
 import { MercadoPagoCheckout } from "./mercado-pago-checkout";
 import { OwnVoucher } from "./own-voucher";
+import { PaymentSteps } from "./payment-steps";
 import { VoucherForm } from "./voucher-form";
 
 // A private link: keep it out of search engines and link previews' indexes.
@@ -139,6 +140,12 @@ async function RegistrationContent({ params, searchParams }: Props) {
           {REGISTRATION_STATUS_LABELS[registration.status]}
         </span>
       </div>
+      {/* Free events and the waitlist have no payment to follow. */}
+      {event.priceCents > 0 &&
+        !reservationEnded &&
+        (registration.status === "pending_payment" ||
+          registration.status === "in_review" ||
+          registration.status === "paid") && <PaymentSteps status={registration.status} />}
       {registration.status !== "cancelled" && (
         <div className="flex items-center justify-between gap-3 text-sm text-zinc-500">
           <span>Guarda este link: con él pagas o cancelas.</span>
