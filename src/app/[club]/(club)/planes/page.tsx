@@ -1,11 +1,13 @@
-import { Ticket } from "lucide-react";
+import { CalendarDays, Ticket } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { VolleyballLoader } from "@/components/volleyball";
 import { formatDateInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { isClubPro } from "@/modules/billing";
 import { clubLogoPath, findClubBySlug } from "@/modules/clubs";
 import { currentUserId, getPlayerProfile, isGoogleSignInEnabled } from "@/modules/identity";
@@ -15,6 +17,7 @@ import { planTermsText } from "../../../plan-terms";
 import { signInToBuyPlanAction } from "./actions";
 import { BuyPlanForm } from "./buy-plan-form";
 import { PlanCard } from "./plan-card";
+import { PlanThumb } from "../../../plan-thumb";
 import { EmptyTab } from "../empty-tab";
 
 type Props = PageProps<"/[club]/planes">;
@@ -65,24 +68,38 @@ async function PlansContent({ params, searchParams }: Props) {
           {myPlans.map((purchase, index) => (
             <div
               key={index}
-              className="flex flex-col gap-1 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm dark:border-emerald-900 dark:bg-emerald-950/40"
+              className="flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm dark:border-emerald-900 dark:bg-emerald-950/40"
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="font-medium">{purchase.plan.name}</p>
-                <span className="shrink-0 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
-                  Activo
-                </span>
-              </div>
-              <p>
-                {purchase.creditsRemaining === null
-                  ? "Fechas ilimitadas"
-                  : `Te ${purchase.creditsRemaining === 1 ? "queda" : "quedan"} ${purchase.creditsRemaining} ${purchase.creditsRemaining === 1 ? "fecha" : "fechas"}`}
-              </p>
-              {purchase.expiresAt && (
-                <p className="text-muted-foreground">
-                  Vence el {formatDateInLima(purchase.expiresAt)}
+              <PlanThumb url={purchase.plan.imageKey && clubLogoPath(purchase.plan.imageKey)} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-medium">{purchase.plan.name}</p>
+                  <span className="shrink-0 rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                    Activo
+                  </span>
+                </div>
+                <p>
+                  {purchase.creditsRemaining === null
+                    ? "Fechas ilimitadas"
+                    : `Te ${purchase.creditsRemaining === 1 ? "queda" : "quedan"} ${purchase.creditsRemaining} ${purchase.creditsRemaining === 1 ? "fecha" : "fechas"}`}
                 </p>
-              )}
+                {purchase.expiresAt && (
+                  <p className="text-muted-foreground">
+                    Vence el {formatDateInLima(purchase.expiresAt)}
+                  </p>
+                )}
+                {/* The plan is ready to use: one tap to the events it pays. */}
+                <Link
+                  href={`/${slug}`}
+                  className={cn(
+                    buttonVariants({ variant: "outline", size: "sm" }),
+                    "mt-1 w-fit gap-1.5 border-primary bg-transparent text-primary hover:bg-primary/10 hover:text-primary",
+                  )}
+                >
+                  <CalendarDays aria-hidden />
+                  Ver convocatorias
+                </Link>
+              </div>
             </div>
           ))}
         </section>

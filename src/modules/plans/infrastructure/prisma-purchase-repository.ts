@@ -144,7 +144,7 @@ export function findPlayerPurchaseStatuses(
       status: true,
       creditsRemaining: true,
       expiresAt: true,
-      plan: { select: { name: true } },
+      plan: { select: { name: true, imageKey: true } },
     },
   });
 }
