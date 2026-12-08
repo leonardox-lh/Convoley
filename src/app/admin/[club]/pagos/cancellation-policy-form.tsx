@@ -28,7 +28,8 @@ export function CancellationPolicyForm(props: { clubSlug: string; deadlineHours:
       />
       <p className="-mt-2 text-xs text-zinc-500">
         Si el jugador cancela antes de ese límite, lo que pagó queda como saldo a favor para su
-        próxima fecha en tu club. Después, lo pierde. Vacío: cancelar algo pagado lo pierde.
+        próxima fecha en tu club. Después, lo pierde. Vacío: lo pagado con dinero se pierde, pero si
+        pagó con su plan, la fecha siempre vuelve si cancela antes del partido.
       </p>
       {state.status === "error" && <FormMessage tone="error">{state.message}</FormMessage>}
       <Button type="submit" variant="outline" className="h-11" disabled={pending}>

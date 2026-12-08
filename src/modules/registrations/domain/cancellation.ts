@@ -7,8 +7,9 @@ const MS_PER_HOUR = 60 * 60 * 1000;
  * HU-30: what a player keeps when cancelling their own sign-up.
  * - `nothing_paid`: they hadn't paid; the seat is simply freed.
  * - `balance`: paid with money before the deadline; the price becomes balance in the club.
- * - `returned`: paid with a plan credit or balance before the deadline; it goes back.
- * - `forfeited`: paid, but past the deadline (or the club has no policy); it is lost.
+ * - `returned`: paid with a plan credit or balance before the deadline, or anytime before the
+ *   event when the club has no policy; it goes back.
+ * - `forfeited`: paid, but past the deadline (or with money and no policy); it is lost.
  * - `guest_forfeited`: paid with money in time, but as a guest: balance needs a Google account.
  */
 export type CancellationResult =
@@ -35,7 +36,9 @@ export function cancellationResult(input: {
   if (input.startsAt <= input.now) throw new CancellationNotAllowedError("event_started");
   if (input.status !== "paid") return "nothing_paid";
   const deadline = cancellationDeadline(input.startsAt, input.deadlineHours);
-  if (!deadline || input.now > deadline) return "forfeited";
+  // Without a policy, plan dates (and balance) still go back: only money is lost.
+  if (!deadline) return input.paidWithoutMoney ? "returned" : "forfeited";
+  if (input.now > deadline) return "forfeited";
   if (input.paidWithoutMoney) return "returned";
   return input.hasAccount ? "balance" : "guest_forfeited";
 }
