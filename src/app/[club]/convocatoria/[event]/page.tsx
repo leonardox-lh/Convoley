@@ -6,7 +6,12 @@ import { PhotoViewer } from "@/components/photo-viewer";
 import { VolleyballLoader } from "@/components/volleyball";
 
 import { clubLogoPath } from "@/modules/clubs";
-import { teamSize, type CancellationOutcome, type EventStatus } from "@/modules/events";
+import {
+  listEventSummaries,
+  teamSize,
+  type CancellationOutcome,
+  type EventStatus,
+} from "@/modules/events";
 import { currentUserId, getPlayerProfile, SIGN_IN_PATH } from "@/modules/identity";
 import { RETURN_PATH_PARAM } from "../../../ingresar/sign-in-with-password";
 import {
@@ -28,6 +33,7 @@ import { CANCELLED_MESSAGES, isCancellationResult } from "./cancellation-message
 import { CancelledToast } from "./cancelled-toast";
 import { JUST_REGISTERED_PARAM } from "./just-registered";
 import { findPlanOffer } from "./plan-offer";
+import { getCreditBalance } from "@/modules/plans";
 import { PlanOfferModal } from "./plan-offer-modal";
 import { loadPositionAvailability } from "../../../position-availability";
 import { PositionSummary } from "../../../position-summary";
@@ -90,6 +96,14 @@ async function CancelledNotice({
       message={isCancellationResult(cancelado) ? CANCELLED_MESSAGES[cancelado] : null}
     />
   );
+}
+
+/** Whether the player has dates of a plan valid for this event, used or not by its cost. */
+async function hasPlanFor(eventId: string, userId: string) {
+  const [event] = await listEventSummaries([eventId]);
+  if (!event) return false;
+  const { remaining } = await getCreditBalance({ player: { clubId: event.clubId, userId }, event });
+  return remaining !== 0;
 }
 
 /** HU-50: right after signing up, the player's plan that pays this event, if they have one. */
@@ -163,7 +177,7 @@ async function PublicEventContent({ params }: { params: Params }) {
           {cancellationNote && <p>{cancellationNote}</p>}
         </div>
       )}
-      {(event.planCreditCost ?? 1) > 1 && (
+      {userId && (event.planCreditCost ?? 1) > 1 && (await hasPlanFor(event.id, userId)) && (
         <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
           Si pagas con tu plan, esta convocatoria descuenta{" "}
           <span className="font-semibold">{event.planCreditCost} fechas</span>.
