@@ -29,6 +29,7 @@ import { PositionSummary } from "../../../../position-summary";
 import { CheckInButton } from "./check-in-button";
 import { EditPlayerForm } from "./edit-player-form";
 import { GroupPhotoSection } from "./group-photo-section";
+import { PlanChip } from "./plan-chip";
 import { RegistrationActions } from "./registration-actions";
 import { RegistrationFilters } from "./registration-filters";
 import { FLYER_STYLES, IMAGE_STYLES } from "./flyer/flyer-styles";
@@ -277,27 +278,28 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
                     </PlayerDetailsTrigger>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <div className="flex items-center gap-1">
-                        {approvedVouchers.has(registration.id) && (
-                          <VoucherLink
-                            imageUrl={signVoucherPath(approvedVouchers.get(registration.id)!)}
-                            playerName={registration.firstName}
-                          />
-                        )}
+                        {/* A plan payment has no voucher: its chip says which plan paid. */}
                         {paidWithPlan.has(registration.id) ? (
-                          // Paid with plan dates, not money: told apart at a glance.
-                          <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-                            Pagado con plan
-                          </span>
+                          <PlanChip
+                            playerName={`${registration.firstName} ${registration.lastName ?? ""}`.trim()}
+                            {...paidWithPlan.get(registration.id)!}
+                          />
                         ) : (
-                          <span
-                            className={cn(
-                              "rounded-full px-2 py-0.5 text-xs font-medium",
-                              REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
-                            )}
-                          >
-                            {STATUS_LABELS[registration.status]}
-                          </span>
+                          approvedVouchers.has(registration.id) && (
+                            <VoucherLink
+                              imageUrl={signVoucherPath(approvedVouchers.get(registration.id)!)}
+                              playerName={registration.firstName}
+                            />
+                          )
                         )}
+                        <span
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-xs font-medium",
+                            REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
+                          )}
+                        >
+                          {STATUS_LABELS[registration.status]}
+                        </span>
                       </div>
                       {registration.checkedInAt && (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">

@@ -188,11 +188,20 @@ export function findCreditUses(db: PrismaClient, purchaseId: string) {
   });
 }
 
-/** Of these sign-ups, the ones paid with plan dates. */
+/** Of these sign-ups, the ones paid with plan dates: which plan and how many dates. */
 export async function findPlanPaidRegistrations(db: PrismaClient, registrationIds: string[]) {
   const uses = await db.creditUse.findMany({
     where: { registrationId: { in: registrationIds } },
-    select: { registrationId: true },
+    select: {
+      registrationId: true,
+      credits: true,
+      planPurchase: { select: { plan: { select: { name: true } } } },
+    },
   });
-  return new Set(uses.map((use) => use.registrationId));
+  return new Map(
+    uses.map((use) => [
+      use.registrationId,
+      { planName: use.planPurchase.plan.name, credits: use.credits },
+    ]),
+  );
 }

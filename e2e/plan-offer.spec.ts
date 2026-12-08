@@ -151,8 +151,11 @@ test("HU-51: el organizador ve el historial del jugador y en qué gastó su plan
   await entry.getByRole("link").click();
   await expect(page).toHaveURL(/\/admin\/voleymiraflores\/convocatorias\/[^/?]+$/);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
-  // The event's list tells the plan payment apart from a money one.
-  await expect(
-    page.getByRole("listitem").filter({ hasText: name }).getByText("Pagado con plan"),
-  ).toBeVisible();
+  // The event's list keeps "Pagado" and a "Plan" chip that tells which plan paid.
+  const row = page.getByRole("listitem").filter({ hasText: name });
+  await expect(row.getByText("Pagado", { exact: true })).toBeVisible();
+  await row.getByRole("button", { name: `Ver el plan que usó ${name}` }).click();
+  await expect(page.getByRole("dialog", { name: "Pagó con su plan" })).toContainText(
+    `${PLAN_NAME} · se descontó 1 fecha`,
+  );
 });
