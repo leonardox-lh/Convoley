@@ -218,6 +218,14 @@ Como jugador, quiero comprar un plan y usar mis créditos al inscribirme, para n
 - La inscripción con crédito queda "pagada"
 - Se identifica por su cuenta de Google o por el celular
 
+### HU-50 · Planes · Should · 3 pts
+Como jugador con un plan vigente, quiero que al inscribirme me recuerden que lo tengo, para usarlo sin buscarlo.
+- Al inscribirse (no en lista de espera, convocatoria con precio), si un plan suyo cubre la convocatoria (activo, de esa comunidad, vigente en la fecha y con fechas suficientes) aparece un modal
+- El modal muestra la foto del plan, su nombre, la fecha de vencimiento y las fechas que le quedan
+- "Usar plan": la inscripción queda pagada al instante y se descuentan las fechas que la convocatoria tenga configuradas
+- "No, pagaré normal" (o cerrar el modal): sigue el pago de siempre
+- Si ningún plan cubre la convocatoria, no aparece nada
+
 ---
 
 ## Sprint 5 · Operación semanal

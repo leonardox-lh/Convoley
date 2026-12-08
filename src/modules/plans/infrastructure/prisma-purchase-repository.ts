@@ -81,10 +81,15 @@ export function prismaPurchaseRepository(db: PrismaClient): PurchaseRepository {
           status: true,
           creditsRemaining: true,
           expiresAt: true,
-          plan: { select: { communityIds: true } },
+          plan: { select: { communityIds: true, name: true, imageKey: true } },
         },
       });
-      return rows.map(({ plan, ...row }) => ({ ...row, communityIds: plan.communityIds }));
+      return rows.map(({ plan, ...row }) => ({
+        ...row,
+        communityIds: plan.communityIds,
+        planName: plan.name,
+        planImageKey: plan.imageKey,
+      }));
     },
 
     async useCredit({ purchaseId, registrationId, credits }, tx) {

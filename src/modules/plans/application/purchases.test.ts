@@ -5,7 +5,7 @@ import {
   PlanNotFoundError,
   PlanPurchaseStatusError,
 } from "../domain/errors";
-import type { CreditSource, PlanPurchaseStatus } from "../domain/purchase";
+import type { CreditEvent, CreditSource, PlanPurchaseStatus } from "../domain/purchase";
 import { makeConsumeCredit, makeGetCreditBalance, makeReturnCredits } from "./credits";
 import type {
   ChargeReport,
@@ -100,7 +100,9 @@ function fakePurchases(initial: Partial<Row>[] = []) {
     listOpenForPlayer: async (player) =>
       rows.filter((row) => row.clubId === player.clubId && row.userId === player.userId),
     listForPlayer: async (player) =>
-      rows.filter((row) => row.clubId === player.clubId && row.userId === player.userId),
+      rows
+        .filter((row) => row.clubId === player.clubId && row.userId === player.userId)
+        .map((row) => ({ ...row, planName: PLAN.name, planImageKey: PLAN.imageKey ?? null })),
     useCredit: async ({ purchaseId, registrationId, credits }) => {
       const row = rows.find((candidate) => candidate.id === purchaseId)!;
       if (row.creditsRemaining !== null) row.creditsRemaining -= credits;
@@ -336,11 +338,11 @@ describe("HU-27: el plan es de la cuenta de Google, no del celular", () => {
       { status: "active", creditsRemaining: 2, phone: "+51911111111", userId: "user-1" },
     ]);
     const balance = makeGetCreditBalance({ purchases });
-    expect(await balance({ player: { clubId: "club-1", userId: "user-1" }, event })).toEqual({
+    expect(await balance({ player: { clubId: "club-1", userId: "user-1" }, event })).toMatchObject({
       remaining: 2,
       enough: true,
     });
-    expect(await balance({ player: { clubId: "club-1", userId: "user-2" }, event })).toEqual({
+    expect(await balance({ player: { clubId: "club-1", userId: "user-2" }, event })).toMatchObject({
       remaining: 0,
       enough: false,
     });
@@ -370,7 +372,7 @@ describe("HU-27: usar créditos al inscribirse", () => {
       TX,
     );
     expect(rows[0]!.creditsRemaining).toBe(1);
-    expect(await makeGetCreditBalance({ purchases })({ player, event: longEvent })).toEqual({
+    expect(await makeGetCreditBalance({ purchases })({ player, event: longEvent })).toMatchObject({
       remaining: 1,
       enough: false,
     });
@@ -388,5 +390,49 @@ describe("HU-27: usar créditos al inscribirse", () => {
     await expect(
       makeConsumeCredit({ purchases })({ player, event, registrationId: "reg-1" }, TX),
     ).rejects.toBeInstanceOf(NoCreditAvailableError);
+  });
+});
+
+describe("HU-50: el plan que se ofrece al inscribirse", () => {
+  const player = { clubId: "club-1", userId: "user-1" };
+  const offer = async (rows: Partial<Row>[], forEvent: CreditEvent = event) =>
+    (
+      await makeGetCreditBalance({ purchases: fakePurchases(rows).purchases })({
+        player,
+        event: forEvent,
+      })
+    ).plan;
+
+  test("ofrece el plan que pagaría, el que vence primero, con su nombre y fechas", async () => {
+    const soon = new Date("2026-12-20T00:00:00Z");
+    expect(
+      await offer([
+        { status: "active", creditsRemaining: 2, expiresAt: new Date("2027-01-20T00:00:00Z") },
+        { status: "active", creditsRemaining: 3, expiresAt: soon },
+      ]),
+    ).toEqual({ name: PLAN.name, imageKey: null, expiresAt: soon, creditsRemaining: 3 });
+  });
+
+  test("un plan ilimitado y sin vencimiento también se ofrece", async () => {
+    expect(await offer([{ status: "active" }])).toMatchObject({
+      expiresAt: null,
+      creditsRemaining: null,
+    });
+  });
+
+  test("no ofrece nada si ningún plan cubre la convocatoria", async () => {
+    expect(await offer([])).toBeNull();
+    expect(await offer([{ status: "in_review", creditsRemaining: 4 }])).toBeNull();
+    expect(
+      await offer([{ status: "active", creditsRemaining: 4, communityIds: ["general"] }]),
+    ).toBeNull();
+    expect(
+      await offer([
+        { status: "active", creditsRemaining: 4, expiresAt: new Date("2026-12-09T00:00:00Z") },
+      ]),
+    ).toBeNull();
+    expect(
+      await offer([{ status: "active", creditsRemaining: 1 }], { ...event, planCreditCost: 2 }),
+    ).toBeNull();
   });
 });

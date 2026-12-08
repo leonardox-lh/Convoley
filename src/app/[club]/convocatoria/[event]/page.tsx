@@ -26,6 +26,9 @@ import { RegistrationForm } from "./registration-form";
 import { PlayerDetailsTrigger, type PlayerDetails } from "../../../player-details";
 import { CANCELLED_MESSAGES, isCancellationResult } from "./cancellation-messages";
 import { CancelledToast } from "./cancelled-toast";
+import { JUST_REGISTERED_PARAM } from "./just-registered";
+import { findPlanOffer } from "./plan-offer";
+import { PlanOfferModal } from "./plan-offer-modal";
 import { loadPositionAvailability } from "../../../position-availability";
 import { PositionSummary } from "../../../position-summary";
 
@@ -68,6 +71,7 @@ export default function PublicEventPage({
       <Suspense fallback={<VolleyballLoader />}>
         <PublicEventContent params={params} />
         <CancelledNotice searchParams={searchParams} />
+        <PlanReminder params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -86,6 +90,23 @@ async function CancelledNotice({
       message={isCancellationResult(cancelado) ? CANCELLED_MESSAGES[cancelado] : null}
     />
   );
+}
+
+/** HU-50: right after signing up, the player's plan that pays this event, if they have one. */
+async function PlanReminder({
+  params,
+  searchParams,
+}: Pick<PageProps<"/[club]/convocatoria/[event]">, "params" | "searchParams">) {
+  if (!(await searchParams)[JUST_REGISTERED_PARAM]) return null;
+  const userId = await currentUserId();
+  if (!userId) return null;
+  const { event: eventId } = await params;
+  const registration = (await listPlayerRegistrations(userId)).find(
+    (row) => row.eventId === eventId && row.status === "pending_payment",
+  );
+  const offer = registration && (await findPlanOffer(eventId, userId));
+  if (!registration || !offer) return null;
+  return <PlanOfferModal registrationId={registration.id} offer={offer} />;
 }
 
 async function PublicEventContent({ params }: { params: Params }) {

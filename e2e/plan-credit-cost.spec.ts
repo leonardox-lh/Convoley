@@ -53,6 +53,8 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   // Other specs shouldn't see a plan in the seed club.
   await db.query(`UPDATE "Plan" SET "isActive" = false WHERE id = $1`, [planId]);
+  // HU-50: a date left on the organizer's plan would pop the plan reminder in their sign-ups.
+  await db.query(`UPDATE "PlanPurchase" SET "creditsRemaining" = 0 WHERE id = $1`, [purchaseId]);
   await db.end();
 });
 
@@ -91,7 +93,7 @@ test("una convocatoria larga descuenta más fechas del plan, y si no alcanzan se
   await setCredits(4);
   await page.reload();
   await page.getByRole("button", { name: "Usar 3 fechas de mi plan" }).click();
-  await expect(page.getByText("Pagado", { exact: true })).toBeVisible();
+  await expect(page.getByText("¡Pago confirmado! Ya estás en la lista.")).toBeVisible();
   const purchase = await one(`SELECT "creditsRemaining" FROM "PlanPurchase" WHERE id = $1`, [
     purchaseId,
   ]);

@@ -61,6 +61,12 @@ export interface PlayerKey {
   userId: string;
 }
 
+/** HU-50: a purchase with what the player recognizes their plan by. */
+export interface PlayerCreditSource extends CreditSource {
+  planName: string;
+  planImageKey: string | null;
+}
+
 export interface LockedPurchase {
   id: string;
   clubId: string;
@@ -83,7 +89,7 @@ export interface PurchaseRepository {
   /** The player's purchases in the club in review or active, whatever is left on them. */
   listOpenForPlayer(player: PlayerKey): Promise<CreditSource[]>;
   /** The player's purchases in the club; with `tx`, their rows stay locked. */
-  listForPlayer(player: PlayerKey, tx?: TransactionContext): Promise<CreditSource[]>;
+  listForPlayer(player: PlayerKey, tx?: TransactionContext): Promise<PlayerCreditSource[]>;
   /** Spends credits (none to count when unlimited) and records which registration used them. */
   useCredit(
     use: { purchaseId: string; registrationId: string; credits: number },

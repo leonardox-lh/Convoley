@@ -9,14 +9,21 @@ import type { PlayerKey, PurchaseRepository, TransactionContext } from "./ports"
 
 /**
  * HU-27: credits left for this event (null = unlimited, 0 = none) and whether one plan has
- * enough of them to pay its cost.
+ * enough of them to pay its cost. HU-50: `plan` is the one that would pay it, to offer it.
  */
 export function makeGetCreditBalance(deps: { purchases: PurchaseRepository }) {
   return async (input: { player: PlayerKey; event: CreditEvent }) => {
     const purchases = await deps.purchases.listForPlayer(input.player);
+    const picked = pickPurchaseForCredit(purchases, input.event);
     return {
       remaining: availableCredits(purchases, input.event),
-      enough: pickPurchaseForCredit(purchases, input.event) !== null,
+      enough: picked !== null,
+      plan: picked && {
+        name: picked.planName,
+        imageKey: picked.planImageKey,
+        expiresAt: picked.expiresAt,
+        creditsRemaining: picked.creditsRemaining,
+      },
     };
   };
 }

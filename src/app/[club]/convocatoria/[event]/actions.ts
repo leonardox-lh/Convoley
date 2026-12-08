@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect, RedirectType } from "next/navigation";
 import { z } from "zod";
+import { listEventSummaries } from "@/modules/events";
 import {
   currentUserId,
   getPlayerProfile,
@@ -30,6 +32,7 @@ import {
   POSITION_REQUIRED_MESSAGE,
   positionField,
 } from "../../../player-schema";
+import { JUST_REGISTERED_PARAM } from "./just-registered";
 
 export type RegisterState =
   | { status: "idle" }
@@ -99,7 +102,18 @@ export async function registerAction(
   }
   // The list and spots on this page include the new sign-up right away.
   revalidatePath("/[club]/convocatoria/[event]", "page");
+  if (waitlistPosition === null) await showJustRegistered(parsed.data.eventId);
   return { status: "registered", registrationId, firstName: player.firstName, waitlistPosition };
+}
+
+/** HU-50: back on the event, which reminds the player of a plan that pays it. */
+async function showJustRegistered(eventId: string) {
+  const [event] = await listEventSummaries([eventId]);
+  if (!event) return;
+  redirect(
+    `/${event.clubSlug}/convocatoria/${event.id}?${JUST_REGISTERED_PARAM}=1`,
+    RedirectType.replace,
+  );
 }
 
 /** First sign-up with Google: keep the phone and bring in the earlier guest sign-ups. */
