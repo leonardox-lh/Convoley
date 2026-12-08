@@ -145,7 +145,10 @@ test("HU-51: el organizador ve el historial del jugador y en qué gastó su plan
   const history = page.getByRole("dialog", { name: `Historial de ${name}` });
   await expect(history.getByText(`Usó 1 de ${PLAN_CREDITS} fechas`)).toBeVisible();
   const entry = history.getByRole("listitem").filter({ hasText: title });
-  await expect(entry.getByText("Pagado", { exact: true })).toBeVisible();
-  await expect(entry.getByText("Con el plan · 1 fecha")).toBeVisible();
+  await expect(entry.getByText("Pagado con plan · 1 fecha")).toBeVisible();
   await expect(entry.getByText("Asistió")).toBeVisible();
+  // Each event opens in the panel, to check it.
+  await entry.getByRole("link").click();
+  await expect(page).toHaveURL(/\/admin\/voleymiraflores\/convocatorias\/[^/?]+$/);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });

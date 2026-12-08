@@ -39,7 +39,12 @@ describe("HU-51: historial del jugador con plan", () => {
       events: [event("e1", "05"), event("e2", "12")],
       uses: [{ registrationId: "r2", credits: 2 }],
     });
-    expect(longOne).toMatchObject({ registrationId: "r2", planCredits: 2, attended: true });
+    expect(longOne).toMatchObject({
+      registrationId: "r2",
+      eventId: "e2",
+      planCredits: 2,
+      attended: true,
+    });
     expect(normal).toMatchObject({ registrationId: "r1", planCredits: null, attended: false });
   });
 });

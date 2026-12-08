@@ -2,6 +2,7 @@ import type { RegistrationStatus } from "@/modules/registrations";
 
 export interface PlanHistoryEntry {
   registrationId: string;
+  eventId: string;
   title: string;
   startsAt: Date;
   endsAt: Date | null;
@@ -37,6 +38,7 @@ export function buildPlanHistory(input: {
       return [
         {
           registrationId: registration.id,
+          eventId: event.id,
           title: event.title,
           startsAt: event.startsAt,
           endsAt: event.endsAt,

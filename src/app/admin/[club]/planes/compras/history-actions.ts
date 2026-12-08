@@ -14,6 +14,7 @@ export type PlanHistoryResult =
       status: "ok";
       entries: {
         registrationId: string;
+        eventId: string;
         title: string;
         /** Already in Lima: weekday and date, then the time range. */
         day: string;
