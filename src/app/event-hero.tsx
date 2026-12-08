@@ -104,7 +104,7 @@ export function EventHero(props: {
           <VolleyballIcon className="pointer-events-none absolute -top-10 -right-12 size-48 opacity-15" />
           <div className="relative flex items-start gap-4">
             <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-              <h1 className="line-clamp-2 text-2xl leading-tight font-extrabold tracking-tight first-letter:uppercase">
+              <h1 className="max-w-full break-words text-2xl leading-tight font-extrabold tracking-tight first-letter:uppercase">
                 {event.title}
               </h1>
               {props.clubSuffix && (
