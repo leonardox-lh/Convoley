@@ -320,9 +320,9 @@ function PaidMark(props: { label: string }) {
     <span
       role="img"
       aria-label={props.label}
-      className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full border-[1.5px] border-emerald-600 bg-card text-emerald-600"
+      className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border-[1.5px] border-emerald-600 bg-card text-emerald-600"
     >
-      <DollarSign className="size-2.5" strokeWidth={3.5} aria-hidden />
+      <DollarSign className="size-3.5" strokeWidth={3} aria-hidden />
     </span>
   );
 }
