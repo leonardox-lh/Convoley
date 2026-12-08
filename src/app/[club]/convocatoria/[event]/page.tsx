@@ -311,11 +311,18 @@ function RosterGrid(props: {
   );
 }
 
-/** Green dollar on the players the organizer marked as paid; unpaid ones show nothing. */
+/**
+ * Green seal on the tile's top-right corner for players who paid; unpaid ones show nothing.
+ * Out of the row, so the name keeps the whole width.
+ */
 function PaidMark(props: { label: string }) {
   return (
-    <span role="img" aria-label={props.label} className="flex shrink-0 text-emerald-600">
-      <DollarSign className="size-4" strokeWidth={3} aria-hidden />
+    <span
+      role="img"
+      aria-label={props.label}
+      className="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm ring-2 ring-background"
+    >
+      <DollarSign className="size-2.5" strokeWidth={3.5} aria-hidden />
     </span>
   );
 }
