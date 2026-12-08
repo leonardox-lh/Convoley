@@ -226,6 +226,13 @@ Como jugador con un plan vigente, quiero que al inscribirme me recuerden que lo 
 - "No, pagaré normal" (o cerrar el modal): sigue el pago de siempre
 - Si ningún plan cubre la convocatoria, no aparece nada
 
+### HU-51 · Planes · Should · 3 pts
+Como organizador, quiero ver el historial de cada jugador con plan, para saber qué días jugó y en qué gastó sus fechas.
+- En Planes → Compras, cada compra pagada tiene un ícono de historial
+- Abre un modal con cuántas fechas usó y el vencimiento del plan
+- Lista sus convocatorias en el club, de la más nueva a la más antigua, con fecha, hora y estado
+- Marca las que pagó con este plan (y cuántas fechas descontó) y las que tienen check-in ("Asistió")
+
 ---
 
 ## Sprint 5 · Operación semanal

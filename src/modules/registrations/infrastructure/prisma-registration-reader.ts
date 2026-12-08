@@ -103,7 +103,7 @@ export const prismaPlayerRegistrations: PlayerRegistrations = {
   async listByUser(userId) {
     const rows = await db.registration.findMany({
       where: { userId },
-      select: { id: true, eventId: true, status: true, createdAt: true },
+      select: { id: true, eventId: true, status: true, createdAt: true, checkedInAt: true },
     });
     return Promise.all(
       rows.map(async (row) => ({ ...row, waitlistPosition: await waitlistPosition(row.id) })),

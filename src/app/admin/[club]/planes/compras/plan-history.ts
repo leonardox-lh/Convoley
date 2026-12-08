@@ -1,0 +1,50 @@
+import type { RegistrationStatus } from "@/modules/registrations";
+
+export interface PlanHistoryEntry {
+  registrationId: string;
+  title: string;
+  startsAt: Date;
+  endsAt: Date | null;
+  status: RegistrationStatus;
+  /** Plan dates this sign-up used; null when it wasn't paid with this plan. */
+  planCredits: number | null;
+  attended: boolean;
+}
+
+/**
+ * HU-51: the player's sign-ups in the club, newest event first, marking the ones this plan paid
+ * and the ones they showed up to.
+ */
+export function buildPlanHistory(input: {
+  clubId: string;
+  registrations: {
+    id: string;
+    eventId: string;
+    status: RegistrationStatus;
+    checkedInAt: Date | null;
+  }[];
+  events: { id: string; clubId: string; title: string; startsAt: Date; endsAt: Date | null }[];
+  uses: { registrationId: string; credits: number }[];
+}): PlanHistoryEntry[] {
+  const events = new Map(
+    input.events.filter((event) => event.clubId === input.clubId).map((event) => [event.id, event]),
+  );
+  const credits = new Map(input.uses.map((use) => [use.registrationId, use.credits]));
+  return input.registrations
+    .flatMap((registration) => {
+      const event = events.get(registration.eventId);
+      if (!event) return [];
+      return [
+        {
+          registrationId: registration.id,
+          title: event.title,
+          startsAt: event.startsAt,
+          endsAt: event.endsAt,
+          status: registration.status,
+          planCredits: credits.get(registration.id) ?? null,
+          attended: registration.checkedInAt !== null,
+        },
+      ];
+    })
+    .sort((a, b) => b.startsAt.getTime() - a.startsAt.getTime());
+}

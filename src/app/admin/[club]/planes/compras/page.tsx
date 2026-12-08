@@ -16,6 +16,7 @@ import { BLUE_OUTLINE_BUTTON } from "../../(panel)/panel-buttons";
 import { StatusFilter } from "../../pedidos/status-filter";
 import { requireOrganizer } from "../../require-organizer";
 import { VoucherLink } from "../../voucher-link";
+import { PlanHistoryButton } from "./plan-history-button";
 
 type Props = PageProps<"/admin/[club]/planes/compras">;
 
@@ -113,6 +114,14 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
+                    {purchase.status === "active" && (
+                      <PlanHistoryButton
+                        clubSlug={clubSlug}
+                        purchaseId={purchase.id}
+                        playerName={`${purchase.firstName} ${purchase.lastName}`.trim()}
+                        summary={historySummary(purchase, standing)}
+                      />
+                    )}
                     {approvedVouchers.has(purchase.id) && (
                       <VoucherLink
                         imageUrl={signVoucherPath(approvedVouchers.get(purchase.id)!)}
@@ -165,4 +174,24 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
       )}
     </div>
   );
+}
+
+/** HU-51: dates used out of the plan's, and when it ends, atop the player's history. */
+function historySummary(
+  purchase: {
+    creditsRemaining: number | null;
+    expiresAt: Date | null;
+    plan: { name: string; creditCount: number | null };
+  },
+  standing: PurchaseStanding,
+) {
+  const { creditCount } = purchase.plan;
+  const used =
+    creditCount === null || purchase.creditsRemaining === null
+      ? "Fechas ilimitadas"
+      : `Usó ${creditCount - purchase.creditsRemaining} de ${creditCount} fechas`;
+  const ends = purchase.expiresAt
+    ? ` · ${standing === "expired" ? "venció" : "vence"} el ${formatWeekdayDateInLima(purchase.expiresAt)}`
+    : "";
+  return `${purchase.plan.name}: ${used}${ends}`;
 }

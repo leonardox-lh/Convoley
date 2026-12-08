@@ -209,6 +209,8 @@ export interface PlayerRegistration {
   createdAt: Date;
   /** Only for waitlisted registrations (HU-12). */
   waitlistPosition: number | null;
+  /** HU-51: when the player showed up (check-in), if they did. */
+  checkedInAt: Date | null;
 }
 
 /** Registrations of a Google account (HU-48). */

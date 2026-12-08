@@ -69,18 +69,23 @@ async function signUp(page: Page, shareUrl: string, name: string) {
   await expect(page.getByText("Pendiente de pago")).toBeVisible();
 }
 
-test("al inscribirse, el plan vigente se ofrece en un modal y se puede usar o no", async ({
-  page,
-  browser,
-}) => {
+/** The seed organizer publishes a paid event; returns the link players get. */
+async function createPricedEvent(page: Page, title: string) {
   await signInToNewEvent(page);
-  await page.getByLabel("Nombre").fill(`E2E recordatorio del plan ${Date.now()}`);
+  await page.getByLabel("Nombre").fill(title);
   await fillEventSchedule(page);
   await page.getByRole("textbox", { name: "Lugar" }).fill("Coliseo E2E");
   await page.getByLabel("Precio (S/)").fill("15");
   await page.getByLabel("Cupos").fill("10");
   await page.getByRole("button", { name: "Publicar convocatoria" }).click();
-  const shareUrl = await createdEventShareUrl(page);
+  return createdEventShareUrl(page);
+}
+
+test("al inscribirse, el plan vigente se ofrece en un modal y se puede usar o no", async ({
+  page,
+  browser,
+}) => {
+  const shareUrl = await createPricedEvent(page, `E2E recordatorio del plan ${Date.now()}`);
 
   // With a plan: the modal shows it, and "Usar plan" pays the sign-up and spends one date.
   const user = await newPlayer(browser, "Ana Plan", true);
@@ -115,4 +120,32 @@ test("al inscribirse, el plan vigente se ofrece en un modal y se puede usar o no
   await signUp(noPlan.page, shareUrl, "Caro Sinplan");
   await expect(noPlan.page.getByRole("link", { name: "Pagar" })).toBeVisible();
   await expect(noPlan.page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("HU-51: el organizador ve el historial del jugador y en qué gastó su plan", async ({
+  page,
+  browser,
+}) => {
+  const title = `E2E historial del plan ${Date.now()}`;
+  const shareUrl = await createPricedEvent(page, title);
+  const name = `Dani Historial ${Date.now()}`;
+  const player = await newPlayer(browser, name, true);
+  await signUp(player.page, shareUrl, name);
+  await player.page.getByRole("dialog").getByRole("button", { name: "Usar plan" }).click();
+  await expect(player.page.getByText("¡Pago confirmado! Ya estás en la lista.")).toBeVisible();
+  // Check-in is the organizer's scanner; this spec is about the history.
+  await db.query(
+    `UPDATE "Registration" SET "checkedInAt" = now()
+     WHERE "userId" = (SELECT "userId" FROM "PlanPurchase" WHERE id = $1)`,
+    [player.purchaseId],
+  );
+
+  await page.goto(`/admin/${CLUB_SLUG}/planes/compras`);
+  await page.getByRole("button", { name: `Ver historial de ${name}` }).click();
+  const history = page.getByRole("dialog", { name: `Historial de ${name}` });
+  await expect(history.getByText(`Usó 1 de ${PLAN_CREDITS} fechas`)).toBeVisible();
+  const entry = history.getByRole("listitem").filter({ hasText: title });
+  await expect(entry.getByText("Pagado", { exact: true })).toBeVisible();
+  await expect(entry.getByText("Con el plan · 1 fecha")).toBeVisible();
+  await expect(entry.getByText("Asistió")).toBeVisible();
 });

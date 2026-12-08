@@ -221,6 +221,7 @@ export function fakePlayerRegistrations(rows: StoredRegistration[]) {
           status,
           createdAt,
           waitlistPosition: null,
+          checkedInAt: null,
         })),
     linkGuestsToUser: async (phone, userId) => {
       const guests = rows.filter((row) => row.phone === phone && row.userId === null);

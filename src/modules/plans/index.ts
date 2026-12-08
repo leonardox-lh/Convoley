@@ -25,6 +25,7 @@ import {
 import { gatewayAdapter, purchasePaymentsAdapter } from "./infrastructure/payments-adapter";
 import { listClubPlans, prismaPlanRepository } from "./infrastructure/prisma-plan-repository";
 import {
+  findCreditUses,
   findPlayerPurchaseStatuses,
   findPurchases,
   fromPrismaTx,
@@ -80,6 +81,8 @@ export const rejectPlanVoucher = makeRejectPlanVoucher(paymentDeps);
 export const findPlanPurchase = async (purchaseId: string) =>
   (await findPurchases(db, { id: purchaseId }))[0] ?? null;
 export const listPlanPurchases = (clubId: string) => findPurchases(db, { clubId });
+/** HU-51: what each sign-up paid with this purchase used. */
+export const listCreditUses = (purchaseId: string) => findCreditUses(db, purchaseId);
 export const listPlayerPlanPurchases = (input: { clubId: string; userId: string }) =>
   findPlayerPurchaseStatuses(db, input);
 

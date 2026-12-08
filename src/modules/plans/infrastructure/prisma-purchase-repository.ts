@@ -159,6 +159,7 @@ export function findPurchases(db: PrismaClient, where: { id?: string; clubId?: s
     select: {
       id: true,
       clubId: true,
+      userId: true,
       firstName: true,
       lastName: true,
       phone: true,
@@ -176,5 +177,13 @@ export function findPurchases(db: PrismaClient, where: { id?: string; clubId?: s
         },
       },
     },
+  });
+}
+
+/** HU-51: the sign-ups this purchase paid and how many dates each one used. */
+export function findCreditUses(db: PrismaClient, purchaseId: string) {
+  return db.creditUse.findMany({
+    where: { planPurchaseId: purchaseId },
+    select: { registrationId: true, credits: true },
   });
 }
