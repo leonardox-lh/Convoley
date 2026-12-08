@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { can, clubLogoPath, getClubProfile } from "@/modules/clubs";
 import { getOrganizerEvent, teamSize } from "@/modules/events";
 import { listApprovedVoucherKeys, listVouchersInReview, signVoucherPath } from "@/modules/payments";
+import { listPlanPaidRegistrations } from "@/modules/plans";
 import {
   REJECTION_REASON_MAX_LENGTH,
   listEventRegistrations,
@@ -88,9 +89,11 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
     ...listed.filter((registration) => registration.status === "waitlisted"),
   ];
   const waitlistStart = registrations.findIndex((r) => r.status === "waitlisted");
-  const [vouchers, approvedVouchers] = await Promise.all([
+  const paidIds = registrations.filter((r) => r.status === "paid").map((r) => r.id);
+  const [vouchers, approvedVouchers, paidWithPlan] = await Promise.all([
     listVouchersInReview(registrations.filter((r) => r.status === "in_review").map((r) => r.id)),
-    listApprovedVoucherKeys(registrations.filter((r) => r.status === "paid").map((r) => r.id)),
+    listApprovedVoucherKeys(paidIds),
+    listPlanPaidRegistrations(paidIds),
   ]);
   const voucherViews = new Map(
     [...vouchers].map(([registrationId, voucher]) => [
@@ -280,14 +283,21 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
                             playerName={registration.firstName}
                           />
                         )}
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-xs font-medium",
-                            REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
-                          )}
-                        >
-                          {STATUS_LABELS[registration.status]}
-                        </span>
+                        {paidWithPlan.has(registration.id) ? (
+                          // Paid with plan dates, not money: told apart at a glance.
+                          <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                            Pagado con plan
+                          </span>
+                        ) : (
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-xs font-medium",
+                              REGISTRATION_STATUS_BADGE_CLASSES[registration.status],
+                            )}
+                          >
+                            {STATUS_LABELS[registration.status]}
+                          </span>
+                        )}
                       </div>
                       {registration.checkedInAt && (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">

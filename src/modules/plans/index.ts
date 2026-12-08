@@ -26,6 +26,7 @@ import { gatewayAdapter, purchasePaymentsAdapter } from "./infrastructure/paymen
 import { listClubPlans, prismaPlanRepository } from "./infrastructure/prisma-plan-repository";
 import {
   findCreditUses,
+  findPlanPaidRegistrations,
   findPlayerPurchaseStatuses,
   findPurchases,
   fromPrismaTx,
@@ -83,6 +84,9 @@ export const findPlanPurchase = async (purchaseId: string) =>
 export const listPlanPurchases = (clubId: string) => findPurchases(db, { clubId });
 /** HU-51: what each sign-up paid with this purchase used. */
 export const listCreditUses = (purchaseId: string) => findCreditUses(db, purchaseId);
+/** The organizer's list tells plan payments apart from money ones. */
+export const listPlanPaidRegistrations = (registrationIds: string[]) =>
+  findPlanPaidRegistrations(db, registrationIds);
 export const listPlayerPlanPurchases = (input: { clubId: string; userId: string }) =>
   findPlayerPurchaseStatuses(db, input);
 
