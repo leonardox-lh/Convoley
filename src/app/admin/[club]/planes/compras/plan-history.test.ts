@@ -9,42 +9,46 @@ const event = (id: string, day: string, clubId = "club-1") => ({
   endsAt: null,
 });
 
-describe("HU-51: historial del jugador con plan", () => {
-  it("lista sus convocatorias del club, de la más nueva a la más antigua", () => {
+describe("HU-51: historial del plan", () => {
+  it("lista solo las convocatorias del club pagadas con este plan, de la más nueva a la más antigua", () => {
     const history = buildPlanHistory({
       clubId: "club-1",
       registrations: [
         { id: "r1", eventId: "e1", status: "paid", checkedInAt: null },
-        { id: "r2", eventId: "e2", status: "pending_payment", checkedInAt: null },
-        { id: "r3", eventId: "other-club", status: "paid", checkedInAt: null },
+        { id: "r2", eventId: "e2", status: "paid", checkedInAt: null },
+        { id: "r3", eventId: "e3", status: "paid", checkedInAt: null },
+        { id: "r4", eventId: "other-club", status: "paid", checkedInAt: null },
       ],
-      events: [event("e1", "05"), event("e2", "12"), event("other-club", "20", "club-2")],
-      uses: [],
+      events: [
+        event("e1", "05"),
+        event("e2", "12"),
+        event("e3", "19"),
+        event("other-club", "20", "club-2"),
+      ],
+      // r2 was paid with money: it isn't part of the plan's history.
+      uses: [
+        { registrationId: "r1", credits: 1 },
+        { registrationId: "r3", credits: 1 },
+        { registrationId: "r4", credits: 1 },
+      ],
     });
-    expect(history.map((entry) => entry.registrationId)).toEqual(["r2", "r1"]);
+    expect(history.map((entry) => entry.registrationId)).toEqual(["r3", "r1"]);
   });
 
-  it("marca las pagadas con este plan, con sus fechas, y las que tienen check-in", () => {
-    const [longOne, normal] = buildPlanHistory({
+  it("dice cuántas fechas usó cada una y si asistió", () => {
+    const [entry] = buildPlanHistory({
       clubId: "club-1",
       registrations: [
-        { id: "r1", eventId: "e1", status: "paid", checkedInAt: null },
         {
-          id: "r2",
-          eventId: "e2",
+          id: "r1",
+          eventId: "e1",
           status: "paid",
-          checkedInAt: new Date("2026-12-12T00:10:00Z"),
+          checkedInAt: new Date("2026-12-05T00:10:00Z"),
         },
       ],
-      events: [event("e1", "05"), event("e2", "12")],
-      uses: [{ registrationId: "r2", credits: 2 }],
+      events: [event("e1", "05")],
+      uses: [{ registrationId: "r1", credits: 2 }],
     });
-    expect(longOne).toMatchObject({
-      registrationId: "r2",
-      eventId: "e2",
-      planCredits: 2,
-      attended: true,
-    });
-    expect(normal).toMatchObject({ registrationId: "r1", planCredits: null, attended: false });
+    expect(entry).toMatchObject({ eventId: "e1", planCredits: 2, attended: true });
   });
 });

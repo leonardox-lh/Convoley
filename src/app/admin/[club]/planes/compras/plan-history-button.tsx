@@ -55,7 +55,9 @@ export function PlanHistoryButton(props: {
           ) : history.status === "error" ? (
             <FormMessage tone="error">{history.message}</FormMessage>
           ) : history.entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aún no se inscribe a convocatorias.</p>
+            <p className="text-sm text-muted-foreground">
+              Aún no usa este plan en ninguna convocatoria.
+            </p>
           ) : (
             <ul
               aria-label="Convocatorias del jugador"

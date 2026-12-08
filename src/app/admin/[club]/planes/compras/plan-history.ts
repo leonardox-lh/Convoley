@@ -13,8 +13,8 @@ export interface PlanHistoryEntry {
 }
 
 /**
- * HU-51: the player's sign-ups in the club, newest event first, marking the ones this plan paid
- * and the ones they showed up to.
+ * HU-51: the events this plan paid, newest first, with the dates each one used and whether the
+ * player showed up.
  */
 export function buildPlanHistory(input: {
   clubId: string;
@@ -34,7 +34,7 @@ export function buildPlanHistory(input: {
   return input.registrations
     .flatMap((registration) => {
       const event = events.get(registration.eventId);
-      if (!event) return [];
+      if (!event || !credits.has(registration.id)) return [];
       return [
         {
           registrationId: registration.id,
