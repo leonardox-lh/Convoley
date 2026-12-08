@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowLeft, CalendarDays } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, XCircle } from "lucide-react";
 import { PageHeadingLoading } from "@/components/page-heading";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -309,6 +309,19 @@ async function RegistrationContent({ params, searchParams }: Props) {
             noteMaxLength={PAYER_NOTE_MAX_LENGTH}
           />
         </section>
+      )}
+      {/* Paid or cancelled: the outcome, big and centered, so nothing is left to wonder. */}
+      {registration.status === "paid" && (
+        <p className="flex items-center justify-center gap-2 py-2 text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+          <CheckCircle2 className="size-8" aria-hidden />
+          Pagado
+        </p>
+      )}
+      {registration.status === "cancelled" && (
+        <p className="flex items-center justify-center gap-2 py-2 text-2xl font-bold text-muted-foreground">
+          <XCircle className="size-8" aria-hidden />
+          Cancelado
+        </p>
       )}
       {event.status !== "cancelled" && (
         <CancelSection registrationId={registration.id} priceCents={event.priceCents} />
