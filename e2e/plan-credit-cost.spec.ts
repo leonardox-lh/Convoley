@@ -86,13 +86,16 @@ test("una convocatoria larga descuenta más fechas del plan, y si no alcanzan se
     [eventId],
   );
   await page.goto(`/inscripcion/${registration.id}`);
-  await expect(page.getByText("Tienes 2 fechas de tu plan.")).toBeVisible();
-  await expect(page.getByText("descuenta 3 fechas de tu plan y no te alcanzan")).toBeVisible();
+  await expect(page.getByText("Tienes 2 fechas de tu plan")).toBeVisible();
+  await expect(page.getByText("descuenta 3 fechas y no te alcanzan")).toBeVisible();
   await expect(page.getByRole("button", { name: /de mi plan/ })).toHaveCount(0);
 
   await setCredits(4);
   await page.reload();
-  await page.getByRole("button", { name: "Usar 3 fechas de mi plan" }).click();
+  const myPlan = page.getByRole("region", { name: "Mi plan" });
+  await expect(myPlan.getByText(PLAN_NAME)).toBeVisible();
+  await expect(myPlan.getByText("Te quedan 4 fechas")).toBeVisible();
+  await myPlan.getByRole("button", { name: "Usar 3 fechas de mi plan" }).click();
   await expect(page.getByText("¡Pago confirmado! Ya estás en la lista.")).toBeVisible();
   const purchase = await one(`SELECT "creditsRemaining" FROM "PlanPurchase" WHERE id = $1`, [
     purchaseId,

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FormMessage } from "@/components/form";
-import { formatTimeInLima } from "@/lib/lima-time";
+import { formatDateInLima, formatTimeInLima } from "@/lib/lima-time";
 import { formatSoles } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { listEventSummaries } from "@/modules/events";
@@ -42,6 +42,7 @@ import { CancelRegistrationForm } from "./cancel-form";
 import { CheckInQr } from "./check-in-qr";
 import { PAYER_NOTE_MAX_LENGTH } from "./payer-note";
 import { PayWithCreditForm } from "./pay-with-credit-form";
+import { PlanThumb } from "../../plan-thumb";
 import { MercadoPagoCheckout } from "./mercado-pago-checkout";
 import { OwnVoucher } from "./own-voucher";
 import { PaymentSteps } from "./payment-steps";
@@ -91,7 +92,7 @@ async function RegistrationContent({ params, searchParams }: Props) {
   const credits =
     awaitingPayment && ownerId
       ? await getCreditBalance({ player: { clubId: event.clubId, userId: ownerId }, event })
-      : { remaining: 0, enough: false };
+      : { remaining: 0, enough: false, plan: null };
   // HU-30: balance kept from a cancellation pays only the whole price.
   const balanceCents =
     awaitingPayment && ownerId && event.priceCents > 0
@@ -202,30 +203,42 @@ async function RegistrationContent({ params, searchParams }: Props) {
           </Button>
         </form>
       )}
-      {credits.remaining !== 0 && (
-        <section className="flex flex-col gap-3 rounded-lg border border-emerald-200 p-4 dark:border-emerald-900">
-          <p className="text-sm">
-            {credits.remaining === null
-              ? "Tu plan te da fechas ilimitadas."
-              : `Tienes ${datesText(credits.remaining)} de tu plan.`}
-          </p>
-          {credits.enough ? (
-            <PayWithCreditForm
-              registrationId={registration.id}
-              action={payWithCreditAction}
-              label={
-                event.planCreditCost === 1
-                  ? "Usar una fecha de mi plan"
-                  : `Usar ${datesText(event.planCreditCost)} de mi plan`
-              }
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Esta convocatoria descuenta {datesText(event.planCreditCost)} de tu plan y no te
-              alcanzan, así que págala abajo como siempre.
-            </p>
-          )}
+      {credits.plan ? (
+        // The plan that pays this event, as the player knows it: photo, dates left and expiry.
+        <section
+          aria-label="Mi plan"
+          className="flex flex-col gap-3 rounded-2xl border border-emerald-200 p-4 dark:border-emerald-900"
+        >
+          <div className="flex gap-3">
+            <PlanThumb url={credits.plan.imageKey && clubLogoPath(credits.plan.imageKey)} />
+            <div className="flex min-w-0 flex-col gap-1 text-sm">
+              <p className="font-semibold">{credits.plan.name}</p>
+              <p>
+                {credits.plan.creditsRemaining === null
+                  ? "Fechas ilimitadas"
+                  : `Te ${credits.plan.creditsRemaining === 1 ? "queda" : "quedan"} ${datesText(credits.plan.creditsRemaining)}`}
+              </p>
+              <p className="text-muted-foreground">
+                {credits.plan.expiresAt
+                  ? `Vence el ${formatDateInLima(credits.plan.expiresAt)}`
+                  : "Sin vencimiento"}
+              </p>
+            </div>
+          </div>
+          <PayWithCreditForm
+            registrationId={registration.id}
+            action={payWithCreditAction}
+            label={`Usar ${datesText(event.planCreditCost)} de mi plan`}
+          />
         </section>
+      ) : (
+        credits.remaining !== 0 && (
+          <p className="rounded-2xl border border-emerald-200 p-4 text-sm text-muted-foreground dark:border-emerald-900">
+            Tienes {credits.remaining === null ? "fechas" : datesText(credits.remaining)} de tu
+            plan, pero esta convocatoria descuenta {datesText(event.planCreditCost)} y no te
+            alcanzan, así que págala abajo como siempre.
+          </p>
+        )
       )}
       {balanceCents >= event.priceCents && balanceCents > 0 && (
         <section className="flex flex-col gap-3 rounded-lg border border-emerald-200 p-4 dark:border-emerald-900">
