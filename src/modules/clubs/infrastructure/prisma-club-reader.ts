@@ -39,10 +39,10 @@ export async function findClubNamesByIds(ids: string[]) {
   });
 }
 
-/** HU-36: every club, newest first, for the platform owner and the home page. */
+/** HU-36: every club, oldest first (in the order they joined), for the platform owner and the home page. */
 export async function listAllClubs() {
   return db.club.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: { createdAt: "asc" },
     select: {
       id: true,
       slug: true,
