@@ -10,7 +10,12 @@ import { z } from "zod";
 import { cn } from "@/lib/utils";
 import { can, clubLogoPath, getClubProfile } from "@/modules/clubs";
 import { getOrganizerEvent, teamSize } from "@/modules/events";
-import { listApprovedVoucherKeys, listVouchersInReview, signVoucherPath } from "@/modules/payments";
+import {
+  listApprovedVoucherKeys,
+  listRevertedVoucherKeys,
+  listVouchersInReview,
+  signVoucherPath,
+} from "@/modules/payments";
 import { listPlanPaidRegistrations } from "@/modules/plans";
 import {
   REJECTION_REASON_MAX_LENGTH,
@@ -91,11 +96,15 @@ async function EventRegistrationsContent({ params, searchParams }: Omit<Props, "
   ];
   const waitlistStart = registrations.findIndex((r) => r.status === "waitlisted");
   const paidIds = registrations.filter((r) => r.status === "paid").map((r) => r.id);
-  const [vouchers, approvedVouchers, paidWithPlan] = await Promise.all([
+  const pendingIds = registrations.filter((r) => r.status === "pending_payment").map((r) => r.id);
+  const [vouchers, approvedVoucherKeys, revertedVoucherKeys, paidWithPlan] = await Promise.all([
     listVouchersInReview(registrations.filter((r) => r.status === "in_review").map((r) => r.id)),
     listApprovedVoucherKeys(paidIds),
+    listRevertedVoucherKeys(pendingIds),
     listPlanPaidRegistrations(paidIds),
   ]);
+  // A "paid" taken back to pending keeps showing the screenshot the player sent.
+  const approvedVouchers = new Map([...revertedVoucherKeys, ...approvedVoucherKeys]);
   const voucherViews = new Map(
     [...vouchers].map(([registrationId, voucher]) => [
       registrationId,

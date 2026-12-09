@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { PaymentOwner, PaymentOwnerKey } from "../domain/payment";
 import { parseSecurityCode } from "../domain/voucher";
+import { REVERSAL_REASON } from "./prisma-payment-reversal";
 
 type Client = Prisma.TransactionClient;
 
@@ -97,6 +98,28 @@ export async function listApprovedVoucherKeys(
       row.proofFileKey as string,
     ]),
   );
+}
+
+/**
+ * Image keys of vouchers the organizer approved and then took back to "pending": the player did
+ * send that screenshot, so the organizer keeps seeing it. The latest one wins.
+ */
+export async function listRevertedVoucherKeys(
+  registrationIds: string[],
+): Promise<Map<string, string>> {
+  if (registrationIds.length === 0) return new Map();
+  const rows = await db.payment.findMany({
+    where: {
+      registrationId: { in: registrationIds },
+      method: "voucher",
+      status: "rejected",
+      rejectionReason: REVERSAL_REASON,
+      proofFileKey: { not: null },
+    },
+    orderBy: { createdAt: "asc" },
+    select: { registrationId: true, proofFileKey: true },
+  });
+  return new Map(rows.map((row) => [row.registrationId as string, row.proofFileKey as string]));
 }
 
 /** The screenshot still waiting for review, with its image key. */

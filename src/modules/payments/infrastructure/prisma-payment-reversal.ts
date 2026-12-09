@@ -1,6 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client";
 
-const REVERSAL_REASON = "Revertido a pendiente por el organizador.";
+export const REVERSAL_REASON = "Revertido a pendiente por el organizador.";
 
 /**
  * The organizer took back a "paid": its approved payments stop counting. Rejected (not deleted)

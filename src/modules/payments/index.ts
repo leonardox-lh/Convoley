@@ -48,6 +48,7 @@ export {
   findLastVoucherRejection,
   findVoucherInReview,
   listApprovedVoucherKeys,
+  listRevertedVoucherKeys,
   listVouchersInReview,
   rejectVoucher,
   removeVoucherInReview,
