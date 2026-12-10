@@ -16,6 +16,7 @@ import { BLUE_OUTLINE_BUTTON } from "../../(panel)/panel-buttons";
 import { StatusFilter } from "../../pedidos/status-filter";
 import { requireOrganizer } from "../../require-organizer";
 import { VoucherLink } from "../../voucher-link";
+import { AdjustCreditsButton } from "./adjust-credits-button";
 import { PlanHistoryButton } from "./plan-history-button";
 
 type Props = PageProps<"/admin/[club]/planes/compras">;
@@ -156,6 +157,17 @@ async function PlanPurchasesContent({ params, searchParams }: Props) {
                   </div>
                   <p className="shrink-0 font-extrabold">{formatSoles(purchase.plan.priceCents)}</p>
                 </div>
+                {purchase.status === "active" &&
+                  purchase.creditsRemaining !== null &&
+                  purchase.plan.creditCount !== null && (
+                    <AdjustCreditsButton
+                      clubSlug={clubSlug}
+                      purchaseId={purchase.id}
+                      playerName={`${purchase.firstName} ${purchase.lastName}`.trim()}
+                      creditsRemaining={purchase.creditsRemaining}
+                      creditCount={purchase.plan.creditCount}
+                    />
+                  )}
                 {voucher && (
                   <div className="border-t pt-3">
                     <PlanVoucherReview

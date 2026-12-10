@@ -68,3 +68,21 @@ export class PlanAlreadyOpenError extends Error {
     this.name = "PlanAlreadyOpenError";
   }
 }
+
+export type InvalidCreditAdjustmentReason = "unlimited" | "range" | "unchanged";
+
+/** HU-52: the organizer can't leave the purchase with these dates. */
+export class InvalidCreditAdjustmentError extends Error {
+  constructor(readonly reason: InvalidCreditAdjustmentReason) {
+    super(`Invalid credit adjustment: ${reason}`);
+    this.name = "InvalidCreditAdjustmentError";
+  }
+}
+
+/** HU-52: the dates left changed (a sign-up used one) since the organizer opened the form. */
+export class CreditsChangedError extends Error {
+  constructor(readonly purchaseId: string) {
+    super(`Plan purchase ${purchaseId} credits changed`);
+    this.name = "CreditsChangedError";
+  }
+}

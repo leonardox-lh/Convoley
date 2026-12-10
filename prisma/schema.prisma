@@ -146,6 +146,7 @@ model User {
   balances                     PlayerBalance[]
   reviewedPayments             Payment[]             @relation("PaymentReviewer")
   recordedSubscriptionPayments SubscriptionPayment[]
+  planCreditAdjustments        PlanCreditAdjustment[]
 }
 
 // Emails the platform admin let create a club (invite-only sign-up); approved before they sign in.
@@ -698,11 +699,29 @@ model PlanPurchase {
   club       Club        @relation(fields: [clubId], references: [id], onDelete: Restrict)
   plan       Plan        @relation(fields: [planId], references: [id], onDelete: Restrict)
   user       User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  payments   Payment[]
-  creditUses CreditUse[]
+  payments    Payment[]
+  creditUses  CreditUse[]
+  adjustments PlanCreditAdjustment[]
 
   @@index([clubId, phone])
   @@index([userId])
+}
+
+// HU-52: the organizer fixed by hand the dates left on a purchase; kept so its history adds up.
+model PlanCreditAdjustment {
+  id               String   @id @default(cuid())
+  planPurchaseId   String
+  previousCredits  Int
+  newCredits       Int
+  reason           String
+  // Nullable only so deleting the organizer's account keeps the record.
+  adjustedByUserId String?
+  createdAt        DateTime @default(now())
+
+  planPurchase PlanPurchase @relation(fields: [planPurchaseId], references: [id], onDelete: Restrict)
+  adjustedBy   User?        @relation(fields: [adjustedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([planPurchaseId])
 }
 
 // One registration paid with one credit (HU-27); deleted when the credit is given back.

@@ -233,6 +233,15 @@ Como organizador, quiero ver el historial de cada jugador con plan, para saber q
 - Lista solo las convocatorias que pagó con ese plan, de la más nueva a la más antigua, con fecha, hora y estado
 - Marca las que pagó con este plan (y cuántas fechas descontó) y las que tienen check-in ("Asistió")
 
+### HU-52 · Planes · Should · 3 pts
+Como organizador, quiero corregir las fechas que le quedan al plan de un jugador, para arreglar las convocatorias que no se le descontaron.
+- En Planes → Compras, cada compra pagada con fechas contadas tiene "Ajustar fechas"
+- Un modal muestra las fechas actuales y pide las nuevas fechas restantes y un motivo obligatorio
+- Antes de guardar, confirma: "Le quedarán 6 fechas (antes 8)"
+- De 0 a las fechas que trae el plan, enteras; los planes ilimitados y las compras sin pagar no se ajustan
+- Solo los administradores del club; si un jugador usó una fecha mientras tanto, pide volver a abrirlo
+- El historial del plan muestra cada ajuste (de cuánto a cuánto, motivo, fecha y quién) y "Usó X de Y" lo incluye
+
 ---
 
 ## Sprint 5 · Operación semanal

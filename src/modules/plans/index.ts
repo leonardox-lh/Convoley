@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { makeEarnBalance, makeSpendBalance } from "./application/balance";
+import { makeAdjustPlanCredits } from "./application/credit-adjustments";
 import { makeConsumeCredit, makeGetCreditBalance, makeReturnCredits } from "./application/credits";
 import { prismaBalanceRepository } from "./infrastructure/prisma-balance-repository";
 import {
@@ -25,11 +26,13 @@ import {
 import { gatewayAdapter, purchasePaymentsAdapter } from "./infrastructure/payments-adapter";
 import { listClubPlans, prismaPlanRepository } from "./infrastructure/prisma-plan-repository";
 import {
+  findCreditAdjustments,
   findCreditUses,
   findPlanPaidRegistrations,
   findPlayerPurchaseStatuses,
   findPurchases,
   fromPrismaTx,
+  prismaCreditAdjustmentRepository,
   prismaPurchaseRepository,
   prismaTransactions,
 } from "./infrastructure/prisma-purchase-repository";
@@ -90,6 +93,15 @@ export const listPlanPaidRegistrations = (registrationIds: string[]) =>
 export const listPlayerPlanPurchases = (input: { clubId: string; userId: string }) =>
   findPlayerPurchaseStatuses(db, input);
 
+// ─── Hand adjustments of the dates left (HU-52) ───
+export const adjustPlanCredits = makeAdjustPlanCredits({
+  adjustments: prismaCreditAdjustmentRepository,
+  transactions,
+  now,
+});
+export const listCreditAdjustments = (purchaseId: string) => findCreditAdjustments(db, purchaseId);
+export { CREDIT_ADJUSTMENT_REASON_MAX_LENGTH } from "./domain/credit-adjustment";
+
 // ─── Credits (HU-27): they run inside the registrations module's transaction ───
 type PrismaTransaction = Parameters<typeof fromPrismaTx>[0];
 export const getCreditBalance = makeGetCreditBalance({ purchases });
@@ -125,6 +137,8 @@ export const paidWithoutMoney = (registrationId: string, tx: PrismaTransaction) 
   balances.paidWithoutMoney(registrationId, fromPrismaTx(tx));
 
 export {
+  CreditsChangedError,
+  InvalidCreditAdjustmentError,
   InvalidPlanError,
   MercadoPagoUnavailableError,
   NoBalanceAvailableError,

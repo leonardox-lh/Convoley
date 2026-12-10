@@ -101,6 +101,33 @@ export interface PurchaseRepository {
   forfeitCredits(registrationIds: string[], tx: TransactionContext): Promise<void>;
 }
 
+/** HU-52: what a hand adjustment of a purchase's dates needs to know. */
+export interface AdjustablePurchase {
+  id: string;
+  clubId: string;
+  status: PlanPurchaseStatus;
+  /** null = unlimited. */
+  creditsRemaining: number | null;
+  creditCount: number | null;
+}
+
+export interface CreditAdjustmentRepository {
+  /** Reads the purchase and locks its row, so no sign-up spends a date mid-adjustment. */
+  lock(purchaseId: string, tx: TransactionContext): Promise<AdjustablePurchase | null>;
+  /** Sets the dates left and keeps the record of the change. */
+  record(
+    adjustment: {
+      purchaseId: string;
+      previousCredits: number;
+      newCredits: number;
+      reason: string;
+      adjustedByUserId: string;
+      at: Date;
+    },
+    tx: TransactionContext,
+  ): Promise<void>;
+}
+
 export interface ChargeReport {
   providerPaymentId: string;
   result: ChargeResult;

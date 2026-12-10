@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import type {
+  CreditAdjustmentRepository,
   PurchaseRepository,
   TransactionContext,
   TransactionRunner,
@@ -129,6 +130,59 @@ export function prismaPurchaseRepository(db: PrismaClient): PurchaseRepository {
       }
     },
   };
+}
+
+/** HU-52: hand adjustments of a purchase's dates left. */
+export const prismaCreditAdjustmentRepository: CreditAdjustmentRepository = {
+  async lock(purchaseId, tx) {
+    const client = toPrismaTx(tx);
+    await client.$queryRaw`SELECT id FROM "PlanPurchase" WHERE id = ${purchaseId} FOR UPDATE`;
+    const row = await client.planPurchase.findUnique({
+      where: { id: purchaseId },
+      select: {
+        id: true,
+        clubId: true,
+        status: true,
+        creditsRemaining: true,
+        plan: { select: { creditCount: true } },
+      },
+    });
+    return row && { ...row, creditCount: row.plan.creditCount };
+  },
+
+  async record({ purchaseId, previousCredits, newCredits, reason, adjustedByUserId, at }, tx) {
+    const client = toPrismaTx(tx);
+    await client.planPurchase.update({
+      where: { id: purchaseId },
+      data: { creditsRemaining: newCredits },
+    });
+    await client.planCreditAdjustment.create({
+      data: {
+        planPurchaseId: purchaseId,
+        previousCredits,
+        newCredits,
+        reason,
+        adjustedByUserId,
+        createdAt: at,
+      },
+    });
+  },
+};
+
+/** HU-52: the hand adjustments of this purchase, newest first, with who made them. */
+export function findCreditAdjustments(db: PrismaClient, purchaseId: string) {
+  return db.planCreditAdjustment.findMany({
+    where: { planPurchaseId: purchaseId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      previousCredits: true,
+      newCredits: true,
+      reason: true,
+      createdAt: true,
+      adjustedBy: { select: { name: true, firstName: true, lastName: true } },
+    },
+  });
 }
 
 /** The player's purchases in a club, newest first: what's in review and what's left to use. */
