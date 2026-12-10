@@ -26,8 +26,8 @@ export async function GET(
     events?.[0] && (await loadImageBrand(clubSlug, events[0], requestedFlyerStyle(request)));
   if (!events || !brand) return new Response(null, { status: 404 });
 
-  // As tall as the cards it holds; four still fit the 4:5 feed maximum.
-  const size = { width: WIDTH, height: multiFlyerHeight(events.length) };
+  // As tall as the cards it holds; long titles can push it past the 4:5 feed maximum.
+  const size = { width: WIDTH, height: multiFlyerHeight(events.map((event) => event.title)) };
   const image = new ImageResponse(
     <MultiFlyerImage
       {...size}

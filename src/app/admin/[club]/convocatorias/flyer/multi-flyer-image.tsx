@@ -31,19 +31,24 @@ const TITLE_HEIGHT = 100;
 const CARD_HEIGHT = 200;
 const CARD_GAP = 20;
 const BOTTOM_PADDING = 72;
+const TITLE_FONT_SIZE = 40;
+const TITLE_LINE_HEIGHT = 48;
+// Fewer than fit at 40px Geist Bold beside the price, so word wraps never outgrow the estimate.
+const TITLE_CHARS_PER_LINE = 20;
 const ICON_ROW = (unit: number) =>
   ({ display: "flex", alignItems: "center", gap: 12 * unit }) as const;
 const ONE_LINE = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } as const;
 
-/** Image height for this many events at 1080px wide: header, title and one card per event. */
-export function multiFlyerHeight(eventCount: number) {
-  return (
-    HEADER_HEIGHT +
-    TITLE_HEIGHT +
-    eventCount * CARD_HEIGHT +
-    (eventCount - 1) * CARD_GAP +
-    BOTTOM_PADDING
-  );
+/** A card grows one line per extra title line, so a long event name is never cut. */
+function cardHeight(title: string) {
+  const titleLines = Math.max(1, Math.ceil(title.length / TITLE_CHARS_PER_LINE));
+  return CARD_HEIGHT + (titleLines - 1) * TITLE_LINE_HEIGHT;
+}
+
+/** Image height at 1080px wide for these event titles: header, title and one card per event. */
+export function multiFlyerHeight(titles: string[]) {
+  const cards = titles.reduce((total, title) => total + cardHeight(title), 0);
+  return HEADER_HEIGHT + TITLE_HEIGHT + cards + (titles.length - 1) * CARD_GAP + BOTTOM_PADDING;
 }
 
 function EventCard(props: { event: MultiFlyerEvent; unit: number; look: PosterLook }) {
@@ -54,7 +59,7 @@ function EventCard(props: { event: MultiFlyerEvent; unit: number; look: PosterLo
         display: "flex",
         alignItems: "center",
         gap: 24 * unit,
-        height: CARD_HEIGHT * unit,
+        height: cardHeight(event.title) * unit,
         padding: `0 ${28 * unit}px`,
         borderRadius: 28 * unit,
         background: look.card,
@@ -64,7 +69,14 @@ function EventCard(props: { event: MultiFlyerEvent; unit: number; look: PosterLo
       <div
         style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0, gap: 4 * unit }}
       >
-        <span style={{ display: "block", fontSize: 40 * unit, ...ONE_LINE, ...heavy(look.ink) }}>
+        <span
+          style={{
+            display: "block",
+            fontSize: TITLE_FONT_SIZE * unit,
+            lineHeight: `${TITLE_LINE_HEIGHT * unit}px`,
+            ...heavy(look.ink),
+          }}
+        >
           {event.title}
         </span>
         <span style={{ ...ICON_ROW(unit), fontSize: 30 * unit, ...heavy(look.ink) }}>
